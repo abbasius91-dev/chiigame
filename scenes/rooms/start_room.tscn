@@ -1,0 +1,71 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scenes/rooms/start_room.gd" id="1_room_script"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://scenes/props/torch.tscn" id="3_torch"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/zombie.tscn" id="4_zombie"]
+
+[node name="StartRoom" type="Node2D"]
+script = ExtResource("1_room_script")
+
+[node name="Darkness" type="CanvasModulate" parent="."]
+color = Color(0.14, 0.15, 0.17, 1)
+
+[node name="Boundaries" type="StaticBody2D" parent="."]
+collision_layer = 2
+collision_mask = 0
+
+[node name="Torches" type="Node2D" parent="."]
+
+[node name="TorchLeft1" parent="Torches" instance=ExtResource("3_torch")]
+position = Vector2(-504, 188)
+
+[node name="TorchLeft2" parent="Torches" instance=ExtResource("3_torch")]
+position = Vector2(-336, 104)
+
+[node name="TorchLeft3" parent="Torches" instance=ExtResource("3_torch")]
+position = Vector2(-168, 20)
+
+[node name="TorchRight1" parent="Torches" instance=ExtResource("3_torch")]
+position = Vector2(216, 44)
+
+[node name="TorchRight2" parent="Torches" instance=ExtResource("3_torch")]
+position = Vector2(336, 104)
+
+[node name="TorchRight3" parent="Torches" instance=ExtResource("3_torch")]
+position = Vector2(648, 260)
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+position = Vector2(96, 360)
+
+[node name="Enemies" type="Node2D" parent="."]
+
+[node name="Zombie01" parent="Enemies" instance=ExtResource("4_zombie")]
+position = Vector2(0, 144)
+
+[node name="Zombie02" parent="Enemies" instance=ExtResource("4_zombie")]
+position = Vector2(192, 240)
+
+[node name="Zombie03" parent="Enemies" instance=ExtResource("4_zombie")]
+position = Vector2(384, 336)
+
+[node name="Zombie04" parent="Enemies" instance=ExtResource("4_zombie")]
+position = Vector2(480, 432)
+
+[node name="Zombie05" parent="Enemies" instance=ExtResource("4_zombie")]
+position = Vector2(-144, 264)
+
+[node name="Zombie06" parent="Enemies" instance=ExtResource("4_zombie")]
+position = Vector2(240, 456)
+
+[node name="Zombie07" parent="Enemies" instance=ExtResource("4_zombie")]
+position = Vector2(336, 552)
+
+[node name="Zombie08" parent="Enemies" instance=ExtResource("4_zombie")]
+position = Vector2(-336, 312)
+
+[node name="Zombie09" parent="Enemies" instance=ExtResource("4_zombie")]
+position = Vector2(-192, 432)
+
+[node name="Zombie10" parent="Enemies" instance=ExtResource("4_zombie")]
+position = Vector2(48, 552)

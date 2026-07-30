@@ -1,0 +1,5 @@
+# Godot-generated cache and imports
+.godot/
+
+# Local builds
+builds/

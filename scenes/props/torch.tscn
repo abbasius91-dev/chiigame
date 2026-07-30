@@ -1,0 +1,20 @@
+[gd_scene format=3 uid="uid://rkfmxvcv1u85"]
+
+[ext_resource type="Script" uid="uid://dmv2erjr146vw" path="res://scenes/props/torch.gd" id="1_script"]
+
+[sub_resource type="CanvasItemMaterial" id="UnshadedMaterial"]
+light_mode = 1
+
+[node name="WallTorch" type="Node2D" unique_id=557431517]
+material = SubResource("UnshadedMaterial")
+script = ExtResource("1_script")
+base_energy = 5.0
+flicker_amount = 0.5
+
+[node name="PointLight2D" type="PointLight2D" parent="." unique_id=1258361449]
+position = Vector2(0, 3)
+color = Color(1, 0.48, 0.16, 1)
+energy = 0.9
+range_z_min = -4096
+range_z_max = 4096
+texture_scale = 3.2

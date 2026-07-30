@@ -1,0 +1,140 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/rooms/start_room.tscn" id="1_room"]
+[ext_resource type="Script" path="res://scenes/game/game.gd" id="2_game_script"]
+
+[sub_resource type="StyleBoxFlat" id="ControlHintPanel"]
+bg_color = Color(0.035, 0.04, 0.05, 0.82)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.48, 0.42, 0.3, 0.8)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 16.0
+content_margin_top = 12.0
+content_margin_right = 16.0
+content_margin_bottom = 12.0
+
+[sub_resource type="LabelSettings" id="ControlHintLabel"]
+font_size = 16
+font_color = Color(0.88, 0.85, 0.76, 1)
+outline_size = 2
+outline_color = Color(0, 0, 0, 0.65)
+
+[sub_resource type="StyleBoxFlat" id="PlayerHealthPanel"]
+bg_color = Color(0.035, 0.04, 0.05, 0.86)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.48, 0.42, 0.3, 0.8)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 14.0
+content_margin_top = 10.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="PlayerHealthBackground"]
+bg_color = Color(0.08, 0.08, 0.09, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="PlayerHealthFill"]
+bg_color = Color(0.18, 0.72, 0.28, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[node name="Game" type="Node2D"]
+script = ExtResource("2_game_script")
+
+[node name="ScreenBackground" type="CanvasLayer" parent="."]
+layer = -10
+
+[node name="Background" type="ColorRect" parent="ScreenBackground"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = 1280.0
+offset_bottom = 720.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.025, 0.028, 0.035, 1)
+
+[node name="StartRoom" parent="." instance=ExtResource("1_room")]
+position = Vector2(640, 350)
+
+[node name="HUD" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="ControlHint" type="PanelContainer" parent="HUD"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -264.0
+offset_top = 20.0
+offset_right = -20.0
+offset_bottom = 212.0
+grow_horizontal = 0
+theme_override_styles/panel = SubResource("ControlHintPanel")
+
+[node name="Text" type="Label" parent="HUD/ControlHint"]
+layout_mode = 2
+label_settings = SubResource("ControlHintLabel")
+text = "УПРАВЛЕНИЕ
+WASD / стрелки — движение
+L — рывок
+K — быстрая атака
+I — мощная атака
+J — метание кинжала
+O — следующая цель"
+
+[node name="PlayerHealth" type="PanelContainer" parent="HUD"]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -284.0
+offset_top = -92.0
+offset_right = -20.0
+offset_bottom = -20.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_styles/panel = SubResource("PlayerHealthPanel")
+
+[node name="Content" type="VBoxContainer" parent="HUD/PlayerHealth"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="Title" type="Label" parent="HUD/PlayerHealth/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.85, 0.76, 1)
+theme_override_font_sizes/font_size = 14
+text = "ЗДОРОВЬЕ"
+
+[node name="HealthBar" type="ProgressBar" parent="HUD/PlayerHealth/Content"]
+custom_minimum_size = Vector2(236, 18)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("PlayerHealthBackground")
+theme_override_styles/fill = SubResource("PlayerHealthFill")
+show_percentage = false
+
+[node name="HealthText" type="Label" parent="HUD/PlayerHealth/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94, 0.94, 0.9, 1)
+theme_override_font_sizes/font_size = 13
+text = "100 / 100"
+horizontal_alignment = 2
