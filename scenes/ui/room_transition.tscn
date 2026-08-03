@@ -1,0 +1,181 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/room_transition.gd" id="1_script"]
+
+[sub_resource type="StyleBoxFlat" id="WindowPanel"]
+bg_color = Color(0.045, 0.05, 0.06, 0.98)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.5, 0.42, 0.26, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+content_margin_left = 32.0
+content_margin_top = 28.0
+content_margin_right = 32.0
+content_margin_bottom = 28.0
+
+[sub_resource type="StyleBoxFlat" id="InventorySlot"]
+bg_color = Color(0.11, 0.12, 0.14, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.31, 0.36, 0.4, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="RoomTransition" type="CanvasLayer"]
+process_mode = 3
+layer = 40
+script = ExtResource("1_script")
+
+[node name="Overlay" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dimmer" type="ColorRect" parent="Overlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.008, 0.01, 0.014, 0.9)
+
+[node name="Center" type="CenterContainer" parent="Overlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Content" type="PanelContainer" parent="Overlay/Center"]
+custom_minimum_size = Vector2(920, 680)
+layout_mode = 2
+theme_override_styles/panel = SubResource("WindowPanel")
+
+[node name="Layout" type="VBoxContainer" parent="Overlay/Center/Content"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Overlay/Center/Content/Layout"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94, 0.78, 0.42, 1)
+theme_override_font_sizes/font_size = 30
+text = "ПЕРЕХОД В СЛЕДУЮЩУЮ КОМНАТУ"
+horizontal_alignment = 1
+
+[node name="DoorChoice" type="Label" parent="Overlay/Center/Content/Layout"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.76, 0.52, 1)
+theme_override_font_sizes/font_size = 16
+text = "ВЫБРАННАЯ ДВЕРЬ"
+horizontal_alignment = 1
+
+[node name="StatsTitle" type="Label" parent="Overlay/Center/Content/Layout"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "СТАТИСТИКА ЗАБЕГА"
+
+[node name="Stats" type="GridContainer" parent="Overlay/Center/Content/Layout"]
+layout_mode = 2
+theme_override_constants/h_separation = 24
+theme_override_constants/v_separation = 8
+columns = 2
+
+[node name="EnemiesLabel" type="Label" parent="Overlay/Center/Content/Layout/Stats"]
+layout_mode = 2
+text = "Убито врагов:"
+
+[node name="EnemiesValue" type="Label" parent="Overlay/Center/Content/Layout/Stats"]
+layout_mode = 2
+text = "0"
+
+[node name="RoomsLabel" type="Label" parent="Overlay/Center/Content/Layout/Stats"]
+layout_mode = 2
+text = "Пройдено комнат:"
+
+[node name="RoomsValue" type="Label" parent="Overlay/Center/Content/Layout/Stats"]
+layout_mode = 2
+text = "0"
+
+[node name="CharacterStatsTitle" type="Label" parent="Overlay/Center/Content/Layout"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "ТЕКУЩИЕ ПОКАЗАТЕЛИ ПЕРСОНАЖА"
+
+[node name="CharacterStats" type="GridContainer" parent="Overlay/Center/Content/Layout"]
+layout_mode = 2
+theme_override_constants/h_separation = 18
+theme_override_constants/v_separation = 3
+columns = 4
+
+[node name="InventoryTitle" type="Label" parent="Overlay/Center/Content/Layout"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "ИНВЕНТАРЬ"
+
+[node name="InventoryGrid" type="GridContainer" parent="Overlay/Center/Content/Layout"]
+layout_mode = 2
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 12
+columns = 5
+
+[node name="PotionSlot" type="Button" parent="Overlay/Center/Content/Layout/InventoryGrid"]
+custom_minimum_size = Vector2(125, 115)
+layout_mode = 2
+theme_override_styles/normal = SubResource("InventorySlot")
+text = "ЗЕЛЬЕ ЛЕЧЕНИЯ\n\nКоличество: 0"
+
+[node name="EmptySlot1" type="Panel" parent="Overlay/Center/Content/Layout/InventoryGrid"]
+custom_minimum_size = Vector2(125, 115)
+layout_mode = 2
+theme_override_styles/panel = SubResource("InventorySlot")
+
+[node name="EmptySlot2" type="Panel" parent="Overlay/Center/Content/Layout/InventoryGrid"]
+custom_minimum_size = Vector2(125, 115)
+layout_mode = 2
+theme_override_styles/panel = SubResource("InventorySlot")
+
+[node name="EmptySlot3" type="Panel" parent="Overlay/Center/Content/Layout/InventoryGrid"]
+custom_minimum_size = Vector2(125, 115)
+layout_mode = 2
+theme_override_styles/panel = SubResource("InventorySlot")
+
+[node name="EmptySlot4" type="Panel" parent="Overlay/Center/Content/Layout/InventoryGrid"]
+custom_minimum_size = Vector2(125, 115)
+layout_mode = 2
+theme_override_styles/panel = SubResource("InventorySlot")
+
+[node name="EmptySlot5" type="Panel" parent="Overlay/Center/Content/Layout/InventoryGrid"]
+custom_minimum_size = Vector2(125, 115)
+layout_mode = 2
+theme_override_styles/panel = SubResource("InventorySlot")
+
+[node name="Continue" type="Button" parent="Overlay/Center/Content/Layout"]
+custom_minimum_size = Vector2(0, 54)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "ВОЙТИ В КОМНАТУ"
+
+[node name="ExitToMenu" type="Button" parent="Overlay/Center/Content/Layout"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "ВЫЙТИ В ГЛАВНОЕ МЕНЮ"
+
+[connection signal="pressed" from="Overlay/Center/Content/Layout/InventoryGrid/PotionSlot" to="." method="_on_potion_slot_pressed"]
+[connection signal="pressed" from="Overlay/Center/Content/Layout/Continue" to="." method="_on_continue_pressed"]
+[connection signal="pressed" from="Overlay/Center/Content/Layout/ExitToMenu" to="." method="_on_exit_to_menu_pressed"]

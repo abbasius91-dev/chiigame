@@ -1,0 +1,21 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scenes/rooms/base_room.gd" id="1_script"]
+
+[node name="BaseRoom" type="Node2D"]
+script = ExtResource("1_script")
+
+[node name="Darkness" type="CanvasModulate" parent="."]
+color = Color(0.14, 0.15, 0.17, 1)
+
+[node name="Boundaries" type="StaticBody2D" parent="."]
+collision_layer = 2
+collision_mask = 0
+
+[node name="Torches" type="Node2D" parent="."]
+
+[node name="Enemies" type="Node2D" parent="."]
+
+[node name="Exits" type="Node2D" parent="."]
+
+[node name="Modifiers" type="Node" parent="."]

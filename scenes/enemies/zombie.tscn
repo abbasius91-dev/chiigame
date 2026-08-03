@@ -1,44 +1,7 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=3 format=3]
 
-[ext_resource type="Script" path="res://scenes/enemies/zombie.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/base_enemy.tscn" id="1_base"]
+[ext_resource type="Script" path="res://scenes/enemies/zombie.gd" id="2_script"]
 
-[sub_resource type="CircleShape2D" id="ZombieCollision"]
-radius = 15.0
-
-[sub_resource type="StyleBoxFlat" id="HealthBackground"]
-bg_color = Color(0.08, 0.08, 0.08, 0.9)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.02, 0.02, 0.02, 1)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
-
-[sub_resource type="StyleBoxFlat" id="HealthFill"]
-bg_color = Color(0.72, 0.12, 0.1, 1)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
-
-[node name="Zombie" type="CharacterBody2D" groups=["enemies"]]
-collision_layer = 4
-collision_mask = 2
-script = ExtResource("1_script")
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2(0, 4)
-shape = SubResource("ZombieCollision")
-
-[node name="HealthBar" type="ProgressBar" parent="."]
-offset_left = -24.0
-offset_top = -34.0
-offset_right = 24.0
-offset_bottom = -27.0
-mouse_filter = 2
-theme_override_styles/background = SubResource("HealthBackground")
-theme_override_styles/fill = SubResource("HealthFill")
-show_percentage = false
+[node name="Zombie" instance=ExtResource("1_base")]
+script = ExtResource("2_script")

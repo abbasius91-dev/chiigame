@@ -1,33 +1,30 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene format=3 uid="uid://gotkxub2phky"]
 
-[ext_resource type="Script" path="res://scenes/player/player.gd" id="1_script"]
-
-[sub_resource type="CircleShape2D" id="PlayerCollision"]
-radius = 13.0
+[ext_resource type="Script" uid="uid://dfoqe4jkoxs5d" path="res://scenes/player/player.gd" id="1_script"]
 
 [sub_resource type="CanvasItemMaterial" id="PlayerUnshadedMaterial"]
 light_mode = 1
 
-[node name="Player" type="CharacterBody2D" groups=["player"]]
+[sub_resource type="CircleShape2D" id="PlayerCollision"]
+radius = 13.0
+
+[node name="Player" type="CharacterBody2D" unique_id=34488087 groups=["player"]]
 material = SubResource("PlayerUnshadedMaterial")
-collision_layer = 1
 collision_mask = 2
 script = ExtResource("1_script")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=905785187]
 position = Vector2(0, 5)
 shape = SubResource("PlayerCollision")
 
-[node name="VisionLight" type="PointLight2D" parent="."]
+[node name="VisionLight" type="PointLight2D" parent="." unique_id=1302043335]
 color = Color(1, 0.78, 0.48, 1)
 energy = 1.35
-texture_scale = 3.8
 range_z_min = -4096
 range_z_max = 4096
+texture_scale = 3.8
 
-[node name="Camera2D" type="Camera2D" parent="."]
-position = Vector2(0, 0)
-enabled = true
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1254752458]
 zoom = Vector2(1.725, 1.725)
 position_smoothing_enabled = true
 position_smoothing_speed = 7.0

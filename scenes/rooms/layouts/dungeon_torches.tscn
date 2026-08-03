@@ -1,0 +1,23 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/props/torch.tscn" id="1_torch"]
+
+[node name="DungeonTorches" type="Node2D"]
+
+[node name="TorchLeft1" parent="." instance=ExtResource("1_torch")]
+position = Vector2(-504, 188)
+
+[node name="TorchLeft2" parent="." instance=ExtResource("1_torch")]
+position = Vector2(-336, 104)
+
+[node name="TorchLeft3" parent="." instance=ExtResource("1_torch")]
+position = Vector2(-168, 20)
+
+[node name="TorchRight1" parent="." instance=ExtResource("1_torch")]
+position = Vector2(216, 44)
+
+[node name="TorchRight2" parent="." instance=ExtResource("1_torch")]
+position = Vector2(336, 104)
+
+[node name="TorchRight3" parent="." instance=ExtResource("1_torch")]
+position = Vector2(648, 260)
