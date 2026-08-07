@@ -79,6 +79,10 @@ func _try_enter() -> void:
 	exit_entered.emit(get_offer())
 
 
+func reset_transition_request() -> void:
+	transition_requested = false
+
+
 func get_offer() -> Dictionary:
 	return {
 		"destination_room_id": destination_room_id,

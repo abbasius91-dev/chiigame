@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3]
+[ext_resource type="PackedScene" path="res://scenes/items/base_item.tscn" id="1_base"]
+[node name="HealthGloves" instance=ExtResource("1_base")]
+item_id = "health_gloves"
+display_name = "Перчатки здоровья"
+short_name = "ПЕРЧАТКИ\nЗДОРОВЬЯ"
+description = "+10 к максимальному здоровью"
+equipment_slot = "hands"
+max_health_bonus = 10.0

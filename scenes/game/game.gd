@@ -16,7 +16,13 @@ const MODIFIER_SCENES := {
 	"frost_enemies": preload("res://scenes/modifiers/frost_enemies_modifier.tscn"),
 	"poison_room": preload("res://scenes/modifiers/poison_room_modifier.tscn"),
 }
-const RARITY_IDS: Array[String] = ["gray", "blue", "purple", "gold"]
+const ItemDb := preload("res://scenes/items/item_database.gd")
+const DOOR_TO_ITEM_RARITY := {
+	"gray": "common",
+	"blue": "quality",
+	"purple": "rare",
+	"gold": "epic",
+}
 
 var active_room: Node2D
 var enemies_killed := 0
@@ -24,6 +30,9 @@ var rooms_cleared := 0
 var current_room_number := 1
 var pending_door_offer: Dictionary = {}
 var random := RandomNumberGenerator.new()
+var item_reward_pools: Dictionary = {}
+var pending_reward_ids: Array[String] = []
+var current_room_loot_rarity_id := "common"
 
 @onready var player: Player = $Player
 @onready var room_container: Node2D = $RoomContainer
@@ -33,24 +42,29 @@ var random := RandomNumberGenerator.new()
 @onready var player_health_label: Label = $HUD/PlayerHealth/Content/HealthText
 @onready var potion_label: Label = $HUD/PlayerHealth/Content/PotionText
 @onready var room_counter_label: Label = $HUD/RoomCounter/Label
+@onready var active_effects_container: HBoxContainer = $HUD/ActiveEffects/Effects
 
 
 func _ready() -> void:
 	random.randomize()
+	item_reward_pools = ItemDb.create_reward_pools()
 	active_room = room_container.get_child(0) as Node2D
 	player.health_changed.connect(_on_player_health_changed)
 	player.inventory_changed.connect(_on_player_inventory_changed)
+	player.active_effects_changed.connect(_on_player_active_effects_changed)
 	player.died.connect(_on_player_died)
 	reward_selection.connect("reward_selected", _on_reward_selected)
 	room_transition.connect("continue_requested", _on_transition_continue_requested)
-	room_transition.connect("healing_potion_requested", _on_healing_potion_requested)
+	room_transition.connect("transition_cancelled", _on_transition_cancelled)
+	room_transition.connect("item_drop_requested", _on_item_drop_requested)
 	room_transition.connect("exit_to_main_menu_requested", _on_exit_to_main_menu_requested)
 	_connect_active_room()
 	_install_enemy_pack(active_room, _random_enemy_pack_id())
 	_configure_active_room_routes()
 	_on_player_health_changed(player.current_health, player.max_health)
-	_on_player_inventory_changed("healing_potion", int(player.inventory.get("healing_potion", 0)))
+	_on_player_inventory_changed()
 	_update_room_counter()
+	_on_player_active_effects_changed(player.get_active_consumable_effects())
 
 
 func _connect_active_room() -> void:
@@ -65,9 +79,8 @@ func _on_player_health_changed(current_health: float, maximum_health: float) -> 
 	player_health_label.text = "%d / %d" % [roundi(current_health), roundi(maximum_health)]
 
 
-func _on_player_inventory_changed(item_id: String, amount: int) -> void:
-	if item_id == "healing_potion":
-		potion_label.text = "Зелья лечения: %d" % amount
+func _on_player_inventory_changed() -> void:
+	potion_label.text = "Зелья лечения: %d" % player.get_item_count("healing_potion")
 
 
 func _on_player_died() -> void:
@@ -80,25 +93,80 @@ func _on_exit_to_main_menu_requested() -> void:
 	get_tree().change_scene_to_file(MAIN_MENU_SCENE)
 
 
+func _on_transition_cancelled() -> void:
+	pending_door_offer.clear()
+	for room_exit: Node in active_room.get_node("Exits").get_children():
+		room_exit.call("reset_transition_request")
+
+
 func _on_enemy_defeated() -> void:
 	enemies_killed += 1
 
 
 func _on_room_cleared() -> void:
 	rooms_cleared += 1
-	reward_selection.call("show_reward_choices")
+	player.clear_room_consumable_effects()
+	pending_reward_ids = _draw_reward_item_ids(current_room_loot_rarity_id, 2)
+	reward_selection.call("show_reward_choices", pending_reward_ids)
+
+
+func _on_player_active_effects_changed(active_effects: Dictionary) -> void:
+	for child: Node in active_effects_container.get_children():
+		child.queue_free()
+	var effect_icons := {
+		"healing_potion": "♥",
+		"fire_resistance_potion": "🔥",
+		"poison_resistance_potion": "☣",
+		"frost_resistance_potion": "❄",
+	}
+	for effect_id: String in active_effects:
+		var icon := Label.new()
+		icon.text = String(effect_icons.get(effect_id, "◆"))
+		icon.tooltip_text = String(ItemDb.get_item(effect_id).get("name", effect_id))
+		icon.add_theme_font_size_override("font_size", 28)
+		active_effects_container.add_child(icon)
 
 
 func _on_reward_selected(reward_id: String) -> void:
-	match reward_id:
-		"max_health":
-			player.add_max_health_bonus(20.0)
-		"quick_attack_damage":
-			player.add_quick_attack_damage_bonus(4.0)
-		"heavy_attack_damage":
-			player.add_heavy_attack_damage_bonus(10.0)
-		"healing_potion":
-			player.add_inventory_item("healing_potion")
+	if player.add_inventory_item(reward_id):
+		_remove_equipment_reward(reward_id)
+	pending_reward_ids.clear()
+
+
+func _draw_reward_item_ids(maximum_rarity_id: String, amount: int) -> Array[String]:
+	var result: Array[String] = []
+	var eligible_ids: Array[String] = []
+	var maximum_rarity_index := ItemDb.RARITY_IDS.find(maximum_rarity_id)
+	if maximum_rarity_index < 0:
+		maximum_rarity_index = 0
+	for rarity_index in range(maximum_rarity_index + 1):
+		var rarity_id: String = ItemDb.RARITY_IDS[rarity_index]
+		var rarity_pool: Array[String] = item_reward_pools.get(rarity_id, [])
+		eligible_ids.append_array(rarity_pool)
+	eligible_ids.shuffle()
+	for item_id: String in eligible_ids:
+		if result.size() >= amount:
+			break
+		result.append(item_id)
+
+	if result.size() < amount:
+		var repeatable_ids: Array[String] = []
+		for item_id: String in eligible_ids:
+			if String(ItemDb.get_item(item_id).get("type", "")) != "equipment":
+				repeatable_ids.append(item_id)
+		while result.size() < amount and not repeatable_ids.is_empty():
+			result.append(repeatable_ids[random.randi_range(0, repeatable_ids.size() - 1)])
+	return result
+
+
+func _remove_equipment_reward(item_id: String) -> void:
+	var item := ItemDb.get_item(item_id)
+	if String(item.get("type", "")) != "equipment":
+		return
+	var rarity_id := String(item.get("rarity", "common"))
+	var rarity_pool: Array[String] = item_reward_pools.get(rarity_id, [])
+	rarity_pool.erase(item_id)
+	item_reward_pools[rarity_id] = rarity_pool
 
 
 func _on_room_exit_entered(door_offer: Dictionary) -> void:
@@ -108,15 +176,43 @@ func _on_room_exit_entered(door_offer: Dictionary) -> void:
 		pending_door_offer,
 		enemies_killed,
 		rooms_cleared,
-		int(player.inventory.get("healing_potion", 0)),
+		player.get_inventory_state(),
 		player.get_character_stats()
 	)
 
 
-func _on_healing_potion_requested() -> void:
-	player.use_healing_potion()
-	room_transition.call("update_inventory", int(player.inventory.get("healing_potion", 0)))
+func _on_item_drop_requested(
+	source_kind: String,
+	source_key: Variant,
+	target_kind: String,
+	target_key: Variant
+) -> void:
+	var changed := false
+	if source_kind == "backpack" and target_kind == "equipment":
+		var source_index := int(source_key)
+		var item_id := _backpack_item_id(source_index)
+		if item_id == "upgrade_tools":
+			changed = player.upgrade_equipped_item(String(target_key), source_index)
+		else:
+			changed = player.equip_from_backpack_to_slot(source_index, String(target_key))
+	elif source_kind == "equipment" and target_kind == "backpack":
+		changed = player.unequip_to_backpack_slot(String(source_key), int(target_key))
+	elif source_kind == "backpack" and target_kind == "backpack":
+		changed = player.move_backpack_item(int(source_key), int(target_key))
+	elif source_kind == "backpack" and target_kind == "stats":
+		changed = player.use_consumable_from_backpack(int(source_key))
+
+	room_transition.call("update_inventory", player.get_inventory_state())
 	room_transition.call("update_character_stats", player.get_character_stats())
+	room_transition.call("show_inventory_message", "ДЕЙСТВИЕ ВЫПОЛНЕНО" if changed else "ДЕЙСТВИЕ НЕДОСТУПНО")
+
+
+func _backpack_item_id(index: int) -> String:
+	var backpack: Array = player.get("backpack")
+	if index < 0 or index >= backpack.size():
+		return ""
+	var item_instance: Variant = backpack[index]
+	return String(item_instance.get("id", "")) if item_instance is Dictionary else String(item_instance)
 
 
 func _on_transition_continue_requested(destination_room_id: String) -> void:
@@ -136,6 +232,10 @@ func _change_room(room_id: String) -> void:
 	_connect_active_room()
 	_install_enemy_pack(active_room, _get_pending_enemy_pack_id())
 	_apply_room_modifiers(active_room, _get_pending_modifier_ids())
+	current_room_loot_rarity_id = String(DOOR_TO_ITEM_RARITY.get(
+		String(pending_door_offer.get("rarity_id", "gray")),
+		"common"
+	))
 	_configure_active_room_routes()
 
 	var spawn_position: Vector2 = active_room.get("player_spawn_position")
@@ -152,15 +252,14 @@ func _update_room_counter() -> void:
 func _configure_active_room_routes() -> void:
 	var next_room_id := ROOM_IDS[random.randi_range(0, ROOM_IDS.size() - 1)]
 	var next_enemy_pack_id := _random_enemy_pack_id()
-	var modifier_option_indices: Array[int] = [0, 1, 2, 3, 4, 5]
-	modifier_option_indices.shuffle()
 	var exits := active_room.get_node("Exits").get_children()
+	var used_modifier_signatures: Array[String] = []
 	for exit_index in range(exits.size()):
 		var room_exit := exits[exit_index] as Node
-		var option_index := modifier_option_indices[exit_index % modifier_option_indices.size()]
-		var modifier_ids := _modifier_option_from_index(option_index)
 		var stars := random.randi_range(1, 5)
-		var rarity_id := RARITY_IDS[random.randi_range(0, RARITY_IDS.size() - 1)]
+		var rarity_id := _roll_door_rarity_id()
+		var modifier_ids := _roll_unique_modifier_offer(rarity_id, used_modifier_signatures)
+		used_modifier_signatures.append(",".join(modifier_ids))
 		room_exit.call(
 			"configure_offer",
 			next_room_id,
@@ -171,20 +270,75 @@ func _configure_active_room_routes() -> void:
 		)
 
 
-func _modifier_option_from_index(option_index: int) -> Array[String]:
-	match option_index:
-		1:
-			return ["fire_enemies"]
-		2:
-			return ["frost_enemies"]
-		3:
-			return ["poison_room"]
-		4:
-			return ["fire_enemies", "poison_room"]
-		5:
-			return ["frost_enemies", "poison_room"]
+func _get_door_rarity_probabilities(completed_rooms: int = rooms_cleared) -> Dictionary:
+	var progression := clampf(float(completed_rooms) / 40.0, 0.0, 1.0)
+	return {
+		"gold": lerpf(0.002, 0.10, progression),
+		"purple": lerpf(0.028, 0.25, progression),
+		"blue": lerpf(0.15, 0.35, progression),
+		"gray": lerpf(0.82, 0.30, progression),
+	}
+
+
+func _roll_door_rarity_id(completed_rooms: int = rooms_cleared) -> String:
+	var probabilities := _get_door_rarity_probabilities(completed_rooms)
+	var roll := random.randf()
+	var gold_threshold := float(probabilities["gold"])
+	var purple_threshold := gold_threshold + float(probabilities["purple"])
+	var blue_threshold := purple_threshold + float(probabilities["blue"])
+	if roll < gold_threshold:
+		return "gold"
+	if roll < purple_threshold:
+		return "purple"
+	if roll < blue_threshold:
+		return "blue"
+	return "gray"
+
+
+func _get_modifier_probabilities(door_rarity_id: String) -> Dictionary:
+	match door_rarity_id:
+		"gold":
+			return {"first": 0.90, "second": 0.55}
+		"purple":
+			return {"first": 0.65, "second": 0.30}
+		"blue":
+			return {"first": 0.35, "second": 0.10}
 		_:
-			return []
+			return {"first": 0.10, "second": 0.0}
+
+
+func _roll_modifier_ids(door_rarity_id: String) -> Array[String]:
+	var probabilities := _get_modifier_probabilities(door_rarity_id)
+	if random.randf() >= float(probabilities["first"]):
+		return []
+	var available_ids: Array[String] = ["fire_enemies", "frost_enemies", "poison_room"]
+	available_ids.shuffle()
+	var result: Array[String] = [available_ids[0]]
+	if random.randf() < float(probabilities["second"]):
+		result.append(available_ids[1])
+	return result
+
+
+func _roll_unique_modifier_offer(
+	door_rarity_id: String,
+	used_signatures: Array[String]
+) -> Array[String]:
+	for _attempt in range(8):
+		var modifier_ids := _roll_modifier_ids(door_rarity_id)
+		if not ",".join(modifier_ids) in used_signatures:
+			return modifier_ids
+	var fallback_options: Array[Array] = [
+		[],
+		["fire_enemies"],
+		["frost_enemies"],
+		["poison_room"],
+	]
+	for raw_option: Array in fallback_options:
+		var option: Array[String] = []
+		option.assign(raw_option)
+		if not ",".join(option) in used_signatures:
+			return option
+	return []
 
 
 func _get_pending_modifier_ids() -> Array[String]:

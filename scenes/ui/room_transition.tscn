@@ -1,34 +1,23 @@
 [gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scenes/ui/room_transition.gd" id="1_script"]
+[ext_resource type="Script" path="res://scenes/ui/inventory_drag_slot.gd" id="2_drag_slot"]
 
 [sub_resource type="StyleBoxFlat" id="WindowPanel"]
-bg_color = Color(0.045, 0.05, 0.06, 0.98)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.5, 0.42, 0.26, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-content_margin_left = 32.0
-content_margin_top = 28.0
-content_margin_right = 32.0
-content_margin_bottom = 28.0
-
-[sub_resource type="StyleBoxFlat" id="InventorySlot"]
-bg_color = Color(0.11, 0.12, 0.14, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.31, 0.36, 0.4, 1)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
+bg_color = Color(0.055, 0.058, 0.062, 0.99)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.52, 0.46, 0.3, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+content_margin_left = 24.0
+content_margin_top = 18.0
+content_margin_right = 24.0
+content_margin_bottom = 18.0
 
 [node name="RoomTransition" type="CanvasLayer"]
 process_mode = 3
@@ -51,7 +40,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0.008, 0.01, 0.014, 0.9)
+color = Color(0.008, 0.01, 0.014, 0.94)
 
 [node name="Center" type="CenterContainer" parent="Overlay"]
 layout_mode = 1
@@ -62,120 +51,147 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Content" type="PanelContainer" parent="Overlay/Center"]
-custom_minimum_size = Vector2(920, 680)
+custom_minimum_size = Vector2(1040, 690)
 layout_mode = 2
 theme_override_styles/panel = SubResource("WindowPanel")
 
 [node name="Layout" type="VBoxContainer" parent="Overlay/Center/Content"]
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 8
 
 [node name="Title" type="Label" parent="Overlay/Center/Content/Layout"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.94, 0.78, 0.42, 1)
-theme_override_font_sizes/font_size = 30
-text = "ПЕРЕХОД В СЛЕДУЮЩУЮ КОМНАТУ"
+theme_override_font_sizes/font_size = 26
+text = "СНАРЯЖЕНИЕ И РЮКЗАК"
 horizontal_alignment = 1
 
 [node name="DoorChoice" type="Label" parent="Overlay/Center/Content/Layout"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.86, 0.76, 0.52, 1)
-theme_override_font_sizes/font_size = 16
-text = "ВЫБРАННАЯ ДВЕРЬ"
+theme_override_colors/font_color = Color(0.84, 0.76, 0.56, 1)
+theme_override_font_sizes/font_size = 14
 horizontal_alignment = 1
 
-[node name="StatsTitle" type="Label" parent="Overlay/Center/Content/Layout"]
+[node name="TopInfo" type="HBoxContainer" parent="Overlay/Center/Content/Layout"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
-text = "СТАТИСТИКА ЗАБЕГА"
+theme_override_constants/separation = 28
+alignment = 1
 
-[node name="Stats" type="GridContainer" parent="Overlay/Center/Content/Layout"]
+[node name="Stats" type="GridContainer" parent="Overlay/Center/Content/Layout/TopInfo"]
 layout_mode = 2
-theme_override_constants/h_separation = 24
-theme_override_constants/v_separation = 8
-columns = 2
+theme_override_constants/h_separation = 12
+columns = 4
 
-[node name="EnemiesLabel" type="Label" parent="Overlay/Center/Content/Layout/Stats"]
+[node name="EnemiesLabel" type="Label" parent="Overlay/Center/Content/Layout/TopInfo/Stats"]
 layout_mode = 2
 text = "Убито врагов:"
 
-[node name="EnemiesValue" type="Label" parent="Overlay/Center/Content/Layout/Stats"]
+[node name="EnemiesValue" type="Label" parent="Overlay/Center/Content/Layout/TopInfo/Stats"]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.82, 0.48, 1)
 text = "0"
 
-[node name="RoomsLabel" type="Label" parent="Overlay/Center/Content/Layout/Stats"]
+[node name="RoomsLabel" type="Label" parent="Overlay/Center/Content/Layout/TopInfo/Stats"]
 layout_mode = 2
 text = "Пройдено комнат:"
 
-[node name="RoomsValue" type="Label" parent="Overlay/Center/Content/Layout/Stats"]
+[node name="RoomsValue" type="Label" parent="Overlay/Center/Content/Layout/TopInfo/Stats"]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.82, 0.48, 1)
 text = "0"
 
-[node name="CharacterStatsTitle" type="Label" parent="Overlay/Center/Content/Layout"]
+[node name="MainColumns" type="HBoxContainer" parent="Overlay/Center/Content/Layout"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
-text = "ТЕКУЩИЕ ПОКАЗАТЕЛИ ПЕРСОНАЖА"
+size_flags_vertical = 3
+theme_override_constants/separation = 22
 
-[node name="CharacterStats" type="GridContainer" parent="Overlay/Center/Content/Layout"]
+[node name="Details" type="VBoxContainer" parent="Overlay/Center/Content/Layout/MainColumns"]
+custom_minimum_size = Vector2(270, 0)
 layout_mode = 2
-theme_override_constants/h_separation = 18
-theme_override_constants/v_separation = 3
-columns = 4
+theme_override_constants/separation = 10
 
-[node name="InventoryTitle" type="Label" parent="Overlay/Center/Content/Layout"]
+[node name="StatsTitle" type="Label" parent="Overlay/Center/Content/Layout/MainColumns/Details"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
-text = "ИНВЕНТАРЬ"
+theme_override_colors/font_color = Color(0.76, 0.78, 0.8, 1)
+theme_override_font_sizes/font_size = 18
+text = "ПОКАЗАТЕЛИ"
 
-[node name="InventoryGrid" type="GridContainer" parent="Overlay/Center/Content/Layout"]
+[node name="CharacterStats" type="GridContainer" parent="Overlay/Center/Content/Layout/MainColumns/Details"]
 layout_mode = 2
-theme_override_constants/h_separation = 12
-theme_override_constants/v_separation = 12
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 8
+columns = 2
+
+[node name="ConsumableTarget" type="Button" parent="Overlay/Center/Content/Layout/MainColumns/Details"]
+custom_minimum_size = Vector2(260, 64)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.88, 0.58, 1)
+text = "ПЕРЕТАЩИТЬ ЗЕЛЬЕ СЮДА\nПОКАЗАТЕЛИ ПЕРСОНАЖА"
+script = ExtResource("2_drag_slot")
+
+[node name="Help" type="Label" parent="Overlay/Center/Content/Layout/MainColumns/Details"]
+layout_mode = 2
+size_flags_vertical = 3
+text = "Предметы можно менять только между комнатами.\n\nНажмите на предмет в рюкзаке — надеть или использовать.\n\nНажмите на экипировку — снять."
+autowrap_mode = 2
+
+[node name="InventoryPanel" type="VBoxContainer" parent="Overlay/Center/Content/Layout/MainColumns"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 7
+
+[node name="EquipmentTitle" type="Label" parent="Overlay/Center/Content/Layout/MainColumns/InventoryPanel"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94, 0.78, 0.42, 1)
+theme_override_font_sizes/font_size = 18
+text = "НАДЕТО НА ПЕРСОНАЖА"
+
+[node name="EquipmentGrid" type="GridContainer" parent="Overlay/Center/Content/Layout/MainColumns/InventoryPanel"]
+layout_mode = 2
+theme_override_constants/h_separation = 7
+theme_override_constants/v_separation = 7
 columns = 5
 
-[node name="PotionSlot" type="Button" parent="Overlay/Center/Content/Layout/InventoryGrid"]
-custom_minimum_size = Vector2(125, 115)
+[node name="BackpackTitle" type="Label" parent="Overlay/Center/Content/Layout/MainColumns/InventoryPanel"]
 layout_mode = 2
-theme_override_styles/normal = SubResource("InventorySlot")
-text = "ЗЕЛЬЕ ЛЕЧЕНИЯ\n\nКоличество: 0"
+theme_override_colors/font_color = Color(0.94, 0.78, 0.42, 1)
+theme_override_font_sizes/font_size = 18
+text = "РЮКЗАК  •  20 ЯЧЕЕК"
 
-[node name="EmptySlot1" type="Panel" parent="Overlay/Center/Content/Layout/InventoryGrid"]
-custom_minimum_size = Vector2(125, 115)
+[node name="BackpackGrid" type="GridContainer" parent="Overlay/Center/Content/Layout/MainColumns/InventoryPanel"]
 layout_mode = 2
-theme_override_styles/panel = SubResource("InventorySlot")
+theme_override_constants/h_separation = 7
+theme_override_constants/v_separation = 7
+columns = 5
 
-[node name="EmptySlot2" type="Panel" parent="Overlay/Center/Content/Layout/InventoryGrid"]
-custom_minimum_size = Vector2(125, 115)
+[node name="ItemDescription" type="Label" parent="Overlay/Center/Content/Layout/MainColumns/InventoryPanel"]
+custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
-theme_override_styles/panel = SubResource("InventorySlot")
+theme_override_colors/font_color = Color(0.8, 0.81, 0.78, 1)
+text = "Описание предмета"
+autowrap_mode = 2
 
-[node name="EmptySlot3" type="Panel" parent="Overlay/Center/Content/Layout/InventoryGrid"]
-custom_minimum_size = Vector2(125, 115)
+[node name="Buttons" type="HBoxContainer" parent="Overlay/Center/Content/Layout"]
 layout_mode = 2
-theme_override_styles/panel = SubResource("InventorySlot")
+theme_override_constants/separation = 14
 
-[node name="EmptySlot4" type="Panel" parent="Overlay/Center/Content/Layout/InventoryGrid"]
-custom_minimum_size = Vector2(125, 115)
+[node name="ExitToMenu" type="Button" parent="Overlay/Center/Content/Layout/Buttons"]
+custom_minimum_size = Vector2(220, 44)
 layout_mode = 2
-theme_override_styles/panel = SubResource("InventorySlot")
-
-[node name="EmptySlot5" type="Panel" parent="Overlay/Center/Content/Layout/InventoryGrid"]
-custom_minimum_size = Vector2(125, 115)
-layout_mode = 2
-theme_override_styles/panel = SubResource("InventorySlot")
-
-[node name="Continue" type="Button" parent="Overlay/Center/Content/Layout"]
-custom_minimum_size = Vector2(0, 54)
-layout_mode = 2
-theme_override_font_sizes/font_size = 20
-text = "ВОЙТИ В КОМНАТУ"
-
-[node name="ExitToMenu" type="Button" parent="Overlay/Center/Content/Layout"]
-custom_minimum_size = Vector2(0, 42)
-layout_mode = 2
-theme_override_font_sizes/font_size = 16
 text = "ВЫЙТИ В ГЛАВНОЕ МЕНЮ"
 
-[connection signal="pressed" from="Overlay/Center/Content/Layout/InventoryGrid/PotionSlot" to="." method="_on_potion_slot_pressed"]
-[connection signal="pressed" from="Overlay/Center/Content/Layout/Continue" to="." method="_on_continue_pressed"]
-[connection signal="pressed" from="Overlay/Center/Content/Layout/ExitToMenu" to="." method="_on_exit_to_menu_pressed"]
+[node name="Cancel" type="Button" parent="Overlay/Center/Content/Layout/Buttons"]
+custom_minimum_size = Vector2(190, 44)
+layout_mode = 2
+text = "НЕ ВХОДИТЬ"
+
+[node name="Continue" type="Button" parent="Overlay/Center/Content/Layout/Buttons"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 18
+text = "ВОЙТИ В СЛЕДУЮЩУЮ КОМНАТУ"
+
+[connection signal="pressed" from="Overlay/Center/Content/Layout/Buttons/ExitToMenu" to="." method="_on_exit_to_menu_pressed"]
+[connection signal="pressed" from="Overlay/Center/Content/Layout/Buttons/Cancel" to="." method="_on_cancel_pressed"]
+[connection signal="pressed" from="Overlay/Center/Content/Layout/Buttons/Continue" to="." method="_on_continue_pressed"]

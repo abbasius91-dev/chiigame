@@ -22,6 +22,8 @@ func _physics_process(delta: float) -> void:
 	tick_left -= delta
 	if tick_left <= 0.0:
 		tick_left = tick_interval
+		if player.has_method("has_resistance") and bool(player.call("has_resistance", "poison")):
+			return
 		if player.has_method("take_damage"):
 			player.call("take_damage", damage_per_tick)
 

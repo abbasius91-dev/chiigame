@@ -3,9 +3,11 @@ extends CharacterBody2D
 
 signal health_changed(current_health: float, maximum_health: float)
 signal died
-signal inventory_changed(item_id: String, amount: int)
+signal inventory_changed
+signal active_effects_changed(active_effects: Dictionary)
 
 const DAGGER_SCENE := preload("res://scenes/combat/dagger.tscn")
+const ItemDb := preload("res://scenes/items/item_database.gd")
 
 @export var move_speed := 220.0
 @export_group("Health")
@@ -42,13 +44,32 @@ var attack_visual_color := Color.WHITE
 var current_health := 0.0
 var selected_target: Node2D
 var is_dead := false
-var inventory: Dictionary = {"healing_potion": 0}
+var backpack: Array[Dictionary] = []
+var equipment: Dictionary = {
+	"head": "",
+	"chest": "",
+	"hands": "",
+	"legs": "",
+	"main_hand": "",
+	"off_hand": "",
+	"ring_left": "",
+	"ring_right": "",
+	"necklace": "",
+}
+var active_consumable_effects: Dictionary = {}
+var base_max_health := 0.0
+var base_quick_attack_damage := 0.0
+var base_ranged_attack_damage := 0.0
 var damage_over_time_effects: Dictionary = {}
 
 @onready var vision_light: PointLight2D = $VisionLight
 
 
 func _ready() -> void:
+	_initialize_backpack_slots()
+	base_max_health = max_health
+	base_quick_attack_damage = quick_attack_damage
+	base_ranged_attack_damage = ranged_attack_damage
 	current_health = max_health
 	vision_light.texture = _create_isometric_vision_texture()
 	health_changed.emit(current_health, max_health)
@@ -303,6 +324,8 @@ func receive_enemy_attack(base_damage: float, attack_effects: Array[Dictionary])
 	for effect: Dictionary in attack_effects:
 		match String(effect.get("type", "")):
 			"fire":
+				if has_resistance("fire"):
+					continue
 				apply_damage_over_time(
 					"fire",
 					float(effect.get("damage_per_tick", 2.0)),
@@ -310,7 +333,8 @@ func receive_enemy_attack(base_damage: float, attack_effects: Array[Dictionary])
 					float(effect.get("tick_interval", 1.0))
 				)
 			"frost":
-				take_damage(float(effect.get("bonus_damage", 3.0)))
+				if not has_resistance("frost"):
+					take_damage(float(effect.get("bonus_damage", 3.0)))
 
 
 func apply_damage_over_time(
@@ -344,24 +368,127 @@ func _update_damage_over_time(delta: float) -> void:
 		damage_over_time_effects.erase(effect_id)
 
 
-func add_max_health_bonus(amount: float) -> void:
-	max_health += amount
-	current_health += amount
+func add_inventory_item(item_id: String, amount := 1) -> bool:
+	if ItemDb.get_item(item_id).is_empty():
+		return false
+	var added_count := 0
+	for _index in range(amount):
+		var empty_index := _find_empty_backpack_slot()
+		if empty_index < 0:
+			break
+		backpack[empty_index] = {"id": item_id, "upgrade": 0}
+		added_count += 1
+	inventory_changed.emit()
+	return added_count == amount
+
+
+func equip_from_backpack(index: int) -> bool:
+	if index < 0 or index >= backpack.size():
+		return false
+	var item_id := _item_instance_id(backpack[index])
+	var target_slot := String(ItemDb.get_item(item_id).get("slot", ""))
+	if target_slot == "ring":
+		target_slot = "ring_left" if _item_instance_id(equipment["ring_left"]).is_empty() else "ring_right"
+	return equip_from_backpack_to_slot(index, target_slot)
+
+
+func equip_from_backpack_to_slot(index: int, target_slot: String) -> bool:
+	if index < 0 or index >= backpack.size():
+		return false
+	var item_instance: Dictionary = backpack[index]
+	var item_id := _item_instance_id(item_instance)
+	var item := ItemDb.get_item(item_id)
+	if String(item.get("type", "")) != "equipment":
+		return false
+	if not can_equip_item_in_slot(item_id, target_slot):
+		return false
+	var slot := target_slot
+	var returned_items: Array[Dictionary] = []
+	var equipped_in_slot: Variant = equipment.get(slot, "")
+	if not _item_instance_id(equipped_in_slot).is_empty():
+		returned_items.append(equipped_in_slot)
+
+	if bool(item.get("two_handed", false)):
+		var off_hand_item: Variant = equipment.get("off_hand", "")
+		if not _item_instance_id(off_hand_item).is_empty():
+			returned_items.append(off_hand_item)
+	elif slot == "off_hand":
+		var main_hand_instance: Variant = equipment.get("main_hand", "")
+		var main_hand_id := _item_instance_id(main_hand_instance)
+		var main_hand_item := ItemDb.get_item(main_hand_id)
+		if bool(main_hand_item.get("two_handed", false)):
+			returned_items.append(main_hand_instance)
+
+	var extra_returned_count := maxi(0, returned_items.size() - 1)
+	if _empty_backpack_slot_count() < extra_returned_count:
+		return false
+	if bool(item.get("two_handed", false)):
+		equipment["off_hand"] = ""
+	elif slot == "off_hand" and not _item_instance_id(equipment.get("main_hand", "")).is_empty():
+		var main_hand_item := ItemDb.get_item(_item_instance_id(equipment["main_hand"]))
+		if bool(main_hand_item.get("two_handed", false)):
+			equipment["main_hand"] = ""
+
+	backpack[index] = returned_items.pop_front() if not returned_items.is_empty() else {}
+	equipment[slot] = item_instance
+	for returned_item: Dictionary in returned_items:
+		var empty_index := _find_empty_backpack_slot()
+		backpack[empty_index] = returned_item
+	_refresh_equipment_bonuses()
+	inventory_changed.emit()
+	return true
+
+
+func unequip_to_backpack(slot: String) -> bool:
+	return unequip_to_backpack_slot(slot, _find_empty_backpack_slot())
+
+
+func unequip_to_backpack_slot(slot: String, backpack_index: int) -> bool:
+	if backpack_index < 0 or backpack_index >= backpack.size():
+		return false
+	if not _item_instance_id(backpack[backpack_index]).is_empty():
+		return false
+	var item_instance: Variant = equipment.get(slot, "")
+	var item_id := _item_instance_id(item_instance)
+	if item_id.is_empty():
+		return false
+	equipment[slot] = ""
+	backpack[backpack_index] = item_instance
+	_refresh_equipment_bonuses()
+	inventory_changed.emit()
+	return true
+
+
+func use_backpack_item(index: int) -> bool:
+	if index < 0 or index >= backpack.size():
+		return false
+	var item_id := _item_instance_id(backpack[index])
+	var item := ItemDb.get_item(item_id)
+	if String(item.get("type", "")) == "equipment":
+		return equip_from_backpack(index)
+	return use_consumable_from_backpack(index)
+
+
+func _refresh_equipment_bonuses() -> void:
+	var health_bonus := 0.0
+	var quick_bonus := 0.0
+	var ranged_bonus := 0.0
+	for item_instance: Variant in equipment.values():
+		var item_id := _item_instance_id(item_instance)
+		var item := ItemDb.get_item(item_id)
+		var multiplier := float(_item_upgrade_level(item_instance) + 1)
+		health_bonus += float(item.get("max_health", 0.0)) * multiplier
+		quick_bonus += float(item.get("quick_attack_damage", 0.0)) * multiplier
+		ranged_bonus += float(item.get("ranged_attack_damage", 0.0)) * multiplier
+	var previous_max_health := max_health
+	max_health = base_max_health + health_bonus
+	quick_attack_damage = base_quick_attack_damage + quick_bonus
+	ranged_attack_damage = base_ranged_attack_damage + ranged_bonus
+	if max_health > previous_max_health:
+		current_health += max_health - previous_max_health
+	else:
+		current_health = minf(current_health, max_health)
 	health_changed.emit(current_health, max_health)
-
-
-func add_quick_attack_damage_bonus(amount: float) -> void:
-	quick_attack_damage += amount
-
-
-func add_heavy_attack_damage_bonus(amount: float) -> void:
-	heavy_attack_damage += amount
-
-
-func add_inventory_item(item_id: String, amount := 1) -> void:
-	var current_amount: int = int(inventory.get(item_id, 0))
-	inventory[item_id] = current_amount + amount
-	inventory_changed.emit(item_id, int(inventory[item_id]))
 
 
 func heal(amount: float) -> void:
@@ -372,13 +499,150 @@ func heal(amount: float) -> void:
 
 
 func use_healing_potion() -> bool:
-	var potion_count: int = int(inventory.get("healing_potion", 0))
-	if potion_count <= 0 or current_health >= max_health:
+	var potion_index := _find_backpack_item("healing_potion")
+	return use_backpack_item(potion_index)
+
+
+func get_item_count(item_id: String) -> int:
+	var count := 0
+	for item_instance: Dictionary in backpack:
+		if _item_instance_id(item_instance) == item_id:
+			count += 1
+	return count
+
+
+func can_equip_item_in_slot(item_id: String, target_slot: String) -> bool:
+	var item := ItemDb.get_item(item_id)
+	if String(item.get("type", "")) != "equipment":
 		return false
-	inventory["healing_potion"] = potion_count - 1
-	heal(40.0)
-	inventory_changed.emit("healing_potion", int(inventory["healing_potion"]))
+	var intended_slot := String(item.get("slot", ""))
+	if intended_slot == "ring":
+		return target_slot in ["ring_left", "ring_right"]
+	return intended_slot == target_slot
+
+
+func move_backpack_item(source_index: int, target_index: int) -> bool:
+	if source_index < 0 or source_index >= backpack.size():
+		return false
+	if target_index < 0 or target_index >= backpack.size() or source_index == target_index:
+		return false
+	var source_item := backpack[source_index]
+	if _item_instance_id(source_item).is_empty():
+		return false
+	var target_item := backpack[target_index]
+	backpack[target_index] = source_item
+	backpack[source_index] = target_item
+	inventory_changed.emit()
 	return true
+
+
+func use_consumable_from_backpack(index: int) -> bool:
+	if index < 0 or index >= backpack.size():
+		return false
+	var item_id := _item_instance_id(backpack[index])
+	var item := ItemDb.get_item(item_id)
+	if String(item.get("type", "")) != "consumable":
+		return false
+	if active_consumable_effects.has(item_id):
+		return false
+	match item_id:
+		"healing_potion":
+			if current_health >= max_health:
+				return false
+			heal(40.0)
+		"fire_resistance_potion", "poison_resistance_potion", "frost_resistance_potion":
+			pass
+		_:
+			return false
+	backpack[index] = {}
+	active_consumable_effects[item_id] = true
+	inventory_changed.emit()
+	active_effects_changed.emit(active_consumable_effects.duplicate(true))
+	return true
+
+
+func has_resistance(effect_id: String) -> bool:
+	return active_consumable_effects.has("%s_resistance_potion" % effect_id)
+
+
+func clear_room_consumable_effects() -> void:
+	if active_consumable_effects.is_empty():
+		return
+	active_consumable_effects.clear()
+	damage_over_time_effects.clear()
+	active_effects_changed.emit({})
+
+
+func get_active_consumable_effects() -> Dictionary:
+	return active_consumable_effects.duplicate(true)
+
+
+func _find_backpack_item(item_id: String) -> int:
+	for index in range(backpack.size()):
+		if _item_instance_id(backpack[index]) == item_id:
+			return index
+	return -1
+
+
+func _initialize_backpack_slots() -> void:
+	while backpack.size() < ItemDb.BACKPACK_CAPACITY:
+		backpack.append({})
+	if backpack.size() > ItemDb.BACKPACK_CAPACITY:
+		backpack.resize(ItemDb.BACKPACK_CAPACITY)
+
+
+func _find_empty_backpack_slot() -> int:
+	for index in range(backpack.size()):
+		if _item_instance_id(backpack[index]).is_empty():
+			return index
+	return -1
+
+
+func _empty_backpack_slot_count() -> int:
+	var count := 0
+	for item_instance: Dictionary in backpack:
+		if _item_instance_id(item_instance).is_empty():
+			count += 1
+	return count
+
+
+func upgrade_equipped_item(slot: String, tools_index: int) -> bool:
+	if tools_index < 0 or tools_index >= backpack.size():
+		return false
+	if _item_instance_id(backpack[tools_index]) != "upgrade_tools":
+		return false
+	var item_instance: Variant = equipment.get(slot, "")
+	var item_id := _item_instance_id(item_instance)
+	if item_id.is_empty() or String(ItemDb.get_item(item_id).get("type", "")) != "equipment":
+		return false
+	var upgrade_level := _item_upgrade_level(item_instance)
+	if upgrade_level >= ItemDb.MAX_UPGRADE_LEVEL:
+		return false
+	item_instance["upgrade"] = upgrade_level + 1
+	equipment[slot] = item_instance
+	backpack[tools_index] = {}
+	_refresh_equipment_bonuses()
+	inventory_changed.emit()
+	return true
+
+
+func _item_instance_id(item_instance: Variant) -> String:
+	if item_instance is Dictionary:
+		return String(item_instance.get("id", ""))
+	return String(item_instance)
+
+
+func _item_upgrade_level(item_instance: Variant) -> int:
+	return int(item_instance.get("upgrade", 0)) if item_instance is Dictionary else 0
+
+
+func get_inventory_state() -> Dictionary:
+	return {
+		"backpack": backpack.duplicate(true),
+		"equipment": equipment.duplicate(true),
+		"capacity": ItemDb.BACKPACK_CAPACITY,
+		"active_effects": active_consumable_effects.duplicate(true),
+	}
 
 
 func get_character_stats() -> Dictionary:
