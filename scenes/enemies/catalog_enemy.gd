@@ -1,39 +1,29 @@
 class_name CatalogEnemy
 extends "res://scenes/enemies/zombie.gd"
 
-const EnemyDb := preload("res://scenes/enemies/enemy_catalog.gd")
-const ZOMBIE_SCENE := preload("res://scenes/enemies/catalog_enemy.tscn")
+const ZOMBIE_SCENE := preload("res://scenes/enemies/zombie.tscn")
 const PROJECTILE_SCENE := preload("res://scenes/enemies/enemy_projectile.tscn")
 const POISON_CLOUD_SCENE := preload("res://scenes/enemies/poison_cloud.tscn")
 
 @export var enemy_id := "zombie"
-
-var behavior := "melee"
-var damage_taken_multiplier := 1.0
+@export var behavior := "melee"
+@export var damage_taken_multiplier := 1.0
 var special_cooldown_left := 0.0
 var summoned_zombies: Array[Node2D] = []
 var hound_dash_left := 0.0
+var executioner_windup_left := 0.0
 
 
 func _ready() -> void:
-	_apply_definition()
+	_configure_behavior()
 	super._ready()
 
 
-func _apply_definition() -> void:
-	var data: Dictionary = EnemyDb.DEFINITIONS.get(enemy_id, EnemyDb.DEFINITIONS["zombie"])
-	enemy_display_name = String(data.get("name", enemy_id))
-	max_health = float(data.get("hp", max_health))
-	attack_damage = float(data.get("damage", attack_damage))
-	move_speed = float(data.get("speed", move_speed))
-	attack_radius = float(data.get("radius", attack_radius))
-	attack_cooldown = float(data.get("cooldown", attack_cooldown))
-	detection_radius = float(data.get("detection", detection_radius))
-	damage_taken_multiplier = float(data.get("damage_taken", 1.0))
-	behavior = String(data.get("behavior", "melee"))
-	scale = Vector2.ONE * float(data.get("scale", 1.0))
+func _configure_behavior() -> void:
 	match behavior:
-		"fire": add_attack_effect({"type": "fire", "damage_per_tick": 2.0, "duration": 3.0, "tick_interval": 1.0})
+		"fire":
+			add_attack_effect({"type": "fire", "damage_per_tick": 2.0, "duration": 3.0, "tick_interval": 1.0})
+			_add_torch_light()
 		"frost": add_attack_effect({"type": "frost", "slow_multiplier": 0.7, "duration": 2.0})
 		"ghost": collision_mask = collision_mask & ~4
 		"plague": set_element_tint(Color(0.62, 0.9, 0.35))
@@ -49,6 +39,9 @@ func _physics_process(delta: float) -> void:
 	if behavior in ["ranged", "necromancer", "jailer"]:
 		_process_special_ranged(delta)
 		return
+	if behavior == "executioner":
+		_process_executioner(delta)
+		return
 	if behavior == "hound":
 		hound_dash_left = maxf(0.0, hound_dash_left - delta)
 		if hound_dash_left <= 0.0 and is_instance_valid(player) and isometric_distance_to_player() < detection_radius:
@@ -59,7 +52,50 @@ func _physics_process(delta: float) -> void:
 
 
 func uses_default_movement() -> bool:
-	return not behavior in ["ranged", "necromancer", "jailer"]
+	return not behavior in ["ranged", "necromancer", "jailer", "executioner"]
+
+
+func _process_executioner(delta: float) -> void:
+	if is_dead or not is_instance_valid(player):
+		return
+	var distance := isometric_distance_to_player()
+	if executioner_windup_left > 0.0:
+		executioner_windup_left = maxf(0.0, executioner_windup_left - delta)
+		velocity = Vector2.ZERO
+		set_element_tint(Color(1.0, 0.55, 0.32))
+		if executioner_windup_left <= 0.0:
+			set_element_tint(Color.WHITE)
+			if distance <= attack_radius:
+				deal_damage_to_player(attack_damage)
+		return
+	if distance > detection_radius:
+		_roam(delta)
+	elif distance > attack_radius:
+		velocity = global_position.direction_to(player.global_position) * move_speed
+		move_and_collide(velocity * delta)
+	elif attack_cooldown_left <= 0.0:
+		attack_cooldown_left = attack_cooldown
+		executioner_windup_left = 0.9
+
+
+func _add_torch_light() -> void:
+	var gradient := Gradient.new()
+	gradient.set_color(0, Color(1.0, 0.72, 0.34, 0.9))
+	gradient.set_color(1, Color(1.0, 0.28, 0.05, 0.0))
+	var texture := GradientTexture2D.new()
+	texture.width = 128
+	texture.height = 128
+	texture.fill = GradientTexture2D.FILL_RADIAL
+	texture.fill_from = Vector2(0.5, 0.5)
+	texture.fill_to = Vector2(1.0, 0.5)
+	texture.gradient = gradient
+	var light := PointLight2D.new()
+	light.name = "TorchLight"
+	light.texture = texture
+	light.energy = 0.85
+	light.texture_scale = 1.8
+	add_child(light)
+	light.add_to_group("room_light")
 
 
 func _process_special_ranged(delta: float) -> void:
@@ -94,7 +130,6 @@ func _shoot_projectile(is_net: bool) -> void:
 
 func _summon_zombie() -> void:
 	var zombie := ZOMBIE_SCENE.instantiate() as Node2D
-	zombie.set("enemy_id", "zombie")
 	get_parent().add_child(zombie)
 	zombie.global_position = global_position + Vector2(randf_range(-45.0, 45.0), randf_range(-24.0, 24.0))
 	summoned_zombies.append(zombie)

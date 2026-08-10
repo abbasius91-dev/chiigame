@@ -7,16 +7,9 @@ const ROOM_SCENES := {
 	"dark-dangeon-2": preload("res://scenes/rooms/dark-dangeon-2.tscn"),
 }
 const ROOM_IDS: Array[String] = ["dark-dangeon", "dark-dangeon-2"]
-const ENEMY_PACK_SCENES := {
-	"zombie_pack_10": preload("res://scenes/rooms/layouts/zombie_pack_10.tscn"),
-}
-const ENEMY_PACK_IDS: Array[String] = ["zombie_pack_10"]
-const MODIFIER_SCENES := {
-	"fire_enemies": preload("res://scenes/modifiers/fire_enemies_modifier.tscn"),
-	"frost_enemies": preload("res://scenes/modifiers/frost_enemies_modifier.tscn"),
-	"poison_room": preload("res://scenes/modifiers/poison_room_modifier.tscn"),
-}
 const ItemDb := preload("res://scenes/items/item_database.gd")
+const EnemyPackDb := preload("res://scenes/enemy_packs/enemy_pack_catalog.gd")
+const ModifierDb := preload("res://scenes/modifiers/modifier_catalog.gd")
 const DOOR_TO_ITEM_RARITY := {
 	"gray": "common",
 	"blue": "quality",
@@ -60,7 +53,7 @@ func _ready() -> void:
 	room_transition.connect("purchase_requested", _on_purchase_requested)
 	room_transition.connect("exit_to_main_menu_requested", _on_exit_to_main_menu_requested)
 	_connect_active_room()
-	_install_enemy_pack(active_room, _random_enemy_pack_id())
+	_install_enemy_pack(active_room, EnemyPackDb.START_PACK_ID)
 	_configure_active_room_routes()
 	_on_player_health_changed(player.current_health, player.max_health)
 	_on_player_inventory_changed()
@@ -119,6 +112,17 @@ func _on_player_active_effects_changed(active_effects: Dictionary) -> void:
 		"fire_resistance_potion": "🔥",
 		"poison_resistance_potion": "☣",
 		"frost_resistance_potion": "❄",
+		"quick_attack_potion": "⚔",
+		"heavy_attack_potion": "🔨",
+		"ranged_attack_potion": "➶",
+		"speed_potion": "➤",
+		"dash_potion": "✦",
+		"greater_healing_potion": "♥+",
+		"endurance_elixir": "◆",
+		"light_elixir": "☀",
+		"sharpening_stone": "◇",
+		"throwing_poison": "☠",
+		"fire_oil": "🔥⚔",
 	}
 	for effect_id: String in active_effects:
 		var icon := Label.new()
@@ -275,13 +279,14 @@ func _update_room_counter() -> void:
 
 func _configure_active_room_routes() -> void:
 	var next_room_id := ROOM_IDS[random.randi_range(0, ROOM_IDS.size() - 1)]
-	var next_enemy_pack_id := _random_enemy_pack_id()
 	var exits := active_room.get_node("Exits").get_children()
 	var used_modifier_signatures: Array[String] = []
 	for exit_index in range(exits.size()):
 		var room_exit := exits[exit_index] as Node
-		var stars := random.randi_range(1, 5)
 		var rarity_id := _roll_door_rarity_id()
+		var next_enemy_pack_id := _roll_enemy_pack_id(rarity_id)
+		var pack_info := EnemyPackDb.get_pack_info(next_enemy_pack_id)
+		var stars := int(pack_info.get("difficulty", 1))
 		var modifier_ids := _roll_unique_modifier_offer(rarity_id, used_modifier_signatures)
 		used_modifier_signatures.append(",".join(modifier_ids))
 		room_exit.call(
@@ -335,10 +340,13 @@ func _roll_modifier_ids(door_rarity_id: String) -> Array[String]:
 	var probabilities := _get_modifier_probabilities(door_rarity_id)
 	if random.randf() >= float(probabilities["first"]):
 		return []
-	var available_ids: Array[String] = ["fire_enemies", "frost_enemies", "poison_room"]
+	var item_rarity := String(DOOR_TO_ITEM_RARITY.get(door_rarity_id, "common"))
+	var available_ids := ModifierDb.get_eligible_modifier_ids(item_rarity)
+	if available_ids.is_empty():
+		return []
 	available_ids.shuffle()
 	var result: Array[String] = [available_ids[0]]
-	if random.randf() < float(probabilities["second"]):
+	if available_ids.size() > 1 and random.randf() < float(probabilities["second"]):
 		result.append(available_ids[1])
 	return result
 
@@ -351,12 +359,10 @@ func _roll_unique_modifier_offer(
 		var modifier_ids := _roll_modifier_ids(door_rarity_id)
 		if not ",".join(modifier_ids) in used_signatures:
 			return modifier_ids
-	var fallback_options: Array[Array] = [
-		[],
-		["fire_enemies"],
-		["frost_enemies"],
-		["poison_room"],
-	]
+	var fallback_options: Array[Array] = [[]]
+	var item_rarity := String(DOOR_TO_ITEM_RARITY.get(door_rarity_id, "common"))
+	for modifier_id: String in ModifierDb.get_eligible_modifier_ids(item_rarity):
+		fallback_options.append([modifier_id])
 	for raw_option: Array in fallback_options:
 		var option: Array[String] = []
 		option.assign(raw_option)
@@ -373,26 +379,51 @@ func _get_pending_modifier_ids() -> Array[String]:
 	return result
 
 
-func _random_enemy_pack_id() -> String:
-	return ENEMY_PACK_IDS[random.randi_range(0, ENEMY_PACK_IDS.size() - 1)]
+func _get_pack_difficulty_weights(door_rarity_id: String) -> Array[float]:
+	match door_rarity_id:
+		"gold": return [0.02, 0.08, 0.20, 0.35, 0.35]
+		"purple": return [0.08, 0.22, 0.35, 0.25, 0.10]
+		"blue": return [0.25, 0.40, 0.25, 0.08, 0.02]
+		_: return [0.70, 0.25, 0.05, 0.0, 0.0]
+
+
+func _roll_enemy_pack_id(door_rarity_id: String) -> String:
+	var weights := _get_pack_difficulty_weights(door_rarity_id)
+	var roll := random.randf()
+	var cumulative := 0.0
+	var selected_difficulty := 1
+	for index in range(weights.size()):
+		cumulative += weights[index]
+		if roll <= cumulative:
+			selected_difficulty = index + 1
+			break
+	var candidates: Array[String] = []
+	for pack_id: String in EnemyPackDb.get_offer_pack_ids():
+		if int(EnemyPackDb.get_pack_info(pack_id).get("difficulty", 1)) == selected_difficulty:
+			candidates.append(pack_id)
+	if candidates.is_empty():
+		return EnemyPackDb.START_PACK_ID
+	return candidates[random.randi_range(0, candidates.size() - 1)]
 
 
 func _get_pending_enemy_pack_id() -> String:
 	var pack_id := String(pending_door_offer.get("enemy_pack_id", ""))
-	return _random_enemy_pack_id() if pack_id.is_empty() else pack_id
+	return _roll_enemy_pack_id("gray") if pack_id.is_empty() else pack_id
 
 
 func _install_enemy_pack(room: Node2D, pack_id: String) -> void:
-	if not ENEMY_PACK_SCENES.has(pack_id):
+	var pack_scenes := EnemyPackDb.get_pack_scenes()
+	if not pack_scenes.has(pack_id):
 		return
-	var pack_scene := ENEMY_PACK_SCENES[pack_id] as PackedScene
+	var pack_scene := pack_scenes[pack_id] as PackedScene
 	room.call("install_enemy_pack", pack_scene, pack_id)
 
 
 func _apply_room_modifiers(room: Node2D, modifier_ids: Array[String]) -> void:
 	var modifiers_container := room.get_node("Modifiers") as Node
+	var modifier_scenes := ModifierDb.get_modifier_scenes()
 	for modifier_id: String in modifier_ids:
-		if not MODIFIER_SCENES.has(modifier_id):
+		if not modifier_scenes.has(modifier_id):
 			continue
-		var modifier_scene := MODIFIER_SCENES[modifier_id] as PackedScene
+		var modifier_scene := modifier_scenes[modifier_id] as PackedScene
 		modifiers_container.add_child(modifier_scene.instantiate())

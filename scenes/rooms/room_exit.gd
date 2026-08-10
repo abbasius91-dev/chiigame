@@ -3,6 +3,9 @@ extends Area2D
 
 signal exit_entered(door_offer: Dictionary)
 
+const EnemyPackDb := preload("res://scenes/enemy_packs/enemy_pack_catalog.gd")
+const ModifierDb := preload("res://scenes/modifiers/modifier_catalog.gd")
+
 @export var destination_room_id := ""
 @export var is_top_wall := true
 
@@ -20,17 +23,6 @@ const RARITY_COLORS := {
 	"purple": Color(0.58, 0.28, 0.88),
 	"gold": Color(0.95, 0.68, 0.16),
 }
-
-const MODIFIER_NAMES := {
-	"fire_enemies": "ОГОНЬ",
-	"frost_enemies": "МОРОЗ",
-	"poison_room": "ЯДОВИТАЯ КОМНАТА",
-}
-
-const ENEMY_PACK_NAMES := {
-	"zombie_pack_10": "10 ЗОМБИ",
-}
-
 
 func configure_offer(
 	new_destination_room_id: String,
@@ -127,7 +119,7 @@ func _draw() -> void:
 	var stars := ""
 	for _star in range(difficulty_stars):
 		stars += "★"
-	var pack_text := String(ENEMY_PACK_NAMES.get(enemy_pack_id, enemy_pack_id.to_upper()))
+	var pack_text := String(EnemyPackDb.get_pack_info(enemy_pack_id).get("name", enemy_pack_id)).to_upper()
 	var modifier_text := "ОБЫЧНЫЕ" if modifier_ids.is_empty() else _get_modifier_text()
 	draw_string(ThemeDB.fallback_font, Vector2(-80, -74), stars, HORIZONTAL_ALIGNMENT_CENTER, 160, 17, rarity_color)
 	draw_string(ThemeDB.fallback_font, Vector2(-100, -94), pack_text + " / " + modifier_text, HORIZONTAL_ALIGNMENT_CENTER, 200, 12, Color(0.92, 0.9, 0.84))
@@ -138,5 +130,5 @@ func _draw() -> void:
 func _get_modifier_text() -> String:
 	var names: Array[String] = []
 	for modifier_id: String in modifier_ids:
-		names.append(String(MODIFIER_NAMES.get(modifier_id, modifier_id)))
+		names.append(String(ModifierDb.get_modifier_info(modifier_id).get("name", modifier_id)).to_upper())
 	return " + ".join(names)

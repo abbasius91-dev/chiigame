@@ -1,0 +1,12 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/items/base_item.tscn" id="1_base"]
+
+[node name="HunterCloak" instance=ExtResource("1_base")]
+item_id = "hunter_cloak"
+display_name = "Плащ ночного охотника"
+short_name = "ПЛАЩ"
+rarity_id = "epic"
+equipment_slot = "chest"
+ranged_attack_damage_bonus = 5.0
+set_id = "night_hunter"

@@ -1,0 +1,13 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/items/base_item.tscn" id="1_base"]
+
+[node name="MoonNecklace" instance=ExtResource("1_base")]
+item_id = "moon_necklace"
+display_name = "Ожерелье луны"
+short_name = "ЛУНА"
+rarity_id = "epic"
+equipment_slot = "necklace"
+ranged_attack_damage_bonus = 8.0
+vision_radius_bonus = 30.0
+set_id = "night_hunter"

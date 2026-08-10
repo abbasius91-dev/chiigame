@@ -1,0 +1,12 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/items/base_item.tscn" id="1_base"]
+
+[node name="TitanArmor" instance=ExtResource("1_base")]
+item_id = "titan_armor"
+display_name = "Нагрудник титана"
+short_name = "БРОНЯ ТИТАНА"
+rarity_id = "rare"
+equipment_slot = "chest"
+max_health_bonus = 15.0
+set_id = "titan"

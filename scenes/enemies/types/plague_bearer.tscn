@@ -1,0 +1,11 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/catalog_enemy.tscn" id="1_base"]
+
+[node name="PlagueBearer" instance=ExtResource("1_base")]
+enemy_id = "plague_bearer"
+enemy_display_name = "Чумной носитель"
+max_health = 70.0
+attack_damage = 8.0
+move_speed = 55.0
+behavior = "plague"

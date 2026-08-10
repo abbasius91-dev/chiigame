@@ -1,0 +1,14 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/catalog_enemy.tscn" id="1_base"]
+
+[node name="RoyalExecutioner" instance=ExtResource("1_base")]
+enemy_id = "royal_executioner"
+enemy_display_name = "Королевский палач"
+max_health = 180.0
+attack_damage = 28.0
+move_speed = 42.0
+attack_radius = 72.0
+attack_cooldown = 2.2
+behavior = "executioner"
+scale = Vector2(1.35, 1.35)

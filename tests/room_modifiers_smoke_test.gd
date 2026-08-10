@@ -1,5 +1,7 @@
 extends SceneTree
 
+const ModifierDb := preload("res://scenes/modifiers/modifier_catalog.gd")
+
 
 func _initialize() -> void:
 	_run_test.call_deferred()
@@ -12,6 +14,7 @@ func _run_test() -> void:
 	current_scene = game
 	await process_frame
 	_assert_modifier_rarity_scaling(game)
+	_assert_modifier_scene_catalog()
 
 	game.set("pending_door_offer", {
 		"destination_room_id": "dark-dangeon",
@@ -52,7 +55,8 @@ func _run_test() -> void:
 	player.call("_update_damage_over_time", 0.01)
 	assert(float(player.get("current_health")) == health_before_fire - 2.0, "Fire must deal periodic damage")
 
-	var poison_modifier := room.get_node("Modifiers/PoisonRoomModifier") as Node
+	var poison_modifier := _find_modifier(room.get_node("Modifiers"), "poison_room")
+	assert(poison_modifier != null)
 	var health_before_poison := float(player.get("current_health"))
 	poison_modifier.set("tick_left", 0.0)
 	poison_modifier.call("_physics_process", 0.01)
@@ -70,6 +74,22 @@ func _run_test() -> void:
 	poison_modifier.call("_physics_process", 0.01)
 	assert(float(player.get("current_health")) == health_after_clear, "Poison must stop after room clear")
 	quit(0)
+
+
+func _find_modifier(container: Node, modifier_id: String) -> Node:
+	for modifier: Node in container.get_children():
+		if String(modifier.get("modifier_id")) == modifier_id:
+			return modifier
+	return null
+
+
+func _assert_modifier_scene_catalog() -> void:
+	var scenes := ModifierDb.get_modifier_scenes()
+	assert(scenes.size() == 20, "Every spreadsheet modifier must have its own scene")
+	assert(ModifierDb.get_eligible_modifier_ids("common").size() == 1)
+	assert(ModifierDb.get_eligible_modifier_ids("quality").size() == 7)
+	assert(ModifierDb.get_eligible_modifier_ids("rare").size() == 15)
+	assert(ModifierDb.get_eligible_modifier_ids("epic").size() == 20)
 
 
 func _find_item(items: Array, item_id: String) -> int:

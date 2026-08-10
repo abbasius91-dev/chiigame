@@ -1,0 +1,26 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemy_packs/enemy_pack.tscn" id="1_base"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/types/stone_golem.tscn" id="2_enemy"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/types/dark_mage.tscn" id="3_enemy"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/types/skeleton_spearman.tscn" id="4_enemy"]
+
+[node name="StoneGuard" instance=ExtResource("1_base")]
+pack_id = "stone_guard"
+display_name = "Каменная стража"
+difficulty_stars = 5
+
+[node name="StoneGolem01" parent="." instance=ExtResource("2_enemy")]
+position = Vector2(0, 144)
+
+[node name="DarkMage01" parent="." instance=ExtResource("3_enemy")]
+position = Vector2(192, 240)
+
+[node name="DarkMage02" parent="." instance=ExtResource("3_enemy")]
+position = Vector2(384, 336)
+
+[node name="SkeletonSpearman01" parent="." instance=ExtResource("4_enemy")]
+position = Vector2(480, 432)
+
+[node name="SkeletonSpearman02" parent="." instance=ExtResource("4_enemy")]
+position = Vector2(-144, 264)

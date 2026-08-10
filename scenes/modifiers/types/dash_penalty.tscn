@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/modifiers/modifier.tscn" id="1_base"]
+
+[node name="DashPenalty" instance=ExtResource("1_base")]
+modifier_id = "dash_penalty"
+display_name = "Запрет рывка"
+minimum_rarity = "epic"
+effect_type = "dash_penalty"

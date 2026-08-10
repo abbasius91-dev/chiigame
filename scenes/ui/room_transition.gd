@@ -9,16 +9,12 @@ signal purchase_requested(item_id: String)
 
 const ItemDb := preload("res://scenes/items/item_database.gd")
 const DragSlot := preload("res://scenes/ui/inventory_drag_slot.gd")
+const EnemyPackDb := preload("res://scenes/enemy_packs/enemy_pack_catalog.gd")
+const ModifierDb := preload("res://scenes/modifiers/modifier_catalog.gd")
 const EQUIPMENT_SLOTS: Array[String] = [
 	"head", "necklace", "main_hand", "chest", "off_hand", "hands", "legs", "ring_left", "ring_right"
 ]
 const RARITY_NAMES := {"gray": "СЕРАЯ", "blue": "СИНЯЯ", "purple": "ФИОЛЕТОВАЯ", "gold": "ЗОЛОТАЯ"}
-const MODIFIER_NAMES := {
-	"fire_enemies": "огненные враги",
-	"frost_enemies": "морозные враги",
-	"poison_room": "отравленная комната",
-}
-const ENEMY_PACK_NAMES := {"zombie_pack_10": "10 зомби"}
 const ITEM_RARITY_COLORS := {
 	"common": Color(0.58, 0.61, 0.64),
 	"quality": Color(0.22, 0.52, 0.95),
@@ -67,12 +63,12 @@ func show_transition(
 func _update_door_choice(door_offer: Dictionary) -> void:
 	var rarity_id := String(door_offer.get("rarity_id", "gray"))
 	var enemy_pack_id := String(door_offer.get("enemy_pack_id", ""))
-	var enemy_pack_name := String(ENEMY_PACK_NAMES.get(enemy_pack_id, enemy_pack_id))
+	var enemy_pack_name := String(EnemyPackDb.get_pack_info(enemy_pack_id).get("name", enemy_pack_id))
 	var stars := "★".repeat(int(door_offer.get("difficulty_stars", 1)))
 	var modifier_names: Array[String] = []
 	var raw_modifier_ids: Array = door_offer.get("modifier_ids", [])
 	for modifier_id: String in raw_modifier_ids:
-		modifier_names.append(String(MODIFIER_NAMES.get(modifier_id, modifier_id)))
+		modifier_names.append(String(ModifierDb.get_modifier_info(modifier_id).get("name", modifier_id)))
 	var modifier_text := "без модификаторов" if modifier_names.is_empty() else ", ".join(modifier_names)
 	door_choice.text = "%s  %s  •  %s  •  %s" % [
 		String(RARITY_NAMES.get(rarity_id, rarity_id.to_upper())), stars, enemy_pack_name, modifier_text,

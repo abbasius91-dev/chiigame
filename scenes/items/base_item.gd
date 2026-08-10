@@ -20,6 +20,7 @@ extends Node
 @export var ranged_attack_range_bonus := 0.0
 @export var vision_radius_bonus := 0.0
 @export var dash_cooldown_reduction := 0.0
+@export var on_kill_heal := 0.0
 @export var set_id := ""
 @export var resistances: Array[String] = []
 @export_group("Consumable")
@@ -48,6 +49,7 @@ func to_item_data() -> Dictionary:
 		"dash_cooldown_reduction": dash_cooldown_reduction,
 		"set_id": set_id,
 		"resistances": resistances.duplicate(),
-		"consumable_effect_id": consumable_effect_id,
-		"consumable_value": consumable_value,
+		"on_kill_heal": on_kill_heal,
+		"effect": consumable_effect_id,
+		"value": consumable_value,
 	}

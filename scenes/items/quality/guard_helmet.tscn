@@ -1,0 +1,12 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/items/base_item.tscn" id="1_base"]
+
+[node name="GuardHelmet" instance=ExtResource("1_base")]
+item_id = "guard_helmet"
+display_name = "Шлем стража"
+short_name = "ШЛЕМ СТРАЖА"
+rarity_id = "quality"
+equipment_slot = "head"
+max_health_bonus = 10.0
+set_id = "gate_guard"

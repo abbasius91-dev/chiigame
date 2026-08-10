@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/modifiers/modifier.tscn" id="1_base"]
+
+[node name="LastRage" instance=ExtResource("1_base")]
+modifier_id = "last_rage"
+display_name = "Последняя ярость"
+minimum_rarity = "epic"
+effect_type = "last_rage"

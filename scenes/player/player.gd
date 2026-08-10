@@ -64,7 +64,12 @@ var base_heavy_attack_damage := 0.0
 var base_move_speed := 0.0
 var base_dash_speed := 0.0
 var base_dash_cooldown := 0.0
+var base_dash_duration := 0.0
 var base_ranged_attack_range := 0.0
+var base_ranged_attack_cooldown := 0.0
+var base_quick_attack_radius := 0.0
+var base_heavy_attack_radius := 0.0
+var base_heavy_attack_windup := 0.0
 var base_vision_scale := 0.0
 var damage_over_time_effects: Dictionary = {}
 var equipment_resistances: Array[String] = []
@@ -76,7 +81,14 @@ var slow_multiplier := 1.0
 var quick_attack_counter := 0
 var double_dagger_active := false
 var quick_fire_active := false
+var dagger_poison_active := false
+var target_range_bonus := 0.0
+var pending_next_kill_heal := 0.0
 var gold := 0
+var dash_disabled := false
+var room_dash_cooldown_penalty := 0.0
+var room_healing_multiplier := 1.0
+var sharp_wall_damage := 0.0
 
 @onready var vision_light: PointLight2D = $VisionLight
 
@@ -90,7 +102,12 @@ func _ready() -> void:
 	base_move_speed = move_speed
 	base_dash_speed = dash_speed
 	base_dash_cooldown = dash_cooldown
+	base_dash_duration = dash_duration
 	base_ranged_attack_range = ranged_attack_range
+	base_ranged_attack_cooldown = ranged_attack_cooldown
+	base_quick_attack_radius = quick_attack_radius
+	base_heavy_attack_radius = heavy_attack_radius
+	base_heavy_attack_windup = heavy_attack_windup
 	base_vision_scale = vision_light.texture_scale
 	current_health = max_health
 	vision_light.texture = _create_isometric_vision_texture()
@@ -116,7 +133,10 @@ func _physics_process(delta: float) -> void:
 	if dash_time_left > 0.0:
 		dash_time_left -= delta
 		velocity = dash_direction * dash_speed
-		move_and_collide(velocity * delta)
+		var dash_collision := move_and_collide(velocity * delta)
+		if dash_collision != null and sharp_wall_damage > 0.0:
+			take_environment_damage(sharp_wall_damage)
+			dash_time_left = 0.0
 		_update_visual_state()
 		return
 
@@ -124,7 +144,8 @@ func _physics_process(delta: float) -> void:
 		heavy_windup_left -= delta
 		velocity = Vector2.ZERO
 		if heavy_windup_left <= 0.0:
-			_perform_attack(heavy_attack_radius, heavy_attack_damage, Color(1.0, 0.32, 0.16, 0.8), 0.28)
+			var heavy_damage := heavy_attack_damage + (5.0 if bool(active_set_effects.get("heavy_frost", false)) else 0.0)
+			_perform_attack(heavy_attack_radius, heavy_damage, Color(1.0, 0.32, 0.16, 0.8), 0.28, "heavy")
 		_update_visual_state()
 		return
 
@@ -219,11 +240,11 @@ func _update_cooldowns(delta: float) -> void:
 
 
 func _start_dash() -> void:
-	if dash_cooldown_left > 0.0 or movement_lock_time > 0.0:
+	if dash_disabled or dash_cooldown_left > 0.0 or movement_lock_time > 0.0:
 		return
 	dash_direction = facing.normalized()
 	dash_time_left = dash_duration
-	dash_cooldown_left = dash_cooldown
+	dash_cooldown_left = dash_cooldown + room_dash_cooldown_penalty
 
 
 func _start_quick_attack() -> void:
@@ -247,7 +268,7 @@ func _start_heavy_attack() -> void:
 	attack_visual_time = heavy_attack_windup
 
 
-func _perform_attack(radius: float, damage: float, color: Color, visual_duration: float) -> void:
+func _perform_attack(radius: float, damage: float, color: Color, visual_duration: float, attack_kind := "quick") -> void:
 	attack_visual_radius = radius
 	attack_visual_color = color
 	attack_visual_time = visual_duration
@@ -260,10 +281,10 @@ func _perform_attack(radius: float, damage: float, color: Color, visual_duration
 				enemy.call("take_damage_from", damage, global_position)
 			else:
 				enemy.call("take_damage", damage)
-			if quick_fire_active or bool(active_set_effects.get("quick_fire", false)):
+			if attack_kind == "quick" and (quick_fire_active or bool(active_set_effects.get("quick_fire", false))):
 				if enemy.has_method("apply_damage_over_time"):
 					enemy.call("apply_damage_over_time", "fire", 2.0, 3.0, 1.0)
-			if bool(active_set_effects.get("quick_poison", false)) and enemy.has_method("apply_damage_over_time"):
+			if attack_kind == "quick" and bool(active_set_effects.get("quick_poison", false)) and enemy.has_method("apply_damage_over_time"):
 				enemy.call("apply_damage_over_time", "poison", 2.0, 3.0, 1.0)
 
 
@@ -277,12 +298,14 @@ func _throw_dagger() -> void:
 	get_tree().current_scene.add_child(dagger)
 	dagger.global_position = global_position
 	dagger.set("damage", ranged_attack_damage)
+	dagger.set("poison_on_hit", dagger_poison_active)
 	dagger.call("launch", selected_target)
 	if double_dagger_active:
 		var second_dagger := DAGGER_SCENE.instantiate() as Node2D
 		get_tree().current_scene.add_child(second_dagger)
 		second_dagger.global_position = global_position + Vector2(8, 0)
 		second_dagger.set("damage", ranged_attack_damage)
+		second_dagger.set("poison_on_hit", dagger_poison_active)
 		second_dagger.call("launch", selected_target)
 
 
@@ -293,7 +316,7 @@ func _get_enemies_in_attack_range() -> Array[Node2D]:
 			continue
 		var enemy_2d := enemy as Node2D
 		var distance := _isometric_distance_to(enemy_2d.global_position)
-		if distance <= ranged_attack_range:
+		if distance <= ranged_attack_range + target_range_bonus:
 			enemies_in_range.append(enemy_2d)
 	enemies_in_range.sort_custom(
 		func(a: Node2D, b: Node2D) -> bool:
@@ -363,6 +386,17 @@ func take_damage(amount: float) -> void:
 		died.emit()
 
 
+func take_environment_damage(amount: float) -> void:
+	if is_dead:
+		return
+	current_health = maxf(0.0, current_health - amount)
+	health_changed.emit(current_health, max_health)
+	if current_health <= 0.0:
+		is_dead = true
+		_set_selected_target(null)
+		died.emit()
+
+
 func receive_enemy_attack(base_damage: float, attack_effects: Array[Dictionary]) -> void:
 	if is_dead or dash_time_left > 0.0:
 		return
@@ -381,7 +415,8 @@ func receive_enemy_attack(base_damage: float, attack_effects: Array[Dictionary])
 			"frost":
 				if not has_resistance("frost"):
 					take_damage(float(effect.get("bonus_damage", 0.0)))
-					apply_slow(float(effect.get("slow_multiplier", 0.7)), float(effect.get("duration", 2.0)))
+					if bool(effect.get("apply_slow", effect.has("slow_multiplier"))):
+						apply_slow(float(effect.get("slow_multiplier", 0.7)), float(effect.get("duration", 2.0)))
 			"poison":
 				if not has_resistance("poison"):
 					apply_damage_over_time(
@@ -424,7 +459,7 @@ func _update_damage_over_time(delta: float) -> void:
 		var effect: Dictionary = damage_over_time_effects[effect_id]
 		effect["time_left"] = float(effect["time_left"]) - delta
 		effect["tick_left"] = float(effect["tick_left"]) - delta
-		if float(effect["tick_left"]) <= 0.0 and float(effect["time_left"]) > 0.0:
+		if float(effect["tick_left"]) <= 0.0 and float(effect["time_left"]) >= 0.0:
 			take_damage(float(effect["damage_per_tick"]))
 			effect["tick_left"] = float(effect["tick_interval"])
 		if float(effect["time_left"]) <= 0.0:
@@ -546,6 +581,11 @@ func _refresh_equipment_bonuses() -> void:
 	var range_bonus := 0.0
 	var vision_bonus := 0.0
 	var dash_cooldown_reduction := 0.0
+	var ranged_cooldown_reduction := 0.0
+	var heavy_windup_reduction := 0.0
+	var quick_radius_bonus := 0.0
+	var heavy_radius_bonus := 0.0
+	var dash_duration_bonus := 0.0
 	var set_counts: Dictionary = {}
 	equipment_resistances.clear()
 	var on_kill_heal := 0.0
@@ -571,27 +611,39 @@ func _refresh_equipment_bonuses() -> void:
 			set_counts[set_id] = int(set_counts.get(set_id, 0)) + 1
 	active_set_effects = {"on_kill_heal": on_kill_heal}
 	active_set_ids.clear()
+	target_range_bonus = 0.0
 	for set_id: String in set_counts:
 		var definition: Dictionary = ItemDb.SET_DEFINITIONS.get(set_id, {})
-		if int(set_counts[set_id]) < int(definition.get("full_count", 999)):
-			continue
-		active_set_ids.append(set_id)
-		health_bonus += float(definition.get("health", 0.0))
-		quick_bonus += float(definition.get("quick_attack_damage", 0.0))
-		heavy_bonus += float(definition.get("heavy_attack_damage", 0.0))
-		ranged_bonus += float(definition.get("ranged_attack_damage", 0.0))
-		move_bonus += float(definition.get("move_speed", 0.0))
-		dash_speed_bonus += float(definition.get("dash_speed", 0.0))
-		range_bonus += float(definition.get("ranged_range", 0.0))
-		vision_bonus += float(definition.get("vision_radius", 0.0))
-		dash_cooldown_reduction += float(definition.get("dash_cooldown_reduction", 0.0))
-		for effect_key: String in ["third_quick_bonus", "quick_fire", "heavy_frost", "quick_poison"]:
-			if definition.has(effect_key):
-				active_set_effects[effect_key] = definition[effect_key]
-		var resistance := String(definition.get("resistance", ""))
-		if not resistance.is_empty() and not resistance in equipment_resistances:
-			equipment_resistances.append(resistance)
-		active_set_effects["on_kill_heal"] = float(active_set_effects.get("on_kill_heal", 0.0)) + float(definition.get("on_kill_heal", 0.0))
+		var piece_count := int(set_counts[set_id])
+		if piece_count >= int(definition.get("full_count", 999)):
+			active_set_ids.append(set_id)
+		var tiers: Dictionary = definition.get("tiers", {})
+		for threshold: Variant in tiers:
+			if piece_count < int(threshold):
+				continue
+			var bonus: Dictionary = tiers[threshold]
+			health_bonus += float(bonus.get("health", 0.0))
+			quick_bonus += float(bonus.get("quick_attack_damage", 0.0))
+			heavy_bonus += float(bonus.get("heavy_attack_damage", 0.0))
+			ranged_bonus += float(bonus.get("ranged_attack_damage", 0.0))
+			move_bonus += float(bonus.get("move_speed", 0.0))
+			dash_speed_bonus += float(bonus.get("dash_speed", 0.0))
+			range_bonus += float(bonus.get("ranged_range", 0.0))
+			vision_bonus += float(bonus.get("vision_radius", 0.0))
+			dash_cooldown_reduction += float(bonus.get("dash_cooldown_reduction", 0.0))
+			ranged_cooldown_reduction += float(bonus.get("ranged_cooldown_reduction", 0.0))
+			heavy_windup_reduction += float(bonus.get("heavy_windup_reduction", 0.0))
+			quick_radius_bonus += float(bonus.get("quick_radius", 0.0))
+			heavy_radius_bonus += float(bonus.get("heavy_radius", 0.0))
+			dash_duration_bonus += float(bonus.get("dash_duration", 0.0))
+			target_range_bonus += float(bonus.get("target_range", 0.0))
+			for effect_key: String in ["third_quick_bonus", "quick_fire", "heavy_frost", "quick_poison", "healing_bonus", "heal_after_potion"]:
+				if bonus.has(effect_key):
+					active_set_effects[effect_key] = bonus[effect_key]
+			var resistance := String(bonus.get("resistance", ""))
+			if not resistance.is_empty() and not resistance in equipment_resistances:
+				equipment_resistances.append(resistance)
+			active_set_effects["on_kill_heal"] = float(active_set_effects.get("on_kill_heal", 0.0)) + float(bonus.get("on_kill_heal", 0.0))
 	var previous_max_health := max_health
 	max_health = base_max_health + health_bonus
 	quick_attack_damage = base_quick_attack_damage + quick_bonus
@@ -600,7 +652,12 @@ func _refresh_equipment_bonuses() -> void:
 	move_speed = base_move_speed + move_bonus
 	dash_speed = base_dash_speed + dash_speed_bonus
 	dash_cooldown = maxf(0.15, base_dash_cooldown - dash_cooldown_reduction)
+	dash_duration = base_dash_duration + dash_duration_bonus
 	ranged_attack_range = base_ranged_attack_range + range_bonus
+	ranged_attack_cooldown = maxf(0.15, base_ranged_attack_cooldown - ranged_cooldown_reduction)
+	quick_attack_radius = base_quick_attack_radius + quick_radius_bonus
+	heavy_attack_radius = base_heavy_attack_radius + heavy_radius_bonus
+	heavy_attack_windup = maxf(0.1, base_heavy_attack_windup - heavy_windup_reduction)
 	vision_light.texture_scale = base_vision_scale + vision_bonus / 128.0
 	if max_health > previous_max_health:
 		current_health += max_health - previous_max_health
@@ -612,7 +669,7 @@ func _refresh_equipment_bonuses() -> void:
 func heal(amount: float) -> void:
 	if is_dead:
 		return
-	current_health = minf(max_health, current_health + amount)
+	current_health = minf(max_health, current_health + amount * room_healing_multiplier)
 	health_changed.emit(current_health, max_health)
 
 
@@ -704,14 +761,17 @@ func use_consumable_from_backpack(index: int) -> bool:
 		"healing_potion":
 			if current_health >= max_health:
 				return false
-			heal(40.0)
+			_apply_consumable_healing(40.0)
 		"fire_resistance_potion", "poison_resistance_potion", "frost_resistance_potion":
 			pass
 		_:
 			var effect_id := String(item.get("effect", ""))
 			var value := float(item.get("value", 0.0))
 			match effect_id:
-				"healing": heal(value)
+				"healing":
+					if current_health >= max_health:
+						return false
+					_apply_consumable_healing(value)
 				"quick_attack": quick_attack_damage += value
 				"heavy_attack": heavy_attack_damage += value
 				"ranged_attack": ranged_attack_damage += value
@@ -726,6 +786,7 @@ func use_consumable_from_backpack(index: int) -> bool:
 					quick_attack_damage += value
 					heavy_attack_damage += value
 				"double_dagger": double_dagger_active = true
+				"dagger_poison": dagger_poison_active = true
 				"quick_fire": quick_fire_active = true
 				_: return false
 	backpack[index] = {}
@@ -733,6 +794,11 @@ func use_consumable_from_backpack(index: int) -> bool:
 	inventory_changed.emit()
 	active_effects_changed.emit(active_consumable_effects.duplicate(true))
 	return true
+
+
+func _apply_consumable_healing(amount: float) -> void:
+	heal(amount + float(active_set_effects.get("healing_bonus", 0.0)))
+	pending_next_kill_heal = float(active_set_effects.get("heal_after_potion", 0.0))
 
 
 func has_resistance(effect_id: String) -> bool:
@@ -745,7 +811,9 @@ func clear_room_consumable_effects() -> void:
 	active_consumable_effects.clear()
 	damage_over_time_effects.clear()
 	double_dagger_active = false
+	dagger_poison_active = false
 	quick_fire_active = false
+	pending_next_kill_heal = 0.0
 	_refresh_equipment_bonuses()
 	active_effects_changed.emit({})
 
@@ -755,7 +823,8 @@ func get_active_consumable_effects() -> Dictionary:
 
 
 func notify_enemy_defeated() -> void:
-	var heal_amount := float(active_set_effects.get("on_kill_heal", 0.0))
+	var heal_amount := float(active_set_effects.get("on_kill_heal", 0.0)) + pending_next_kill_heal
+	pending_next_kill_heal = 0.0
 	if heal_amount > 0.0:
 		heal(heal_amount)
 

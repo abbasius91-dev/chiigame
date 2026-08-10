@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/modifiers/modifier.tscn" id="1_base"]
+
+[node name="FireEnemies" instance=ExtResource("1_base")]
+modifier_id = "fire_enemies"
+display_name = "Огненные враги"
+minimum_rarity = "rare"
+effect_type = "fire_enemies"

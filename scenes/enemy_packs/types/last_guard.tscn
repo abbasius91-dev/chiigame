@@ -1,0 +1,33 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemy_packs/enemy_pack.tscn" id="1_base"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/types/armored_guard.tscn" id="2_enemy"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/types/shield_bearer.tscn" id="3_enemy"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/types/torchbearer.tscn" id="4_enemy"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/types/jailer.tscn" id="5_enemy"]
+
+[node name="LastGuard" instance=ExtResource("1_base")]
+pack_id = "last_guard"
+display_name = "Последний караул"
+difficulty_stars = 5
+
+[node name="ArmoredGuard01" parent="." instance=ExtResource("2_enemy")]
+position = Vector2(0, 144)
+
+[node name="ArmoredGuard02" parent="." instance=ExtResource("2_enemy")]
+position = Vector2(192, 240)
+
+[node name="ShieldBearer01" parent="." instance=ExtResource("3_enemy")]
+position = Vector2(384, 336)
+
+[node name="ShieldBearer02" parent="." instance=ExtResource("3_enemy")]
+position = Vector2(480, 432)
+
+[node name="Torchbearer01" parent="." instance=ExtResource("4_enemy")]
+position = Vector2(-144, 264)
+
+[node name="Torchbearer02" parent="." instance=ExtResource("4_enemy")]
+position = Vector2(240, 456)
+
+[node name="Jailer01" parent="." instance=ExtResource("5_enemy")]
+position = Vector2(336, 552)

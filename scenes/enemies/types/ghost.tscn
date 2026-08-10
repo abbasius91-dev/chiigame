@@ -1,0 +1,11 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/catalog_enemy.tscn" id="1_base"]
+
+[node name="Ghost" instance=ExtResource("1_base")]
+enemy_id = "ghost"
+enemy_display_name = "Призрак"
+max_health = 60.0
+attack_damage = 11.0
+move_speed = 72.0
+behavior = "ghost"

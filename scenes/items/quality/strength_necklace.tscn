@@ -1,0 +1,11 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/items/base_item.tscn" id="1_base"]
+
+[node name="StrengthNecklace" instance=ExtResource("1_base")]
+item_id = "strength_necklace"
+display_name = "Ожерелье силы"
+short_name = "СИЛА"
+rarity_id = "quality"
+equipment_slot = "necklace"
+heavy_attack_damage_bonus = 6.0

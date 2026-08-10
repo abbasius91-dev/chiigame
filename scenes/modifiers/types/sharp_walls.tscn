@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/modifiers/modifier.tscn" id="1_base"]
+
+[node name="SharpWalls" instance=ExtResource("1_base")]
+modifier_id = "sharp_walls"
+display_name = "Острые стены"
+minimum_rarity = "rare"
+effect_type = "sharp_walls"

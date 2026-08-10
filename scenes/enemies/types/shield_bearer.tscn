@@ -1,0 +1,11 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/catalog_enemy.tscn" id="1_base"]
+
+[node name="ShieldBearer" instance=ExtResource("1_base")]
+enemy_id = "shield_bearer"
+enemy_display_name = "Щитоносец"
+max_health = 110.0
+attack_damage = 10.0
+move_speed = 50.0
+behavior = "shield"

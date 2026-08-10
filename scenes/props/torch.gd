@@ -16,6 +16,7 @@ func _ready() -> void:
 	if shared_light_texture == null:
 		shared_light_texture = _create_light_texture()
 	torch_light.texture = shared_light_texture
+	torch_light.add_to_group("room_light")
 	flicker_phase = float(get_instance_id() % 100) * 0.37
 
 

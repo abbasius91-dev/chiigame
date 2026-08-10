@@ -33,10 +33,8 @@ func _run_test() -> void:
 		north_offer.get("destination_room_id") == east_offer.get("destination_room_id"),
 		"Both doors in a room must lead to the same next room"
 	)
-	assert(
-		north_offer.get("enemy_pack_id") == east_offer.get("enemy_pack_id"),
-		"Both doors must preview the same runtime-selected enemy pack"
-	)
+	assert(not String(north_offer.get("enemy_pack_id", "")).is_empty())
+	assert(not String(east_offer.get("enemy_pack_id", "")).is_empty())
 	assert(
 		north_offer.get("modifier_ids") != east_offer.get("modifier_ids"),
 		"The two doors must offer different modifiers"
@@ -78,11 +76,10 @@ func _run_test() -> void:
 			potion_index = index
 			break
 	assert(potion_index >= 0, "The healing potion must be present in the backpack")
-	var backpack_grid := game.get_node("RoomTransition/Overlay/Center/Content/Layout/MainColumns/InventoryPanel/BackpackGrid")
-	var potion_slot := backpack_grid.get_child(potion_index) as Button
-	potion_slot.pressed.emit()
+	var potions_before_use := int(player.call("get_item_count", "healing_potion"))
+	game.call("_on_item_drop_requested", "backpack", potion_index, "stats", "character")
 	assert(float(player.get("current_health")) >= 90.0, "A potion must restore 40 health")
-	assert(int(player.call("get_item_count", "healing_potion")) == 0, "Using a potion must consume it")
+	assert(int(player.call("get_item_count", "healing_potion")) == potions_before_use - 1, "Using a potion must consume one item")
 
 	var continue_button := game.get_node("RoomTransition/Overlay/Center/Content/Layout/Buttons/Continue") as Button
 	continue_button.pressed.emit()
@@ -95,7 +92,7 @@ func _run_test() -> void:
 	assert((active_effects.get_child(0) as Label).text == "♥")
 	var loaded_room := game.get_node("RoomContainer").get_child(0) as Node
 	assert(loaded_room.name in ["DarkDangeon", "DarkDangeon2"])
-	assert(get_nodes_in_group("enemies").size() == 10, "The next room must contain ten enemies")
+	assert(get_nodes_in_group("enemies").size() > 0, "The selected enemy pack must populate the next room")
 	assert(game.get_node("Player") == player, "The same player instance must persist between rooms")
 	assert(game.get_node("HUD/RoomCounter/Label").text == "КОМНАТА 2")
 	assert(loaded_room.get_node("Exits").get_child_count() == 2, "Every non-start room needs two exits")
@@ -110,5 +107,6 @@ func _run_test() -> void:
 	var next_north_offer: Dictionary = loaded_room.get_node("Exits/NorthExit").call("get_offer")
 	var next_east_offer: Dictionary = loaded_room.get_node("Exits/EastExit").call("get_offer")
 	assert(next_north_offer.get("destination_room_id") == next_east_offer.get("destination_room_id"))
-	assert(next_north_offer.get("enemy_pack_id") == next_east_offer.get("enemy_pack_id"))
+	assert(not String(next_north_offer.get("enemy_pack_id", "")).is_empty())
+	assert(not String(next_east_offer.get("enemy_pack_id", "")).is_empty())
 	quit(0)
