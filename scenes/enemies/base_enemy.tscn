@@ -42,3 +42,17 @@ mouse_filter = 2
 theme_override_styles/background = SubResource("HealthBackground")
 theme_override_styles/fill = SubResource("HealthFill")
 show_percentage = false
+
+[node name="NameLabel" type="Label" parent="."]
+offset_left = -70.0
+offset_top = -58.0
+offset_right = 70.0
+offset_bottom = -38.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.92, 0.68, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
+theme_override_font_sizes/font_size = 13
+text = "Враг"
+horizontal_alignment = 1

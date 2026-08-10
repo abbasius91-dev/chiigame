@@ -1,5 +1,7 @@
 extends SceneTree
 
+const ItemDb := preload("res://scenes/items/item_database.gd")
+
 
 func _initialize() -> void:
 	_run_test.call_deferred()
@@ -75,6 +77,20 @@ func _run_test() -> void:
 	}
 	assert(transition.call("can_accept_item_drop", drag_data, "equipment", "main_hand"))
 	assert(not transition.call("can_accept_item_drop", drag_data, "equipment", "chest"))
+	assert(transition.call("can_accept_item_drop", drag_data, "sell", "shop"))
+
+	var common_item := {"id": "health_helmet", "upgrade": 0}
+	var rare_upgraded_item := {"id": "short_sword", "upgrade": 3}
+	assert(int(ItemDb.get_sell_price(common_item)) == 10)
+	assert(int(ItemDb.get_sell_price(rare_upgraded_item)) == 60)
+	var sold_index := _find_item(player.get("backpack"), "short_sword")
+	var sale: Dictionary = player.call("sell_backpack_item", sold_index)
+	assert(int(sale.get("price", 0)) == 30)
+	assert(int(player.get("gold")) == 30)
+	assert(not player.call("buy_upgrade_tools"), "Tools cost 100 gold")
+	player.set("gold", 100)
+	assert(player.call("buy_upgrade_tools"))
+	assert(int(player.get("gold")) == 0)
 	quit(0)
 
 

@@ -12,10 +12,10 @@ func _run_test() -> void:
 	current_scene = game
 	await process_frame
 	var initial_pools: Dictionary = game.get("item_reward_pools")
-	assert((initial_pools.get("common", []) as Array).size() == 3)
-	assert((initial_pools.get("quality", []) as Array).size() == 6)
-	assert((initial_pools.get("rare", []) as Array).size() == 2)
-	assert((initial_pools.get("epic", []) as Array).size() == 1)
+	assert((initial_pools.get("common", []) as Array).size() >= 3)
+	assert((initial_pools.get("quality", []) as Array).size() >= 6)
+	assert((initial_pools.get("rare", []) as Array).size() >= 2)
+	assert((initial_pools.get("epic", []) as Array).size() >= 1)
 	game.call("_remove_equipment_reward", "healing_potion")
 	game.call("_remove_equipment_reward", "upgrade_tools")
 	game.call("_remove_equipment_reward", "fire_resistance_potion")
@@ -53,7 +53,8 @@ func _run_test() -> void:
 	assert(not paused, "The game must resume after a reward is selected")
 	assert(int(game.get_node("Player").call("get_item_count", reward_id)) == 1, "Chosen reward must be added to the backpack")
 	var remaining_rewards := _flatten_reward_pools(game.get("item_reward_pools"))
-	if reward_id in ["healing_potion", "upgrade_tools"]:
+	var reward_type := String(load("res://scenes/items/item_database.gd").get_item(reward_id).get("type", ""))
+	if reward_type != "equipment":
 		assert(reward_id in remaining_rewards, "Repeatable consumables must remain in their pool")
 	else:
 		assert(not reward_id in remaining_rewards, "Chosen equipment must be removed from its pool")

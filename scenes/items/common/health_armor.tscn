@@ -5,6 +5,6 @@ item_id = "health_armor"
 display_name = "Броня здоровья"
 short_name = "БРОНЯ\nЗДОРОВЬЯ"
 description = "+10 к максимальному здоровью"
-rarity_id = "quality"
+rarity_id = "common"
 equipment_slot = "chest"
 max_health_bonus = 10.0

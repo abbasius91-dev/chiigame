@@ -5,6 +5,7 @@ signal died(enemy: Node2D)
 
 @export_category("Enemy Health")
 @export var max_health := 45.0
+@export var enemy_display_name := "Враг"
 @export_category("Enemy Visibility")
 @export var visibility_fade_start := 340.0
 @export var visibility_fade_end := 480.0
@@ -16,19 +17,23 @@ var is_dead := false
 var target_pulse_time := 0.0
 var attack_effects: Array[Dictionary] = []
 var element_tint := Color.WHITE
+var damage_over_time_effects: Dictionary = {}
 
 @onready var health_bar: ProgressBar = $HealthBar
+@onready var name_label: Label = $NameLabel
 
 
 func _ready() -> void:
 	current_health = max_health
 	health_bar.max_value = max_health
 	health_bar.value = current_health
+	name_label.text = enemy_display_name
 	player = get_tree().get_first_node_in_group("player") as Node2D
 
 
 func _physics_process(delta: float) -> void:
 	target_pulse_time += delta
+	_update_damage_over_time(delta)
 	if is_dead or not is_instance_valid(player):
 		velocity = Vector2.ZERO
 		return
@@ -47,6 +52,8 @@ func take_damage(amount: float) -> void:
 	if current_health <= 0.0:
 		is_dead = true
 		remove_from_group("enemies")
+		if is_instance_valid(player) and player.has_method("notify_enemy_defeated"):
+			player.call("notify_enemy_defeated")
 		died.emit(self)
 		queue_free()
 
@@ -120,3 +127,29 @@ func deal_damage_to_player(base_damage: float) -> void:
 		return
 	if player.has_method("receive_enemy_attack"):
 		player.call("receive_enemy_attack", base_damage, attack_effects)
+
+
+func apply_damage_over_time(effect_id: String, damage_per_tick: float, duration: float, tick_interval: float) -> void:
+	damage_over_time_effects[effect_id] = {
+		"damage_per_tick": damage_per_tick,
+		"time_left": duration,
+		"tick_left": tick_interval,
+		"tick_interval": tick_interval,
+	}
+
+
+func _update_damage_over_time(delta: float) -> void:
+	var expired: Array[String] = []
+	for effect_id: String in damage_over_time_effects:
+		var effect: Dictionary = damage_over_time_effects[effect_id]
+		effect["time_left"] = float(effect["time_left"]) - delta
+		effect["tick_left"] = float(effect["tick_left"]) - delta
+		if float(effect["tick_left"]) <= 0.0 and float(effect["time_left"]) > 0.0:
+			take_damage(float(effect["damage_per_tick"]))
+			effect["tick_left"] = float(effect["tick_interval"])
+		if float(effect["time_left"]) <= 0.0:
+			expired.append(effect_id)
+		else:
+			damage_over_time_effects[effect_id] = effect
+	for effect_id: String in expired:
+		damage_over_time_effects.erase(effect_id)

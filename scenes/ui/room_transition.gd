@@ -5,6 +5,7 @@ signal continue_requested(destination_room_id: String)
 signal exit_to_main_menu_requested
 signal transition_cancelled
 signal item_drop_requested(source_kind: String, source_key: Variant, target_kind: String, target_key: Variant)
+signal purchase_requested(item_id: String)
 
 const ItemDb := preload("res://scenes/items/item_database.gd")
 const DragSlot := preload("res://scenes/ui/inventory_drag_slot.gd")
@@ -38,6 +39,8 @@ var current_character_stats: Dictionary = {}
 @onready var backpack_grid: GridContainer = $Overlay/Center/Content/Layout/MainColumns/InventoryPanel/BackpackGrid
 @onready var item_description: Label = $Overlay/Center/Content/Layout/MainColumns/InventoryPanel/ItemDescription
 @onready var consumable_target: Button = $Overlay/Center/Content/Layout/MainColumns/Details/ConsumableTarget
+@onready var gold_value: Label = $Overlay/Center/Content/Layout/MainColumns/ShopPanel/GoldValue
+@onready var sell_target: Button = $Overlay/Center/Content/Layout/MainColumns/ShopPanel/SellTarget
 
 
 func _ready() -> void:
@@ -95,6 +98,9 @@ func update_inventory(inventory_state: Dictionary) -> void:
 		backpack_grid.add_child(button)
 	consumable_target.set("item_instance", "")
 	consumable_target.call("setup", self, "stats", "character", "")
+	gold_value.text = "%d монет" % int(inventory_state.get("gold", 0))
+	sell_target.set("item_instance", "")
+	sell_target.call("setup", self, "sell", "shop", "")
 	item_description.text = "Перетащите предмет на совместимый слот. Инструменты — на экипировку, зелье — на показатели."
 
 
@@ -167,6 +173,8 @@ func can_accept_item_drop(data: Dictionary, target_kind: String, target_key: Var
 		if item_id == "healing_potion":
 			return float(current_character_stats.get("current_health", 0.0)) < float(current_character_stats.get("max_health", 0.0))
 		return true
+	if target_kind == "sell":
+		return source_kind in ["backpack", "equipment"]
 	return false
 
 
@@ -236,6 +244,12 @@ func update_character_stats(stats: Dictionary) -> void:
 	_add_stat("Дальняя атака", _number(stats, "ranged_attack_damage"))
 	_add_stat("Скорость", _number(stats, "move_speed"))
 	_add_stat("Скорость рывка", _number(stats, "dash_speed"))
+	var active_sets: Array = stats.get("active_sets", [])
+	if not active_sets.is_empty():
+		var set_names: Array[String] = []
+		for set_id: String in active_sets:
+			set_names.append(String(ItemDb.SET_NAMES.get(set_id, set_id)))
+		_add_stat("Активные сеты", ", ".join(set_names))
 
 
 func _clear_container(container: Container) -> void:
@@ -277,3 +291,7 @@ func _on_exit_to_menu_pressed() -> void:
 	overlay.hide()
 	get_tree().paused = false
 	exit_to_main_menu_requested.emit()
+
+
+func _on_buy_tools_pressed() -> void:
+	purchase_requested.emit("upgrade_tools")

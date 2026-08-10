@@ -4,4 +4,5 @@
 [ext_resource type="Script" path="res://scenes/enemies/zombie.gd" id="2_script"]
 
 [node name="Zombie" instance=ExtResource("1_base")]
+enemy_display_name = "Зомби"
 script = ExtResource("2_script")

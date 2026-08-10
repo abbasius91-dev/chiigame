@@ -60,7 +60,23 @@ var active_consumable_effects: Dictionary = {}
 var base_max_health := 0.0
 var base_quick_attack_damage := 0.0
 var base_ranged_attack_damage := 0.0
+var base_heavy_attack_damage := 0.0
+var base_move_speed := 0.0
+var base_dash_speed := 0.0
+var base_dash_cooldown := 0.0
+var base_ranged_attack_range := 0.0
+var base_vision_scale := 0.0
 var damage_over_time_effects: Dictionary = {}
+var equipment_resistances: Array[String] = []
+var active_set_effects: Dictionary = {}
+var active_set_ids: Array[String] = []
+var movement_lock_time := 0.0
+var slow_time := 0.0
+var slow_multiplier := 1.0
+var quick_attack_counter := 0
+var double_dagger_active := false
+var quick_fire_active := false
+var gold := 0
 
 @onready var vision_light: PointLight2D = $VisionLight
 
@@ -70,6 +86,12 @@ func _ready() -> void:
 	base_max_health = max_health
 	base_quick_attack_damage = quick_attack_damage
 	base_ranged_attack_damage = ranged_attack_damage
+	base_heavy_attack_damage = heavy_attack_damage
+	base_move_speed = move_speed
+	base_dash_speed = dash_speed
+	base_dash_cooldown = dash_cooldown
+	base_ranged_attack_range = ranged_attack_range
+	base_vision_scale = vision_light.texture_scale
 	current_health = max_health
 	vision_light.texture = _create_isometric_vision_texture()
 	health_changed.emit(current_health, max_health)
@@ -78,6 +100,10 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	_update_cooldowns(delta)
 	_update_damage_over_time(delta)
+	movement_lock_time = maxf(0.0, movement_lock_time - delta)
+	slow_time = maxf(0.0, slow_time - delta)
+	if slow_time <= 0.0:
+		slow_multiplier = 1.0
 	_update_selected_target()
 
 	if Input.is_action_just_pressed("switch_target"):
@@ -113,9 +139,11 @@ func _physics_process(delta: float) -> void:
 		(input_vector.x + input_vector.y) * 0.5
 	)
 
-	if iso_direction.length_squared() > 0.0:
+	if movement_lock_time > 0.0:
+		velocity = Vector2.ZERO
+	elif iso_direction.length_squared() > 0.0:
 		facing = iso_direction.normalized()
-		velocity = facing * move_speed
+		velocity = facing * move_speed * slow_multiplier
 	else:
 		velocity = Vector2.ZERO
 
@@ -191,7 +219,7 @@ func _update_cooldowns(delta: float) -> void:
 
 
 func _start_dash() -> void:
-	if dash_cooldown_left > 0.0:
+	if dash_cooldown_left > 0.0 or movement_lock_time > 0.0:
 		return
 	dash_direction = facing.normalized()
 	dash_time_left = dash_duration
@@ -202,7 +230,11 @@ func _start_quick_attack() -> void:
 	if quick_cooldown_left > 0.0:
 		return
 	quick_cooldown_left = quick_attack_cooldown
-	_perform_attack(quick_attack_radius, quick_attack_damage, Color(0.4, 0.85, 1.0, 0.8), 0.1)
+	quick_attack_counter += 1
+	var damage := quick_attack_damage
+	if bool(active_set_effects.get("third_quick_bonus", false)) and quick_attack_counter % 3 == 0:
+		damage += 20.0
+	_perform_attack(quick_attack_radius, damage, Color(0.4, 0.85, 1.0, 0.8), 0.1)
 
 
 func _start_heavy_attack() -> void:
@@ -224,7 +256,15 @@ func _perform_attack(radius: float, damage: float, color: Color, visual_duration
 			continue
 		var enemy_2d := enemy as Node2D
 		if _isometric_distance_to(enemy_2d.global_position) <= radius and enemy.has_method("take_damage"):
-			enemy.call("take_damage", damage)
+			if enemy.has_method("take_damage_from"):
+				enemy.call("take_damage_from", damage, global_position)
+			else:
+				enemy.call("take_damage", damage)
+			if quick_fire_active or bool(active_set_effects.get("quick_fire", false)):
+				if enemy.has_method("apply_damage_over_time"):
+					enemy.call("apply_damage_over_time", "fire", 2.0, 3.0, 1.0)
+			if bool(active_set_effects.get("quick_poison", false)) and enemy.has_method("apply_damage_over_time"):
+				enemy.call("apply_damage_over_time", "poison", 2.0, 3.0, 1.0)
 
 
 func _throw_dagger() -> void:
@@ -238,6 +278,12 @@ func _throw_dagger() -> void:
 	dagger.global_position = global_position
 	dagger.set("damage", ranged_attack_damage)
 	dagger.call("launch", selected_target)
+	if double_dagger_active:
+		var second_dagger := DAGGER_SCENE.instantiate() as Node2D
+		get_tree().current_scene.add_child(second_dagger)
+		second_dagger.global_position = global_position + Vector2(8, 0)
+		second_dagger.set("damage", ranged_attack_damage)
+		second_dagger.call("launch", selected_target)
 
 
 func _get_enemies_in_attack_range() -> Array[Node2D]:
@@ -334,7 +380,28 @@ func receive_enemy_attack(base_damage: float, attack_effects: Array[Dictionary])
 				)
 			"frost":
 				if not has_resistance("frost"):
-					take_damage(float(effect.get("bonus_damage", 3.0)))
+					take_damage(float(effect.get("bonus_damage", 0.0)))
+					apply_slow(float(effect.get("slow_multiplier", 0.7)), float(effect.get("duration", 2.0)))
+			"poison":
+				if not has_resistance("poison"):
+					apply_damage_over_time(
+						"poison",
+						float(effect.get("damage_per_tick", 2.0)),
+						float(effect.get("duration", 3.0)),
+						float(effect.get("tick_interval", 1.0))
+					)
+			"root":
+				apply_movement_lock(float(effect.get("duration", 3.0)))
+
+
+func apply_slow(multiplier: float, duration: float) -> void:
+	slow_multiplier = minf(slow_multiplier, clampf(multiplier, 0.1, 1.0))
+	slow_time = maxf(slow_time, duration)
+
+
+func apply_movement_lock(duration: float) -> void:
+	movement_lock_time = maxf(movement_lock_time, duration)
+	dash_time_left = 0.0
 
 
 func apply_damage_over_time(
@@ -473,6 +540,15 @@ func _refresh_equipment_bonuses() -> void:
 	var health_bonus := 0.0
 	var quick_bonus := 0.0
 	var ranged_bonus := 0.0
+	var heavy_bonus := 0.0
+	var move_bonus := 0.0
+	var dash_speed_bonus := 0.0
+	var range_bonus := 0.0
+	var vision_bonus := 0.0
+	var dash_cooldown_reduction := 0.0
+	var set_counts: Dictionary = {}
+	equipment_resistances.clear()
+	var on_kill_heal := 0.0
 	for item_instance: Variant in equipment.values():
 		var item_id := _item_instance_id(item_instance)
 		var item := ItemDb.get_item(item_id)
@@ -480,10 +556,52 @@ func _refresh_equipment_bonuses() -> void:
 		health_bonus += float(item.get("max_health", 0.0)) * multiplier
 		quick_bonus += float(item.get("quick_attack_damage", 0.0)) * multiplier
 		ranged_bonus += float(item.get("ranged_attack_damage", 0.0)) * multiplier
+		heavy_bonus += float(item.get("heavy_attack_damage", 0.0)) * multiplier
+		move_bonus += float(item.get("move_speed", 0.0)) * multiplier
+		dash_speed_bonus += float(item.get("dash_speed", 0.0)) * multiplier
+		range_bonus += float(item.get("ranged_attack_range", 0.0)) * multiplier
+		vision_bonus += float(item.get("vision_radius", 0.0)) * multiplier
+		dash_cooldown_reduction += float(item.get("dash_cooldown_reduction", 0.0)) * multiplier
+		on_kill_heal += float(item.get("on_kill_heal", 0.0))
+		for resistance: String in item.get("resistances", []):
+			if not resistance in equipment_resistances:
+				equipment_resistances.append(resistance)
+		var set_id := String(item.get("set_id", ""))
+		if not set_id.is_empty():
+			set_counts[set_id] = int(set_counts.get(set_id, 0)) + 1
+	active_set_effects = {"on_kill_heal": on_kill_heal}
+	active_set_ids.clear()
+	for set_id: String in set_counts:
+		var definition: Dictionary = ItemDb.SET_DEFINITIONS.get(set_id, {})
+		if int(set_counts[set_id]) < int(definition.get("full_count", 999)):
+			continue
+		active_set_ids.append(set_id)
+		health_bonus += float(definition.get("health", 0.0))
+		quick_bonus += float(definition.get("quick_attack_damage", 0.0))
+		heavy_bonus += float(definition.get("heavy_attack_damage", 0.0))
+		ranged_bonus += float(definition.get("ranged_attack_damage", 0.0))
+		move_bonus += float(definition.get("move_speed", 0.0))
+		dash_speed_bonus += float(definition.get("dash_speed", 0.0))
+		range_bonus += float(definition.get("ranged_range", 0.0))
+		vision_bonus += float(definition.get("vision_radius", 0.0))
+		dash_cooldown_reduction += float(definition.get("dash_cooldown_reduction", 0.0))
+		for effect_key: String in ["third_quick_bonus", "quick_fire", "heavy_frost", "quick_poison"]:
+			if definition.has(effect_key):
+				active_set_effects[effect_key] = definition[effect_key]
+		var resistance := String(definition.get("resistance", ""))
+		if not resistance.is_empty() and not resistance in equipment_resistances:
+			equipment_resistances.append(resistance)
+		active_set_effects["on_kill_heal"] = float(active_set_effects.get("on_kill_heal", 0.0)) + float(definition.get("on_kill_heal", 0.0))
 	var previous_max_health := max_health
 	max_health = base_max_health + health_bonus
 	quick_attack_damage = base_quick_attack_damage + quick_bonus
 	ranged_attack_damage = base_ranged_attack_damage + ranged_bonus
+	heavy_attack_damage = base_heavy_attack_damage + heavy_bonus
+	move_speed = base_move_speed + move_bonus
+	dash_speed = base_dash_speed + dash_speed_bonus
+	dash_cooldown = maxf(0.15, base_dash_cooldown - dash_cooldown_reduction)
+	ranged_attack_range = base_ranged_attack_range + range_bonus
+	vision_light.texture_scale = base_vision_scale + vision_bonus / 128.0
 	if max_health > previous_max_health:
 		current_health += max_health - previous_max_health
 	else:
@@ -536,6 +654,43 @@ func move_backpack_item(source_index: int, target_index: int) -> bool:
 	return true
 
 
+func sell_backpack_item(index: int) -> Dictionary:
+	if index < 0 or index >= backpack.size():
+		return {}
+	var item_instance: Dictionary = backpack[index]
+	var item_id := _item_instance_id(item_instance)
+	if item_id.is_empty():
+		return {}
+	var price := ItemDb.get_sell_price(item_instance)
+	backpack[index] = {}
+	gold += price
+	inventory_changed.emit()
+	return {"item_id": item_id, "price": price}
+
+
+func sell_equipped_item(slot: String) -> Dictionary:
+	var item_instance: Variant = equipment.get(slot, "")
+	var item_id := _item_instance_id(item_instance)
+	if item_id.is_empty():
+		return {}
+	var price := ItemDb.get_sell_price(item_instance)
+	equipment[slot] = ""
+	gold += price
+	_refresh_equipment_bonuses()
+	inventory_changed.emit()
+	return {"item_id": item_id, "price": price}
+
+
+func buy_upgrade_tools() -> bool:
+	if gold < ItemDb.UPGRADE_TOOLS_PRICE or _find_empty_backpack_slot() < 0:
+		return false
+	gold -= ItemDb.UPGRADE_TOOLS_PRICE
+	if add_inventory_item("upgrade_tools"):
+		return true
+	gold += ItemDb.UPGRADE_TOOLS_PRICE
+	return false
+
+
 func use_consumable_from_backpack(index: int) -> bool:
 	if index < 0 or index >= backpack.size():
 		return false
@@ -553,7 +708,26 @@ func use_consumable_from_backpack(index: int) -> bool:
 		"fire_resistance_potion", "poison_resistance_potion", "frost_resistance_potion":
 			pass
 		_:
-			return false
+			var effect_id := String(item.get("effect", ""))
+			var value := float(item.get("value", 0.0))
+			match effect_id:
+				"healing": heal(value)
+				"quick_attack": quick_attack_damage += value
+				"heavy_attack": heavy_attack_damage += value
+				"ranged_attack": ranged_attack_damage += value
+				"move_speed": move_speed += value
+				"dash_cooldown": dash_cooldown = maxf(0.15, dash_cooldown - value)
+				"temporary_health":
+					max_health += value
+					current_health += value
+					health_changed.emit(current_health, max_health)
+				"vision_radius": vision_light.texture_scale += value / 128.0
+				"all_melee":
+					quick_attack_damage += value
+					heavy_attack_damage += value
+				"double_dagger": double_dagger_active = true
+				"quick_fire": quick_fire_active = true
+				_: return false
 	backpack[index] = {}
 	active_consumable_effects[item_id] = true
 	inventory_changed.emit()
@@ -562,7 +736,7 @@ func use_consumable_from_backpack(index: int) -> bool:
 
 
 func has_resistance(effect_id: String) -> bool:
-	return active_consumable_effects.has("%s_resistance_potion" % effect_id)
+	return active_consumable_effects.has("%s_resistance_potion" % effect_id) or effect_id in equipment_resistances
 
 
 func clear_room_consumable_effects() -> void:
@@ -570,11 +744,20 @@ func clear_room_consumable_effects() -> void:
 		return
 	active_consumable_effects.clear()
 	damage_over_time_effects.clear()
+	double_dagger_active = false
+	quick_fire_active = false
+	_refresh_equipment_bonuses()
 	active_effects_changed.emit({})
 
 
 func get_active_consumable_effects() -> Dictionary:
 	return active_consumable_effects.duplicate(true)
+
+
+func notify_enemy_defeated() -> void:
+	var heal_amount := float(active_set_effects.get("on_kill_heal", 0.0))
+	if heal_amount > 0.0:
+		heal(heal_amount)
 
 
 func _find_backpack_item(item_id: String) -> int:
@@ -642,6 +825,7 @@ func get_inventory_state() -> Dictionary:
 		"equipment": equipment.duplicate(true),
 		"capacity": ItemDb.BACKPACK_CAPACITY,
 		"active_effects": active_consumable_effects.duplicate(true),
+		"gold": gold,
 	}
 
 
@@ -663,5 +847,6 @@ func get_character_stats() -> Dictionary:
 		"ranged_attack_damage": ranged_attack_damage,
 		"ranged_attack_range": ranged_attack_range,
 		"ranged_attack_cooldown": ranged_attack_cooldown,
+		"active_sets": active_set_ids.duplicate(),
 	}
 	

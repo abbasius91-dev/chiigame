@@ -57,6 +57,7 @@ func _ready() -> void:
 	room_transition.connect("continue_requested", _on_transition_continue_requested)
 	room_transition.connect("transition_cancelled", _on_transition_cancelled)
 	room_transition.connect("item_drop_requested", _on_item_drop_requested)
+	room_transition.connect("purchase_requested", _on_purchase_requested)
 	room_transition.connect("exit_to_main_menu_requested", _on_exit_to_main_menu_requested)
 	_connect_active_room()
 	_install_enemy_pack(active_room, _random_enemy_pack_id())
@@ -201,10 +202,33 @@ func _on_item_drop_requested(
 		changed = player.move_backpack_item(int(source_key), int(target_key))
 	elif source_kind == "backpack" and target_kind == "stats":
 		changed = player.use_consumable_from_backpack(int(source_key))
+	elif target_kind == "sell":
+		var sale: Dictionary = player.sell_backpack_item(int(source_key)) if source_kind == "backpack" else player.sell_equipped_item(String(source_key))
+		changed = not sale.is_empty()
+		if changed:
+			_restore_equipment_reward(String(sale.get("item_id", "")))
 
 	room_transition.call("update_inventory", player.get_inventory_state())
 	room_transition.call("update_character_stats", player.get_character_stats())
 	room_transition.call("show_inventory_message", "ДЕЙСТВИЕ ВЫПОЛНЕНО" if changed else "ДЕЙСТВИЕ НЕДОСТУПНО")
+
+
+func _on_purchase_requested(item_id: String) -> void:
+	var changed := item_id == "upgrade_tools" and player.buy_upgrade_tools()
+	room_transition.call("update_inventory", player.get_inventory_state())
+	room_transition.call("update_character_stats", player.get_character_stats())
+	room_transition.call("show_inventory_message", "ИНСТРУМЕНТЫ КУПЛЕНЫ" if changed else "НЕДОСТАТОЧНО ЗОЛОТА ИЛИ НЕТ МЕСТА")
+
+
+func _restore_equipment_reward(item_id: String) -> void:
+	var item := ItemDb.get_item(item_id)
+	if String(item.get("type", "")) != "equipment":
+		return
+	var rarity_id := String(item.get("rarity", "common"))
+	var rarity_pool: Array[String] = item_reward_pools.get(rarity_id, [])
+	if not item_id in rarity_pool:
+		rarity_pool.append(item_id)
+	item_reward_pools[rarity_id] = rarity_pool
 
 
 func _backpack_item_id(index: int) -> String:

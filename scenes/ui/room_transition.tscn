@@ -171,6 +171,49 @@ theme_override_colors/font_color = Color(0.8, 0.81, 0.78, 1)
 text = "Описание предмета"
 autowrap_mode = 2
 
+[node name="ShopPanel" type="VBoxContainer" parent="Overlay/Center/Content/Layout/MainColumns"]
+custom_minimum_size = Vector2(210, 0)
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="ShopTitle" type="Label" parent="Overlay/Center/Content/Layout/MainColumns/ShopPanel"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94, 0.78, 0.42, 1)
+theme_override_font_sizes/font_size = 18
+text = "МАГАЗИН"
+horizontal_alignment = 1
+
+[node name="GoldTitle" type="Label" parent="Overlay/Center/Content/Layout/MainColumns/ShopPanel"]
+layout_mode = 2
+text = "ЗОЛОТО"
+horizontal_alignment = 1
+
+[node name="GoldValue" type="Label" parent="Overlay/Center/Content/Layout/MainColumns/ShopPanel"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.68, 0.16, 1)
+theme_override_font_sizes/font_size = 22
+text = "0 монет"
+horizontal_alignment = 1
+
+[node name="SellTarget" type="Button" parent="Overlay/Center/Content/Layout/MainColumns/ShopPanel"]
+custom_minimum_size = Vector2(210, 110)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.62, 0.32, 1)
+text = "ПРОДАТЬ\nПЕРЕТАЩИТЕ ПРЕДМЕТ СЮДА"
+autowrap_mode = 2
+script = ExtResource("2_drag_slot")
+
+[node name="BuyTitle" type="Label" parent="Overlay/Center/Content/Layout/MainColumns/ShopPanel"]
+layout_mode = 2
+text = "ТОВАРЫ"
+horizontal_alignment = 1
+
+[node name="BuyTools" type="Button" parent="Overlay/Center/Content/Layout/MainColumns/ShopPanel"]
+custom_minimum_size = Vector2(210, 82)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.42, 0.7, 1, 1)
+text = "ИНСТРУМЕНТЫ\n100 ЗОЛОТА"
+
 [node name="Buttons" type="HBoxContainer" parent="Overlay/Center/Content/Layout"]
 layout_mode = 2
 theme_override_constants/separation = 14
@@ -195,3 +238,4 @@ text = "ВОЙТИ В СЛЕДУЮЩУЮ КОМНАТУ"
 [connection signal="pressed" from="Overlay/Center/Content/Layout/Buttons/ExitToMenu" to="." method="_on_exit_to_menu_pressed"]
 [connection signal="pressed" from="Overlay/Center/Content/Layout/Buttons/Cancel" to="." method="_on_cancel_pressed"]
 [connection signal="pressed" from="Overlay/Center/Content/Layout/Buttons/Continue" to="." method="_on_continue_pressed"]
+[connection signal="pressed" from="Overlay/Center/Content/Layout/MainColumns/ShopPanel/BuyTools" to="." method="_on_buy_tools_pressed"]

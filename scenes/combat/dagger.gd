@@ -7,10 +7,12 @@ extends Area2D
 @export var lifetime := 2.0
 
 var target: Node2D
+var source_position := Vector2.ZERO
 
 
 func launch(new_target: Node2D) -> void:
 	target = new_target
+	source_position = global_position
 
 
 func _physics_process(delta: float) -> void:
@@ -24,7 +26,9 @@ func _physics_process(delta: float) -> void:
 	rotation = direction.angle()
 
 	if global_position.distance_to(target.global_position) <= hit_distance:
-		if target.has_method("take_damage"):
+		if target.has_method("take_damage_from"):
+			target.call("take_damage_from", damage, source_position)
+		elif target.has_method("take_damage"):
 			target.call("take_damage", damage)
 		queue_free()
 
