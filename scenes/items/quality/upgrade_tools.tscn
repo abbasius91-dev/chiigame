@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3]
+[ext_resource type="PackedScene" path="res://scenes/items/base_item.tscn" id="1_base"]
+[node name="UpgradeTools" instance=ExtResource("1_base")]
+item_id = "upgrade_tools"
+display_name = "Инструменты"
+short_name = "ИНСТРУ-\nМЕНТЫ"
+description = "Повышают уровень выбранного надетого предмета. Максимум: +5"
+item_type = "upgrade_material"
+rarity_id = "quality"

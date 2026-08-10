@@ -33,10 +33,8 @@ func _run_test() -> void:
 		north_offer.get("destination_room_id") == east_offer.get("destination_room_id"),
 		"Both doors in a room must lead to the same next room"
 	)
-	assert(
-		north_offer.get("enemy_pack_id") == east_offer.get("enemy_pack_id"),
-		"Both doors must preview the same runtime-selected enemy pack"
-	)
+	assert(not String(north_offer.get("enemy_pack_id", "")).is_empty())
+	assert(not String(east_offer.get("enemy_pack_id", "")).is_empty())
 	assert(
 		north_offer.get("modifier_ids") != east_offer.get("modifier_ids"),
 		"The two doors must offer different modifiers"
@@ -49,35 +47,66 @@ func _run_test() -> void:
 	var transition_overlay := game.get_node("RoomTransition/Overlay") as Control
 	assert(transition_overlay.visible, "The transition screen must appear at an open exit")
 	assert(paused, "The game must pause on the transition screen")
-	assert(game.get_node("RoomTransition/Overlay/Center/Content/Layout/Stats/EnemiesValue").text == "10")
-	assert(game.get_node("RoomTransition/Overlay/Center/Content/Layout/Stats/RoomsValue").text == "1")
+	assert(game.get_node("RoomTransition/Overlay/Center/Content/Layout/TopInfo/Stats/EnemiesValue").text == "10")
+	assert(game.get_node("RoomTransition/Overlay/Center/Content/Layout/TopInfo/Stats/RoomsValue").text == "1")
+	assert(game.get_node("RoomTransition/Overlay/Center/Content/Layout/MainColumns/InventoryPanel/EquipmentGrid").get_child_count() == 9)
+	var cancel_button := game.get_node("RoomTransition/Overlay/Center/Content/Layout/Buttons/Cancel") as Button
+	cancel_button.pressed.emit()
+	await process_frame
+	assert(not transition_overlay.visible, "Cancel must close the transition screen")
+	assert(not paused, "Cancel must resume the current room")
+	assert(game.get_node_or_null("RoomContainer/StartRoom") != null, "Cancel must not change the room")
+	assert(not bool(north_exit.get("transition_requested")), "Cancel must reset the same door")
+	north_exit.call("_try_enter")
+	await process_frame
+	assert(transition_overlay.visible, "The same door must open again after cancellation")
+	cancel_button.pressed.emit()
+	await process_frame
 
-	var potion_slot := game.get_node("RoomTransition/Overlay/Center/Content/Layout/InventoryGrid/PotionSlot") as Button
-	var inventory_before_use: Dictionary = player.get("inventory")
-	var potions_before_use := int(inventory_before_use.get("healing_potion", 0))
-	potion_slot.pressed.emit()
+	east_exit.call("_on_body_entered", player)
+	east_exit.call("_try_enter")
+	await process_frame
+	assert(transition_overlay.visible, "The player must be able to inspect the other door")
+	assert(paused, "Opening the other door must pause the game again")
+
+	var backpack: Array = player.get("backpack")
+	var potion_index := -1
+	for index in range(backpack.size()):
+		if String((backpack[index] as Dictionary).get("id", "")) == "healing_potion":
+			potion_index = index
+			break
+	assert(potion_index >= 0, "The healing potion must be present in the backpack")
+	var potions_before_use := int(player.call("get_item_count", "healing_potion"))
+	game.call("_on_item_drop_requested", "backpack", potion_index, "stats", "character")
 	assert(float(player.get("current_health")) >= 90.0, "A potion must restore 40 health")
-	var inventory_after_use: Dictionary = player.get("inventory")
-	assert(
-		int(inventory_after_use.get("healing_potion", 0)) == potions_before_use - 1,
-		"Using a potion must consume exactly one item"
-	)
+	assert(int(player.call("get_item_count", "healing_potion")) == potions_before_use - 1, "Using a potion must consume one item")
 
-	var continue_button := game.get_node("RoomTransition/Overlay/Center/Content/Layout/Continue") as Button
+	var continue_button := game.get_node("RoomTransition/Overlay/Center/Content/Layout/Buttons/Continue") as Button
 	continue_button.pressed.emit()
 	await process_frame
 	await process_frame
 
 	assert(not paused, "The game must resume in the next room")
+	var active_effects := game.get_node("HUD/ActiveEffects/Effects")
+	assert(active_effects.get_child_count() == 1, "Used potion must appear in the upper-left HUD")
+	assert((active_effects.get_child(0) as Label).text == "♥")
 	var loaded_room := game.get_node("RoomContainer").get_child(0) as Node
 	assert(loaded_room.name in ["DarkDangeon", "DarkDangeon2"])
-	assert(get_nodes_in_group("enemies").size() == 10, "The next room must contain ten enemies")
+	assert(get_nodes_in_group("enemies").size() > 0, "The selected enemy pack must populate the next room")
 	assert(game.get_node("Player") == player, "The same player instance must persist between rooms")
 	assert(game.get_node("HUD/RoomCounter/Label").text == "КОМНАТА 2")
 	assert(loaded_room.get_node("Exits").get_child_count() == 2, "Every non-start room needs two exits")
-	assert(String(loaded_room.get("enemy_pack_id")) == String(north_offer.get("enemy_pack_id")))
+	assert(String(loaded_room.get("enemy_pack_id")) == String(east_offer.get("enemy_pack_id")))
+	var expected_loot_rarity: String = {
+		"gray": "common",
+		"blue": "quality",
+		"purple": "rare",
+		"gold": "epic",
+	}[String(east_offer.get("rarity_id"))]
+	assert(String(game.get("current_room_loot_rarity_id")) == expected_loot_rarity)
 	var next_north_offer: Dictionary = loaded_room.get_node("Exits/NorthExit").call("get_offer")
 	var next_east_offer: Dictionary = loaded_room.get_node("Exits/EastExit").call("get_offer")
 	assert(next_north_offer.get("destination_room_id") == next_east_offer.get("destination_room_id"))
-	assert(next_north_offer.get("enemy_pack_id") == next_east_offer.get("enemy_pack_id"))
+	assert(not String(next_north_offer.get("enemy_pack_id", "")).is_empty())
+	assert(not String(next_east_offer.get("enemy_pack_id", "")).is_empty())
 	quit(0)

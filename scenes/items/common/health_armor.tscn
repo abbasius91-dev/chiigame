@@ -1,0 +1,10 @@
+[gd_scene load_steps=2 format=3]
+[ext_resource type="PackedScene" path="res://scenes/items/base_item.tscn" id="1_base"]
+[node name="HealthArmor" instance=ExtResource("1_base")]
+item_id = "health_armor"
+display_name = "Броня здоровья"
+short_name = "БРОНЯ\nЗДОРОВЬЯ"
+description = "+10 к максимальному здоровью"
+rarity_id = "common"
+equipment_slot = "chest"
+max_health_bonus = 10.0

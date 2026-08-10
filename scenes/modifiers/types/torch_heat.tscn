@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/modifiers/modifier.tscn" id="1_base"]
+
+[node name="TorchHeat" instance=ExtResource("1_base")]
+modifier_id = "torch_heat"
+display_name = "Жар факелов"
+minimum_rarity = "common"
+effect_type = "torch_heat"

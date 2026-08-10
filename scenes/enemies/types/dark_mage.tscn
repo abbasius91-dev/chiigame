@@ -1,0 +1,13 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/catalog_enemy.tscn" id="1_base"]
+
+[node name="DarkMage" instance=ExtResource("1_base")]
+enemy_id = "dark_mage"
+enemy_display_name = "Тёмный маг"
+max_health = 75.0
+attack_damage = 14.0
+move_speed = 44.0
+attack_radius = 230.0
+attack_cooldown = 3.0
+behavior = "ranged"

@@ -1,0 +1,11 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/catalog_enemy.tscn" id="1_base"]
+
+[node name="SkeletonGuard" instance=ExtResource("1_base")]
+enemy_id = "skeleton_guard"
+enemy_display_name = "Скелет-страж"
+max_health = 55.0
+attack_damage = 10.0
+move_speed = 58.0
+detection_radius = 250.0

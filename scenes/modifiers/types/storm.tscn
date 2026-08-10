@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/modifiers/modifier.tscn" id="1_base"]
+
+[node name="Storm" instance=ExtResource("1_base")]
+modifier_id = "storm"
+display_name = "Гроза"
+minimum_rarity = "quality"
+effect_type = "storm"

@@ -1,0 +1,13 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/items/base_item.tscn" id="1_base"]
+
+[node name="WinterAmulet" instance=ExtResource("1_base")]
+item_id = "winter_amulet"
+display_name = "Амулет зимы"
+short_name = "ЗИМА"
+rarity_id = "rare"
+equipment_slot = "necklace"
+heavy_attack_damage_bonus = 5.0
+set_id = "ice_guard"
+resistances = ["frost"]

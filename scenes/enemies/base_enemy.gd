@@ -5,6 +5,7 @@ signal died(enemy: Node2D)
 
 @export_category("Enemy Health")
 @export var max_health := 45.0
+@export var enemy_display_name := "Враг"
 @export_category("Enemy Visibility")
 @export var visibility_fade_start := 340.0
 @export var visibility_fade_end := 480.0
@@ -16,19 +17,27 @@ var is_dead := false
 var target_pulse_time := 0.0
 var attack_effects: Array[Dictionary] = []
 var element_tint := Color.WHITE
+var damage_over_time_effects: Dictionary = {}
+var room_damage_taken_multiplier := 1.0
+var room_lifesteal_ratio := 0.0
+var room_last_rage := false
+var room_last_rage_active := false
 
 @onready var health_bar: ProgressBar = $HealthBar
+@onready var name_label: Label = $NameLabel
 
 
 func _ready() -> void:
 	current_health = max_health
 	health_bar.max_value = max_health
 	health_bar.value = current_health
+	name_label.text = enemy_display_name
 	player = get_tree().get_first_node_in_group("player") as Node2D
 
 
 func _physics_process(delta: float) -> void:
 	target_pulse_time += delta
+	_update_damage_over_time(delta)
 	if is_dead or not is_instance_valid(player):
 		velocity = Vector2.ZERO
 		return
@@ -37,16 +46,22 @@ func _physics_process(delta: float) -> void:
 	z_index = int(global_position.y)
 	if is_targeted:
 		queue_redraw()
+	if room_last_rage and not room_last_rage_active and current_health <= max_health * 0.3:
+		room_last_rage_active = true
+		set("move_speed", float(get("move_speed")) * 1.25)
+		set_element_tint(element_tint.lerp(Color(1.0, 0.2, 0.12), 0.45))
 
 
 func take_damage(amount: float) -> void:
 	if is_dead:
 		return
-	current_health = maxf(0.0, current_health - amount)
+	current_health = maxf(0.0, current_health - amount * room_damage_taken_multiplier)
 	health_bar.value = current_health
 	if current_health <= 0.0:
 		is_dead = true
 		remove_from_group("enemies")
+		if is_instance_valid(player) and player.has_method("notify_enemy_defeated"):
+			player.call("notify_enemy_defeated")
 		died.emit(self)
 		queue_free()
 
@@ -120,3 +135,38 @@ func deal_damage_to_player(base_damage: float) -> void:
 		return
 	if player.has_method("receive_enemy_attack"):
 		player.call("receive_enemy_attack", base_damage, attack_effects)
+		if room_lifesteal_ratio > 0.0 and float(player.get("dash_time_left")) <= 0.0:
+			heal(base_damage * room_lifesteal_ratio)
+
+
+func heal(amount: float) -> void:
+	if is_dead:
+		return
+	current_health = minf(max_health, current_health + amount)
+	health_bar.value = current_health
+
+
+func apply_damage_over_time(effect_id: String, damage_per_tick: float, duration: float, tick_interval: float) -> void:
+	damage_over_time_effects[effect_id] = {
+		"damage_per_tick": damage_per_tick,
+		"time_left": duration,
+		"tick_left": tick_interval,
+		"tick_interval": tick_interval,
+	}
+
+
+func _update_damage_over_time(delta: float) -> void:
+	var expired: Array[String] = []
+	for effect_id: String in damage_over_time_effects:
+		var effect: Dictionary = damage_over_time_effects[effect_id]
+		effect["time_left"] = float(effect["time_left"]) - delta
+		effect["tick_left"] = float(effect["tick_left"]) - delta
+		if float(effect["tick_left"]) <= 0.0 and float(effect["time_left"]) >= 0.0:
+			take_damage(float(effect["damage_per_tick"]))
+			effect["tick_left"] = float(effect["tick_interval"])
+		if float(effect["time_left"]) <= 0.0:
+			expired.append(effect_id)
+		else:
+			damage_over_time_effects[effect_id] = effect
+	for effect_id: String in expired:
+		damage_over_time_effects.erase(effect_id)

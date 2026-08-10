@@ -1,0 +1,11 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/items/base_item.tscn" id="1_base"]
+
+[node name="RangerBoots" instance=ExtResource("1_base")]
+item_id = "ranger_boots"
+display_name = "Ботинки следопыта"
+short_name = "БОТИНКИ"
+rarity_id = "quality"
+equipment_slot = "legs"
+ranged_attack_range_bonus = 25.0

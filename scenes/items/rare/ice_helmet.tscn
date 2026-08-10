@@ -1,0 +1,11 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/items/base_item.tscn" id="1_base"]
+
+[node name="IceHelmet" instance=ExtResource("1_base")]
+item_id = "ice_helmet"
+display_name = "Ледяной шлем"
+short_name = "ШЛЕМ ЛЬДА"
+rarity_id = "rare"
+equipment_slot = "head"
+max_health_bonus = 10.0

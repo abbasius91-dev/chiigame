@@ -1,0 +1,136 @@
+class_name ItemDatabase
+extends RefCounted
+
+const BACKPACK_CAPACITY := 20
+const MAX_UPGRADE_LEVEL := 5
+const RARITY_IDS: Array[String] = ["common", "quality", "rare", "epic"]
+const UPGRADE_TOOLS_PRICE := 100
+
+static var _item_scenes: Dictionary = {}
+
+
+static func get_item_scenes() -> Dictionary:
+	if not _item_scenes.is_empty():
+		return _item_scenes
+	for rarity_id: String in RARITY_IDS:
+		var directory := "res://scenes/items/%s" % rarity_id
+		for file_name: String in DirAccess.get_files_at(directory):
+			if not file_name.ends_with(".tscn"):
+				continue
+			var scene := load("%s/%s" % [directory, file_name]) as PackedScene
+			if scene == null:
+				continue
+			var definition := scene.instantiate()
+			var item_id := String(definition.get("item_id"))
+			definition.free()
+			if item_id.is_empty():
+				continue
+			assert(not _item_scenes.has(item_id), "Duplicate item scene id: %s" % item_id)
+			_item_scenes[item_id] = scene
+	return _item_scenes
+
+const SET_DEFINITIONS := {
+	"prisoner": {"full_count": 4, "tiers": {2: {"health": 10.0}, 4: {"on_kill_heal": 5.0}}},
+	"shadow_runner": {"full_count": 4, "tiers": {2: {"dash_speed": 50.0}, 4: {"dash_cooldown_reduction": 0.25}}},
+	"duelist": {"full_count": 3, "tiers": {2: {"quick_radius": 15.0}, 3: {"third_quick_bonus": 20.0}}},
+	"titan": {"full_count": 3, "tiers": {2: {"heavy_windup_reduction": 0.1}, 3: {"heavy_radius": 40.0}}},
+	"ranger": {"full_count": 3, "tiers": {2: {"ranged_cooldown_reduction": 0.15}, 3: {"ranged_range": 60.0, "target_range": 40.0}}},
+	"castle_flame": {"full_count": 3, "tiers": {2: {"resistance": "fire"}, 3: {"quick_fire": true}}},
+	"ice_guard": {"full_count": 3, "tiers": {2: {"resistance": "frost"}, 3: {"heavy_frost": true}}},
+	"plague_doctor": {"full_count": 3, "tiers": {2: {"healing_bonus": 20.0}, 3: {"heal_after_potion": 5.0}}},
+	"poison_fang": {"full_count": 3, "tiers": {2: {"quick_radius": 10.0}, 3: {"quick_poison": true}}},
+	"gate_guard": {"full_count": 4, "tiers": {2: {"health": 20.0}, 4: {"health": 40.0}}},
+	"messenger": {"full_count": 3, "tiers": {2: {"dash_duration": 0.03}, 3: {"move_speed": 40.0, "dash_speed": 100.0}}},
+	"night_hunter": {"full_count": 4, "tiers": {2: {"vision_radius": 40.0}, 3: {"ranged_cooldown_reduction": 0.2}, 4: {"target_range": 80.0}}},
+}
+
+const SET_NAMES := {
+	"prisoner": "Стойкость узника", "shadow_runner": "Бегущий по теням",
+	"duelist": "Дуэлянт", "titan": "Титан", "ranger": "Следопыт",
+	"castle_flame": "Пламя замка", "ice_guard": "Ледяная стража",
+	"plague_doctor": "Чумной лекарь", "poison_fang": "Ядовитый клык",
+	"gate_guard": "Страж ворот", "messenger": "Гонец",
+	"night_hunter": "Ночной охотник",
+}
+
+const LEGACY_SET_MEMBERSHIP := {
+	"health_helmet": "prisoner", "health_armor": "prisoner",
+	"health_gloves": "prisoner", "health_boots": "prisoner",
+	"shield": "gate_guard",
+}
+
+const SLOT_NAMES := {
+	"head": "ГОЛОВА",
+	"chest": "ТЕЛО",
+	"hands": "РУКИ",
+	"legs": "НОГИ",
+	"main_hand": "ОРУЖИЕ",
+	"off_hand": "ВТОРАЯ РУКА",
+	"ring_left": "КОЛЬЦО 1",
+	"ring_right": "КОЛЬЦО 2",
+	"necklace": "ОЖЕРЕЛЬЕ",
+}
+
+
+static func get_item(item_id: String) -> Dictionary:
+	var item_data: Dictionary = {}
+	var item_scenes := get_item_scenes()
+	if item_scenes.has(item_id):
+		var item_scene := item_scenes[item_id] as PackedScene
+		var item_definition := item_scene.instantiate()
+		item_data = item_definition.call("to_item_data")
+		item_definition.free()
+	else:
+		return {}
+	item_data["id"] = item_id
+	item_data["name"] = String(item_data.get("name", item_id))
+	item_data["short_name"] = String(item_data.get("short_name", item_data["name"]))
+	if String(item_data.get("description", "")).is_empty():
+		item_data["description"] = _build_description(item_data)
+	item_data["type"] = String(item_data.get("type", "equipment"))
+	item_data["rarity"] = String(item_data.get("rarity", "common"))
+	item_data["slot"] = String(item_data.get("slot", ""))
+	if LEGACY_SET_MEMBERSHIP.has(item_id):
+		item_data["set_id"] = LEGACY_SET_MEMBERSHIP[item_id]
+	return item_data
+
+
+static func _build_description(item: Dictionary) -> String:
+	var parts: Array[String] = []
+	for key: String in ["max_health", "quick_attack_damage", "heavy_attack_damage", "ranged_attack_damage", "move_speed", "dash_speed", "ranged_attack_range"]:
+		var value := float(item.get(key, 0.0))
+		if not is_zero_approx(value):
+			parts.append("+%s %s" % [str(value), key])
+	if item.has("effect"):
+		parts.append("Эффект: %s" % String(item["effect"]))
+	return ", ".join(parts)
+
+
+static func create_reward_pools() -> Dictionary:
+	var pools := {}
+	for rarity_id: String in RARITY_IDS:
+		pools[rarity_id] = [] as Array[String]
+	for item_id: String in get_item_scenes().keys():
+		var item := get_item(item_id)
+		var rarity_id := String(item.get("rarity", "common"))
+		var pool: Array[String] = pools[rarity_id]
+		pool.append(item_id)
+		pools[rarity_id] = pool
+	return pools
+
+
+static func get_reward_text(item_id: String) -> String:
+	var item := get_item(item_id)
+	return "%s\n\n%s" % [String(item.get("name", item_id)).to_upper(), String(item.get("description", ""))]
+
+
+static func get_sell_price(item_instance: Variant) -> int:
+	var item_id := String(item_instance.get("id", "")) if item_instance is Dictionary else String(item_instance)
+	var item := get_item(item_id)
+	if item.is_empty():
+		return 0
+	var rarity_level := RARITY_IDS.find(String(item.get("rarity", "common")))
+	if rarity_level < 0:
+		rarity_level = 0
+	var upgrade_level := int(item_instance.get("upgrade", 0)) if item_instance is Dictionary else 0
+	return 10 + rarity_level * 10 + upgrade_level * 10

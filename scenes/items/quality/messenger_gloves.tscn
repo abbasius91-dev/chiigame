@@ -1,0 +1,12 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/items/base_item.tscn" id="1_base"]
+
+[node name="MessengerGloves" instance=ExtResource("1_base")]
+item_id = "messenger_gloves"
+display_name = "Перчатки гонца"
+short_name = "ПЕРЧАТКИ"
+rarity_id = "quality"
+equipment_slot = "hands"
+move_speed_bonus = 20.0
+set_id = "messenger"

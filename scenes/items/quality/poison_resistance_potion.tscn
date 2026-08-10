@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3]
+[ext_resource type="PackedScene" path="res://scenes/items/base_item.tscn" id="1_base"]
+[node name="PoisonResistancePotion" instance=ExtResource("1_base")]
+item_id = "poison_resistance_potion"
+display_name = "Зелье сопротивления яду"
+short_name = "ЗЕЛЬЕ\nЯДА"
+description = "Нейтрализует ядовитые эффекты до победы в следующей комнате"
+item_type = "consumable"
+rarity_id = "quality"

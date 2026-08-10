@@ -1,0 +1,12 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/catalog_enemy.tscn" id="1_base"]
+
+[node name="RatSwarm" instance=ExtResource("1_base")]
+enemy_id = "rat_swarm"
+enemy_display_name = "Крыса из стаи"
+max_health = 18.0
+attack_damage = 3.0
+move_speed = 110.0
+attack_cooldown = 0.7
+scale = Vector2(0.65, 0.65)

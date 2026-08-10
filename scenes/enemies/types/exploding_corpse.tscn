@@ -1,0 +1,11 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/catalog_enemy.tscn" id="1_base"]
+
+[node name="ExplodingCorpse" instance=ExtResource("1_base")]
+enemy_id = "exploding_corpse"
+enemy_display_name = "Взрывной труп"
+max_health = 35.0
+attack_damage = 0.0
+move_speed = 50.0
+behavior = "exploder"

@@ -1,0 +1,32 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemy_packs/enemy_pack.tscn" id="1_base"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/zombie.tscn" id="2_enemy"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/types/plague_bearer.tscn" id="3_enemy"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/types/prison_rat.tscn" id="4_enemy"]
+
+[node name="PlagueMarch" instance=ExtResource("1_base")]
+pack_id = "plague_march"
+display_name = "Чумное шествие"
+difficulty_stars = 3
+
+[node name="Zombie01" parent="." instance=ExtResource("2_enemy")]
+position = Vector2(0, 144)
+
+[node name="Zombie02" parent="." instance=ExtResource("2_enemy")]
+position = Vector2(192, 240)
+
+[node name="Zombie03" parent="." instance=ExtResource("2_enemy")]
+position = Vector2(384, 336)
+
+[node name="PlagueBearer01" parent="." instance=ExtResource("3_enemy")]
+position = Vector2(480, 432)
+
+[node name="PlagueBearer02" parent="." instance=ExtResource("3_enemy")]
+position = Vector2(-144, 264)
+
+[node name="PrisonRat01" parent="." instance=ExtResource("4_enemy")]
+position = Vector2(240, 456)
+
+[node name="PrisonRat02" parent="." instance=ExtResource("4_enemy")]
+position = Vector2(336, 552)

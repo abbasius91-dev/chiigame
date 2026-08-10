@@ -111,6 +111,17 @@ offset_bottom = 62.0
 grow_horizontal = 2
 theme_override_styles/panel = SubResource("ControlHintPanel")
 
+[node name="ActiveEffects" type="PanelContainer" parent="HUD"]
+offset_left = 20.0
+offset_top = 20.0
+offset_right = 250.0
+offset_bottom = 74.0
+theme_override_styles/panel = SubResource("ControlHintPanel")
+
+[node name="Effects" type="HBoxContainer" parent="HUD/ActiveEffects"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
 [node name="Label" type="Label" parent="HUD/RoomCounter"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.94, 0.78, 0.42, 1)

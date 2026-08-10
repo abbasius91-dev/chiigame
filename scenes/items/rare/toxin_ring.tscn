@@ -1,0 +1,12 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/items/base_item.tscn" id="1_base"]
+
+[node name="ToxinRing" instance=ExtResource("1_base")]
+item_id = "toxin_ring"
+display_name = "Кольцо токсина"
+short_name = "ТОКСИН"
+rarity_id = "rare"
+equipment_slot = "ring"
+set_id = "poison_fang"
+resistances = ["poison"]

@@ -1,0 +1,12 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/items/base_item.tscn" id="1_base"]
+
+[node name="DashPotion" instance=ExtResource("1_base")]
+item_id = "dash_potion"
+display_name = "Зелье рывка"
+short_name = "РЫВОК"
+item_type = "consumable"
+rarity_id = "rare"
+consumable_effect_id = "dash_cooldown"
+consumable_value = 0.2

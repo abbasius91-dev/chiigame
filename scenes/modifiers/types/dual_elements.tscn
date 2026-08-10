@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/modifiers/modifier.tscn" id="1_base"]
+
+[node name="DualElements" instance=ExtResource("1_base")]
+modifier_id = "dual_elements"
+display_name = "Два элемента"
+minimum_rarity = "epic"
+effect_type = "dual_elements"

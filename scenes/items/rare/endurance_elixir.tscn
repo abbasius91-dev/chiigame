@@ -1,0 +1,12 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/items/base_item.tscn" id="1_base"]
+
+[node name="EnduranceElixir" instance=ExtResource("1_base")]
+item_id = "endurance_elixir"
+display_name = "Эликсир стойкости"
+short_name = "СТОЙКОСТЬ"
+item_type = "consumable"
+rarity_id = "rare"
+consumable_effect_id = "temporary_health"
+consumable_value = 30.0

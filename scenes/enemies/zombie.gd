@@ -28,6 +28,9 @@ func _physics_process(delta: float) -> void:
 	if is_dead or not is_instance_valid(player):
 		velocity = Vector2.ZERO
 		return
+	if not uses_default_movement():
+		velocity = Vector2.ZERO
+		return
 
 	var distance := isometric_distance_to_player()
 	if distance <= attack_radius:
@@ -38,6 +41,10 @@ func _physics_process(delta: float) -> void:
 		move_and_collide(velocity * delta)
 	else:
 		_roam(delta)
+
+
+func uses_default_movement() -> bool:
+	return true
 
 func _draw() -> void:
 	_draw_shadow_ellipse(Vector2(0, 12), Vector2(17, 7), Color(0, 0, 0, 0.35))
