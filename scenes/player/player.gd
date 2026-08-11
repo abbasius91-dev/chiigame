@@ -644,7 +644,6 @@ func _refresh_equipment_bonuses() -> void:
 			if not resistance.is_empty() and not resistance in equipment_resistances:
 				equipment_resistances.append(resistance)
 			active_set_effects["on_kill_heal"] = float(active_set_effects.get("on_kill_heal", 0.0)) + float(bonus.get("on_kill_heal", 0.0))
-	var previous_max_health := max_health
 	max_health = base_max_health + health_bonus
 	quick_attack_damage = base_quick_attack_damage + quick_bonus
 	ranged_attack_damage = base_ranged_attack_damage + ranged_bonus
@@ -659,10 +658,9 @@ func _refresh_equipment_bonuses() -> void:
 	heavy_attack_radius = base_heavy_attack_radius + heavy_radius_bonus
 	heavy_attack_windup = maxf(0.1, base_heavy_attack_windup - heavy_windup_reduction)
 	vision_light.texture_scale = base_vision_scale + vision_bonus / 128.0
-	if max_health > previous_max_health:
-		current_health += max_health - previous_max_health
-	else:
-		current_health = minf(current_health, max_health)
+	# Equipment changes maximum health, but never heals. Otherwise repeatedly
+	# removing and restoring a max-health bonus becomes a source of free healing.
+	current_health = minf(current_health, max_health)
 	health_changed.emit(current_health, max_health)
 
 

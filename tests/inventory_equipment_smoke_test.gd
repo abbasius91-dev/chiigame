@@ -24,6 +24,15 @@ func _run_test() -> void:
 
 	assert(player.call("equip_from_backpack", _find_item(player.get("backpack"), "health_helmet")))
 	assert(float(player.get("max_health")) == base_health + 10.0)
+	player.call("add_inventory_item", "guard_helmet")
+	player.set("current_health", 20.0)
+	assert(player.call("unequip_to_backpack", "head"))
+	for _swap_index in range(6):
+		var guard_helmet_index := _find_item(player.get("backpack"), "guard_helmet")
+		assert(player.call("equip_from_backpack_to_slot", guard_helmet_index, "head"))
+		assert(float(player.get("current_health")) == 20.0, "Equipping a max-health helmet must not heal the player")
+		assert(player.call("unequip_to_backpack", "head"))
+	assert(player.call("equip_from_backpack", _find_item(player.get("backpack"), "health_helmet")))
 	player.call("add_inventory_item", "upgrade_tools")
 	var helmet_tools_index := _find_item(player.get("backpack"), "upgrade_tools")
 	assert(player.call("upgrade_equipped_item", "head", helmet_tools_index))
