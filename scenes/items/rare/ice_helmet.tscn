@@ -4,8 +4,10 @@
 
 [node name="IceHelmet" instance=ExtResource("1_base")]
 item_id = "ice_helmet"
+upgrade_bonuses = {"vision_radius": 25.0}
 display_name = "Ледяной шлем"
 short_name = "ШЛЕМ ЛЬДА"
 rarity_id = "rare"
 equipment_slot = "head"
-max_health_bonus = 10.0
+vision_radius_bonus = 25.0
+resistances = ["frost"]

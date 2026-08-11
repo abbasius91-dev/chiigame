@@ -46,7 +46,7 @@ func _physics_process(delta: float) -> void:
 		hound_dash_left = maxf(0.0, hound_dash_left - delta)
 		if hound_dash_left <= 0.0 and is_instance_valid(player) and isometric_distance_to_player() < detection_radius:
 			hound_dash_left = 3.0
-			velocity = global_position.direction_to(player.global_position) * move_speed * 2.4
+			velocity = global_position.direction_to(player.global_position) * move_speed * received_slow_multiplier * 2.4
 			move_and_collide(velocity * minf(delta * 4.0, 0.18))
 			return
 
@@ -71,7 +71,7 @@ func _process_executioner(delta: float) -> void:
 	if distance > detection_radius:
 		_roam(delta)
 	elif distance > attack_radius:
-		velocity = global_position.direction_to(player.global_position) * move_speed
+		velocity = global_position.direction_to(player.global_position) * move_speed * received_slow_multiplier
 		move_and_collide(velocity * delta)
 	elif attack_cooldown_left <= 0.0:
 		attack_cooldown_left = attack_cooldown
@@ -108,7 +108,7 @@ func _process_special_ranged(delta: float) -> void:
 		return
 	velocity = Vector2.ZERO
 	if distance > attack_radius * 0.75:
-		velocity = global_position.direction_to(player.global_position) * move_speed
+		velocity = global_position.direction_to(player.global_position) * move_speed * received_slow_multiplier
 		move_and_collide(velocity * delta)
 	if behavior == "necromancer":
 		_cleanup_summons()

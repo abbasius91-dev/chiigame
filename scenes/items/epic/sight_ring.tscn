@@ -4,10 +4,11 @@
 
 [node name="SightRing" instance=ExtResource("1_base")]
 item_id = "sight_ring"
+upgrade_bonuses = {"active_attack_projectile_range": 50.0, "vision_radius": 50.0}
 display_name = "Кольцо зрения"
 short_name = "ЗРЕНИЕ"
 rarity_id = "epic"
 equipment_slot = "ring"
-ranged_attack_range_bonus = 50.0
+active_attack_projectile_range_bonus = 50.0
 vision_radius_bonus = 50.0
 set_id = "night_hunter"

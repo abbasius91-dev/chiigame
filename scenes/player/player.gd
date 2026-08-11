@@ -16,31 +16,34 @@ const ItemDb := preload("res://scenes/items/item_database.gd")
 @export var dash_speed := 650.0
 @export var dash_duration := 0.14
 @export var dash_cooldown := 0.7
-@export_group("Quick Attack")
-@export var quick_attack_damage := 8.0
-@export var quick_attack_radius := 58.0
-@export var quick_attack_cooldown := 0.24
-@export_group("Heavy Attack")
-@export var heavy_attack_damage := 32.0
-@export var heavy_attack_radius := 115.0
-@export var heavy_attack_windup := 0.55
-@export var heavy_attack_cooldown := 1.25
-@export_group("Ranged Attack")
-@export var ranged_attack_damage := 18.0
-@export var ranged_attack_range := 200.0
-@export var ranged_attack_cooldown := 1.0
+@export_group("Active Attack")
+@export var active_attack_damage := 8.0
+@export var active_attack_radius := 58.0
+@export var active_attack_cooldown := 0.24
+@export_group("Auto Attack")
+@export var auto_attack_damage := 32.0
+@export var auto_attack_radius := 115.0
+@export var auto_attack_windup := 0.55
+@export var auto_attack_cooldown := 1.25
+@export_group("Active Attack Projectile")
+@export var active_attack_projectile_damage := 18.0
+@export var active_attack_projectile_range := 200.0
+@export var active_attack_projectile_cooldown := 1.0
 
 var facing := Vector2(1.0, 0.5)
 var dash_direction := Vector2.ZERO
 var dash_time_left := 0.0
 var dash_cooldown_left := 0.0
-var quick_cooldown_left := 0.0
-var heavy_cooldown_left := 0.0
-var ranged_attack_cooldown_left := 0.0
-var heavy_windup_left := 0.0
-var attack_visual_time := 0.0
-var attack_visual_radius := 0.0
-var attack_visual_color := Color.WHITE
+var active_attack_cooldown_left := 0.0
+var auto_attack_cooldown_left := 0.0
+var active_attack_projectile_cooldown_left := 0.0
+var auto_attack_windup_left := 0.0
+var auto_attack_visual_time := 0.0
+var auto_attack_visual_radius := 0.0
+var auto_attack_visual_color := Color.WHITE
+var active_attack_visual_time := 0.0
+var active_attack_visual_radius := 0.0
+var active_attack_visual_color := Color.WHITE
 var current_health := 0.0
 var selected_target: Node2D
 var is_dead := false
@@ -50,26 +53,28 @@ var equipment: Dictionary = {
 	"chest": "",
 	"hands": "",
 	"legs": "",
-	"main_hand": "",
+	"auto_attack": "",
 	"off_hand": "",
+	"active_attack": "",
 	"ring_left": "",
 	"ring_right": "",
 	"necklace": "",
 }
 var active_consumable_effects: Dictionary = {}
 var base_max_health := 0.0
-var base_quick_attack_damage := 0.0
-var base_ranged_attack_damage := 0.0
-var base_heavy_attack_damage := 0.0
+var base_active_attack_damage := 0.0
+var base_active_attack_projectile_damage := 0.0
+var base_auto_attack_damage := 0.0
 var base_move_speed := 0.0
 var base_dash_speed := 0.0
 var base_dash_cooldown := 0.0
 var base_dash_duration := 0.0
-var base_ranged_attack_range := 0.0
-var base_ranged_attack_cooldown := 0.0
-var base_quick_attack_radius := 0.0
-var base_heavy_attack_radius := 0.0
-var base_heavy_attack_windup := 0.0
+var base_active_attack_projectile_range := 0.0
+var base_active_attack_projectile_cooldown := 0.0
+var base_active_attack_cooldown := 0.0
+var base_active_attack_radius := 0.0
+var base_auto_attack_radius := 0.0
+var base_auto_attack_windup := 0.0
 var base_vision_scale := 0.0
 var damage_over_time_effects: Dictionary = {}
 var equipment_resistances: Array[String] = []
@@ -78,9 +83,10 @@ var active_set_ids: Array[String] = []
 var movement_lock_time := 0.0
 var slow_time := 0.0
 var slow_multiplier := 1.0
-var quick_attack_counter := 0
+var active_attack_counter := 0
+var auto_attack_counter := 0
 var double_dagger_active := false
-var quick_fire_active := false
+var auto_fire_active := false
 var dagger_poison_active := false
 var target_range_bonus := 0.0
 var pending_next_kill_heal := 0.0
@@ -96,18 +102,19 @@ var sharp_wall_damage := 0.0
 func _ready() -> void:
 	_initialize_backpack_slots()
 	base_max_health = max_health
-	base_quick_attack_damage = quick_attack_damage
-	base_ranged_attack_damage = ranged_attack_damage
-	base_heavy_attack_damage = heavy_attack_damage
+	base_active_attack_damage = active_attack_damage
+	base_active_attack_projectile_damage = active_attack_projectile_damage
+	base_auto_attack_damage = auto_attack_damage
 	base_move_speed = move_speed
 	base_dash_speed = dash_speed
 	base_dash_cooldown = dash_cooldown
 	base_dash_duration = dash_duration
-	base_ranged_attack_range = ranged_attack_range
-	base_ranged_attack_cooldown = ranged_attack_cooldown
-	base_quick_attack_radius = quick_attack_radius
-	base_heavy_attack_radius = heavy_attack_radius
-	base_heavy_attack_windup = heavy_attack_windup
+	base_active_attack_projectile_range = active_attack_projectile_range
+	base_active_attack_projectile_cooldown = active_attack_projectile_cooldown
+	base_active_attack_cooldown = active_attack_cooldown
+	base_active_attack_radius = active_attack_radius
+	base_auto_attack_radius = auto_attack_radius
+	base_auto_attack_windup = auto_attack_windup
 	base_vision_scale = vision_light.texture_scale
 	current_health = max_health
 	vision_light.texture = _create_isometric_vision_texture()
@@ -140,14 +147,16 @@ func _physics_process(delta: float) -> void:
 		_update_visual_state()
 		return
 
-	if heavy_windup_left > 0.0:
-		heavy_windup_left -= delta
-		velocity = Vector2.ZERO
-		if heavy_windup_left <= 0.0:
-			var heavy_damage := heavy_attack_damage + (5.0 if bool(active_set_effects.get("heavy_frost", false)) else 0.0)
-			_perform_attack(heavy_attack_radius, heavy_damage, Color(1.0, 0.32, 0.16, 0.8), 0.28, "heavy")
-		_update_visual_state()
-		return
+	if auto_attack_cooldown_left <= 0.0 and auto_attack_windup_left <= 0.0:
+		_start_auto_attack()
+
+	if auto_attack_windup_left > 0.0:
+		auto_attack_windup_left -= delta
+		if auto_attack_windup_left <= 0.0:
+			auto_attack_counter += 1
+			var auto_damage := auto_attack_damage + (20.0 if bool(active_set_effects.get("third_auto_bonus", false)) and auto_attack_counter % 3 == 0 else 0.0)
+			auto_damage += 5.0 if bool(active_set_effects.get("auto_frost", false)) else 0.0
+			_perform_attack(auto_attack_radius, auto_damage, Color(1.0, 0.32, 0.16, 0.8), 0.28, "auto")
 
 	var input_vector := Input.get_vector(
 		"move_left",
@@ -170,12 +179,8 @@ func _physics_process(delta: float) -> void:
 
 	if Input.is_action_just_pressed("dash"):
 		_start_dash()
-	elif Input.is_action_just_pressed("quick_attack"):
-		_start_quick_attack()
-	elif Input.is_action_just_pressed("heavy_attack"):
-		_start_heavy_attack()
-	elif Input.is_action_just_pressed("ability"):
-		_throw_dagger()
+	elif Input.is_action_just_pressed("active_attack"):
+		_use_active_attack()
 
 	# A blocked move stops completely instead of being projected along the wall.
 	move_and_collide(velocity * delta)
@@ -193,8 +198,10 @@ func _draw() -> void:
 	draw_circle(Vector2.ZERO, 15.0, body_color)
 	draw_circle(Vector2(-4, -5), 5.0, Color(0.48, 0.82, 1.0))
 	draw_line(Vector2.ZERO, facing * 21.0, Color(0.95, 0.9, 0.55), 4.0, true)
-	if attack_visual_time > 0.0:
-		_draw_isometric_attack_range(attack_visual_radius, attack_visual_color)
+	if active_attack_visual_time > 0.0:
+		_draw_isometric_attack_range(active_attack_visual_radius, active_attack_visual_color)
+	if auto_attack_visual_time > 0.0:
+		_draw_isometric_attack_range(auto_attack_visual_radius, auto_attack_visual_color)
 
 
 func _draw_ellipse(center: Vector2, radius: Vector2, color: Color) -> void:
@@ -233,10 +240,11 @@ func _create_isometric_vision_texture() -> ImageTexture:
 
 func _update_cooldowns(delta: float) -> void:
 	dash_cooldown_left = maxf(0.0, dash_cooldown_left - delta)
-	quick_cooldown_left = maxf(0.0, quick_cooldown_left - delta)
-	heavy_cooldown_left = maxf(0.0, heavy_cooldown_left - delta)
-	ranged_attack_cooldown_left = maxf(0.0, ranged_attack_cooldown_left - delta)
-	attack_visual_time = maxf(0.0, attack_visual_time - delta)
+	active_attack_cooldown_left = maxf(0.0, active_attack_cooldown_left - delta)
+	auto_attack_cooldown_left = maxf(0.0, auto_attack_cooldown_left - delta)
+	active_attack_projectile_cooldown_left = maxf(0.0, active_attack_projectile_cooldown_left - delta)
+	active_attack_visual_time = maxf(0.0, active_attack_visual_time - delta)
+	auto_attack_visual_time = maxf(0.0, auto_attack_visual_time - delta)
 
 
 func _start_dash() -> void:
@@ -247,31 +255,45 @@ func _start_dash() -> void:
 	dash_cooldown_left = dash_cooldown + room_dash_cooldown_penalty
 
 
-func _start_quick_attack() -> void:
-	if quick_cooldown_left > 0.0:
+func _start_active_attack() -> void:
+	if active_attack_cooldown_left > 0.0:
 		return
-	quick_cooldown_left = quick_attack_cooldown
-	quick_attack_counter += 1
-	var damage := quick_attack_damage
-	if bool(active_set_effects.get("third_quick_bonus", false)) and quick_attack_counter % 3 == 0:
-		damage += 20.0
-	_perform_attack(quick_attack_radius, damage, Color(0.4, 0.85, 1.0, 0.8), 0.1)
+	active_attack_cooldown_left = active_attack_cooldown
+	active_attack_counter += 1
+	_perform_attack(active_attack_radius, active_attack_damage, Color(0.4, 0.85, 1.0, 0.8), 0.1)
 
 
-func _start_heavy_attack() -> void:
-	if heavy_cooldown_left > 0.0:
+func _start_auto_attack() -> void:
+	if auto_attack_cooldown_left > 0.0 or auto_attack_windup_left > 0.0:
 		return
-	heavy_cooldown_left = heavy_attack_cooldown
-	heavy_windup_left = heavy_attack_windup
-	attack_visual_radius = heavy_attack_radius
-	attack_visual_color = Color(1.0, 0.65, 0.18, 0.45)
-	attack_visual_time = heavy_attack_windup
+	auto_attack_cooldown_left = auto_attack_cooldown
+	auto_attack_windup_left = auto_attack_windup
+	auto_attack_visual_radius = auto_attack_radius
+	auto_attack_visual_color = Color(1.0, 0.65, 0.18, 0.45)
+	auto_attack_visual_time = auto_attack_windup
 
 
-func _perform_attack(radius: float, damage: float, color: Color, visual_duration: float, attack_kind := "quick") -> void:
-	attack_visual_radius = radius
-	attack_visual_color = color
-	attack_visual_time = visual_duration
+func _active_attack_uses_projectile() -> bool:
+	var item_id := _item_instance_id(equipment.get("active_attack", ""))
+	return String(ItemDb.get_item(item_id).get("attack_mode", "melee")) == "projectile"
+
+
+func _use_active_attack() -> void:
+	if _active_attack_uses_projectile():
+		_throw_dagger()
+	else:
+		_start_active_attack()
+
+
+func _perform_attack(radius: float, damage: float, color: Color, visual_duration: float, attack_kind := "active") -> void:
+	if attack_kind == "auto":
+		auto_attack_visual_radius = radius
+		auto_attack_visual_color = color
+		auto_attack_visual_time = visual_duration
+	else:
+		active_attack_visual_radius = radius
+		active_attack_visual_color = color
+		active_attack_visual_time = visual_duration
 	for enemy: Node in get_tree().get_nodes_in_group("enemies"):
 		if not enemy is Node2D:
 			continue
@@ -281,32 +303,39 @@ func _perform_attack(radius: float, damage: float, color: Color, visual_duration
 				enemy.call("take_damage_from", damage, global_position)
 			else:
 				enemy.call("take_damage", damage)
-			if attack_kind == "quick" and (quick_fire_active or bool(active_set_effects.get("quick_fire", false))):
+			if attack_kind == "auto" and (auto_fire_active or bool(active_set_effects.get("auto_fire", false))):
 				if enemy.has_method("apply_damage_over_time"):
 					enemy.call("apply_damage_over_time", "fire", 2.0, 3.0, 1.0)
-			if attack_kind == "quick" and bool(active_set_effects.get("quick_poison", false)) and enemy.has_method("apply_damage_over_time"):
+			if attack_kind == "auto" and bool(active_set_effects.get("auto_poison", false)) and enemy.has_method("apply_damage_over_time"):
 				enemy.call("apply_damage_over_time", "poison", 2.0, 3.0, 1.0)
 
 
 func _throw_dagger() -> void:
-	if ranged_attack_cooldown_left > 0.0:
+	if active_attack_projectile_cooldown_left > 0.0:
 		return
 	if not is_instance_valid(selected_target):
 		return
-	ranged_attack_cooldown_left = ranged_attack_cooldown
+	active_attack_projectile_cooldown_left = active_attack_projectile_cooldown
 	var dagger := DAGGER_SCENE.instantiate() as Node2D
 	get_tree().current_scene.add_child(dagger)
 	dagger.global_position = global_position
-	dagger.set("damage", ranged_attack_damage)
+	dagger.set("damage", active_attack_projectile_damage)
 	dagger.set("poison_on_hit", dagger_poison_active)
+	dagger.set("frost_on_hit", _active_projectile_effect() == "frost")
 	dagger.call("launch", selected_target)
 	if double_dagger_active:
 		var second_dagger := DAGGER_SCENE.instantiate() as Node2D
 		get_tree().current_scene.add_child(second_dagger)
 		second_dagger.global_position = global_position + Vector2(8, 0)
-		second_dagger.set("damage", ranged_attack_damage)
+		second_dagger.set("damage", active_attack_projectile_damage)
 		second_dagger.set("poison_on_hit", dagger_poison_active)
+		second_dagger.set("frost_on_hit", _active_projectile_effect() == "frost")
 		second_dagger.call("launch", selected_target)
+
+
+func _active_projectile_effect() -> String:
+	var item_id := _item_instance_id(equipment.get("active_attack", ""))
+	return String(ItemDb.get_item(item_id).get("projectile_effect", ""))
 
 
 func _get_enemies_in_attack_range() -> Array[Node2D]:
@@ -316,7 +345,7 @@ func _get_enemies_in_attack_range() -> Array[Node2D]:
 			continue
 		var enemy_2d := enemy as Node2D
 		var distance := _isometric_distance_to(enemy_2d.global_position)
-		if distance <= ranged_attack_range + target_range_bonus:
+		if distance <= active_attack_projectile_range + target_range_bonus:
 			enemies_in_range.append(enemy_2d)
 	enemies_in_range.sort_custom(
 		func(a: Node2D, b: Node2D) -> bool:
@@ -515,21 +544,22 @@ func equip_from_backpack_to_slot(index: int, target_slot: String) -> bool:
 		if not _item_instance_id(off_hand_item).is_empty():
 			returned_items.append(off_hand_item)
 	elif slot == "off_hand":
-		var main_hand_instance: Variant = equipment.get("main_hand", "")
-		var main_hand_id := _item_instance_id(main_hand_instance)
-		var main_hand_item := ItemDb.get_item(main_hand_id)
-		if bool(main_hand_item.get("two_handed", false)):
-			returned_items.append(main_hand_instance)
+		for attack_slot: String in ["auto_attack", "active_attack"]:
+			var attack_item_instance: Variant = equipment.get(attack_slot, "")
+			var attack_item := ItemDb.get_item(_item_instance_id(attack_item_instance))
+			if bool(attack_item.get("two_handed", false)):
+				returned_items.append(attack_item_instance)
 
 	var extra_returned_count := maxi(0, returned_items.size() - 1)
 	if _empty_backpack_slot_count() < extra_returned_count:
 		return false
 	if bool(item.get("two_handed", false)):
 		equipment["off_hand"] = ""
-	elif slot == "off_hand" and not _item_instance_id(equipment.get("main_hand", "")).is_empty():
-		var main_hand_item := ItemDb.get_item(_item_instance_id(equipment["main_hand"]))
-		if bool(main_hand_item.get("two_handed", false)):
-			equipment["main_hand"] = ""
+	elif slot == "off_hand":
+		for attack_slot: String in ["auto_attack", "active_attack"]:
+			var attack_item := ItemDb.get_item(_item_instance_id(equipment.get(attack_slot, "")))
+			if bool(attack_item.get("two_handed", false)):
+				equipment[attack_slot] = ""
 
 	backpack[index] = returned_items.pop_front() if not returned_items.is_empty() else {}
 	equipment[slot] = item_instance
@@ -573,43 +603,55 @@ func use_backpack_item(index: int) -> bool:
 
 func _refresh_equipment_bonuses() -> void:
 	var health_bonus := 0.0
-	var quick_bonus := 0.0
-	var ranged_bonus := 0.0
-	var heavy_bonus := 0.0
+	var active_bonus := 0.0
+	var active_projectile_bonus := 0.0
+	var auto_bonus := 0.0
 	var move_bonus := 0.0
 	var dash_speed_bonus := 0.0
 	var range_bonus := 0.0
 	var vision_bonus := 0.0
 	var dash_cooldown_reduction := 0.0
-	var ranged_cooldown_reduction := 0.0
-	var heavy_windup_reduction := 0.0
-	var quick_radius_bonus := 0.0
-	var heavy_radius_bonus := 0.0
+	var active_projectile_cooldown_reduction := 0.0
+	var active_cooldown_reduction := 0.0
+	var auto_windup_reduction := 0.0
+	var active_radius_bonus := 0.0
+	var auto_radius_bonus := 0.0
 	var dash_duration_bonus := 0.0
+	var equipment_healing_bonus := 0.0
 	var set_counts: Dictionary = {}
 	equipment_resistances.clear()
 	var on_kill_heal := 0.0
 	for item_instance: Variant in equipment.values():
 		var item_id := _item_instance_id(item_instance)
 		var item := ItemDb.get_item(item_id)
-		var multiplier := float(_item_upgrade_level(item_instance) + 1)
-		health_bonus += float(item.get("max_health", 0.0)) * multiplier
-		quick_bonus += float(item.get("quick_attack_damage", 0.0)) * multiplier
-		ranged_bonus += float(item.get("ranged_attack_damage", 0.0)) * multiplier
-		heavy_bonus += float(item.get("heavy_attack_damage", 0.0)) * multiplier
-		move_bonus += float(item.get("move_speed", 0.0)) * multiplier
-		dash_speed_bonus += float(item.get("dash_speed", 0.0)) * multiplier
-		range_bonus += float(item.get("ranged_attack_range", 0.0)) * multiplier
-		vision_bonus += float(item.get("vision_radius", 0.0)) * multiplier
-		dash_cooldown_reduction += float(item.get("dash_cooldown_reduction", 0.0)) * multiplier
-		on_kill_heal += float(item.get("on_kill_heal", 0.0))
+		if item.is_empty():
+			continue
+		var upgrade_level := float(_item_upgrade_level(item_instance))
+		var upgrade_bonuses: Dictionary = item.get("upgrade_bonuses", {})
+		health_bonus += ItemDb.EQUIPPED_ITEM_HEALTH_BONUS + float(item.get("max_health", 0.0)) + float(upgrade_bonuses.get("max_health", 0.0)) * upgrade_level
+		active_bonus += float(item.get("active_attack_damage", 0.0)) + float(upgrade_bonuses.get("active_attack_damage", 0.0)) * upgrade_level
+		active_projectile_bonus += float(item.get("active_attack_projectile_damage", 0.0)) + float(upgrade_bonuses.get("active_attack_projectile_damage", 0.0)) * upgrade_level
+		auto_bonus += float(item.get("auto_attack_damage", 0.0)) + float(upgrade_bonuses.get("auto_attack_damage", 0.0)) * upgrade_level
+		move_bonus += float(item.get("move_speed", 0.0)) + float(upgrade_bonuses.get("move_speed", 0.0)) * upgrade_level
+		dash_speed_bonus += float(item.get("dash_speed", 0.0)) + float(upgrade_bonuses.get("dash_speed", 0.0)) * upgrade_level
+		range_bonus += float(item.get("active_attack_projectile_range", 0.0)) + float(upgrade_bonuses.get("active_attack_projectile_range", 0.0)) * upgrade_level
+		vision_bonus += float(item.get("vision_radius", 0.0)) + float(upgrade_bonuses.get("vision_radius", 0.0)) * upgrade_level
+		dash_cooldown_reduction += float(item.get("dash_cooldown_reduction", 0.0)) + float(upgrade_bonuses.get("dash_cooldown_reduction", 0.0)) * upgrade_level
+		on_kill_heal += float(item.get("on_kill_heal", 0.0)) + float(upgrade_bonuses.get("on_kill_heal", 0.0)) * upgrade_level
+		active_radius_bonus += float(item.get("active_attack_radius", 0.0)) + float(upgrade_bonuses.get("active_attack_radius", 0.0)) * upgrade_level
+		auto_radius_bonus += float(item.get("auto_attack_radius", 0.0)) + float(upgrade_bonuses.get("auto_attack_radius", 0.0)) * upgrade_level
+		auto_windup_reduction += float(item.get("auto_attack_windup_reduction", 0.0)) + float(upgrade_bonuses.get("auto_attack_windup_reduction", 0.0)) * upgrade_level
+		dash_duration_bonus += float(item.get("dash_duration", 0.0)) + float(upgrade_bonuses.get("dash_duration", 0.0)) * upgrade_level
+		active_projectile_cooldown_reduction += float(item.get("active_attack_projectile_cooldown_reduction", 0.0)) + float(upgrade_bonuses.get("active_attack_projectile_cooldown_reduction", 0.0)) * upgrade_level
+		active_cooldown_reduction += float(item.get("active_attack_cooldown_reduction", 0.0)) + float(upgrade_bonuses.get("active_attack_cooldown_reduction", 0.0)) * upgrade_level
+		equipment_healing_bonus += float(item.get("healing_bonus", 0.0)) + float(upgrade_bonuses.get("healing_bonus", 0.0)) * upgrade_level
 		for resistance: String in item.get("resistances", []):
 			if not resistance in equipment_resistances:
 				equipment_resistances.append(resistance)
 		var set_id := String(item.get("set_id", ""))
 		if not set_id.is_empty():
 			set_counts[set_id] = int(set_counts.get(set_id, 0)) + 1
-	active_set_effects = {"on_kill_heal": on_kill_heal}
+	active_set_effects = {"on_kill_heal": on_kill_heal, "healing_bonus": equipment_healing_bonus}
 	active_set_ids.clear()
 	target_range_bonus = 0.0
 	for set_id: String in set_counts:
@@ -623,40 +665,45 @@ func _refresh_equipment_bonuses() -> void:
 				continue
 			var bonus: Dictionary = tiers[threshold]
 			health_bonus += float(bonus.get("health", 0.0))
-			quick_bonus += float(bonus.get("quick_attack_damage", 0.0))
-			heavy_bonus += float(bonus.get("heavy_attack_damage", 0.0))
-			ranged_bonus += float(bonus.get("ranged_attack_damage", 0.0))
+			active_bonus += float(bonus.get("active_attack_damage", 0.0))
+			auto_bonus += float(bonus.get("auto_attack_damage", 0.0))
+			active_projectile_bonus += float(bonus.get("active_attack_projectile_damage", 0.0))
 			move_bonus += float(bonus.get("move_speed", 0.0))
 			dash_speed_bonus += float(bonus.get("dash_speed", 0.0))
-			range_bonus += float(bonus.get("ranged_range", 0.0))
+			range_bonus += float(bonus.get("active_projectile_range", 0.0))
 			vision_bonus += float(bonus.get("vision_radius", 0.0))
 			dash_cooldown_reduction += float(bonus.get("dash_cooldown_reduction", 0.0))
-			ranged_cooldown_reduction += float(bonus.get("ranged_cooldown_reduction", 0.0))
-			heavy_windup_reduction += float(bonus.get("heavy_windup_reduction", 0.0))
-			quick_radius_bonus += float(bonus.get("quick_radius", 0.0))
-			heavy_radius_bonus += float(bonus.get("heavy_radius", 0.0))
+			active_projectile_cooldown_reduction += float(bonus.get("active_projectile_cooldown_reduction", 0.0))
+			auto_windup_reduction += float(bonus.get("auto_windup_reduction", 0.0))
+			active_radius_bonus += float(bonus.get("active_radius", 0.0))
+			auto_radius_bonus += float(bonus.get("auto_radius", 0.0))
 			dash_duration_bonus += float(bonus.get("dash_duration", 0.0))
 			target_range_bonus += float(bonus.get("target_range", 0.0))
-			for effect_key: String in ["third_quick_bonus", "quick_fire", "heavy_frost", "quick_poison", "healing_bonus", "heal_after_potion"]:
+			for effect_key: String in ["third_auto_bonus", "auto_fire", "auto_frost", "auto_poison", "heal_after_potion"]:
 				if bonus.has(effect_key):
 					active_set_effects[effect_key] = bonus[effect_key]
+			active_set_effects["healing_bonus"] = float(active_set_effects.get("healing_bonus", 0.0)) + float(bonus.get("healing_bonus", 0.0))
 			var resistance := String(bonus.get("resistance", ""))
 			if not resistance.is_empty() and not resistance in equipment_resistances:
 				equipment_resistances.append(resistance)
+			for set_resistance: String in bonus.get("resistances", []):
+				if not set_resistance in equipment_resistances:
+					equipment_resistances.append(set_resistance)
 			active_set_effects["on_kill_heal"] = float(active_set_effects.get("on_kill_heal", 0.0)) + float(bonus.get("on_kill_heal", 0.0))
 	max_health = base_max_health + health_bonus
-	quick_attack_damage = base_quick_attack_damage + quick_bonus
-	ranged_attack_damage = base_ranged_attack_damage + ranged_bonus
-	heavy_attack_damage = base_heavy_attack_damage + heavy_bonus
+	active_attack_damage = base_active_attack_damage + active_bonus
+	active_attack_projectile_damage = base_active_attack_projectile_damage + active_projectile_bonus
+	auto_attack_damage = base_auto_attack_damage + auto_bonus
 	move_speed = base_move_speed + move_bonus
 	dash_speed = base_dash_speed + dash_speed_bonus
 	dash_cooldown = maxf(0.15, base_dash_cooldown - dash_cooldown_reduction)
 	dash_duration = base_dash_duration + dash_duration_bonus
-	ranged_attack_range = base_ranged_attack_range + range_bonus
-	ranged_attack_cooldown = maxf(0.15, base_ranged_attack_cooldown - ranged_cooldown_reduction)
-	quick_attack_radius = base_quick_attack_radius + quick_radius_bonus
-	heavy_attack_radius = base_heavy_attack_radius + heavy_radius_bonus
-	heavy_attack_windup = maxf(0.1, base_heavy_attack_windup - heavy_windup_reduction)
+	active_attack_projectile_range = base_active_attack_projectile_range + range_bonus
+	active_attack_projectile_cooldown = maxf(0.15, base_active_attack_projectile_cooldown - active_projectile_cooldown_reduction)
+	active_attack_cooldown = maxf(0.1, base_active_attack_cooldown - active_cooldown_reduction)
+	active_attack_radius = base_active_attack_radius + active_radius_bonus
+	auto_attack_radius = base_auto_attack_radius + auto_radius_bonus
+	auto_attack_windup = maxf(0.1, base_auto_attack_windup - auto_windup_reduction)
 	vision_light.texture_scale = base_vision_scale + vision_bonus / 128.0
 	# Equipment changes maximum health, but never heals. Otherwise repeatedly
 	# removing and restoring a max-health bonus becomes a source of free healing.
@@ -770,9 +817,9 @@ func use_consumable_from_backpack(index: int) -> bool:
 					if current_health >= max_health:
 						return false
 					_apply_consumable_healing(value)
-				"quick_attack": quick_attack_damage += value
-				"heavy_attack": heavy_attack_damage += value
-				"ranged_attack": ranged_attack_damage += value
+				"active_attack": active_attack_damage += value
+				"auto_attack": auto_attack_damage += value
+				"active_attack_projectile": active_attack_projectile_damage += value
 				"move_speed": move_speed += value
 				"dash_cooldown": dash_cooldown = maxf(0.15, dash_cooldown - value)
 				"temporary_health":
@@ -781,11 +828,11 @@ func use_consumable_from_backpack(index: int) -> bool:
 					health_changed.emit(current_health, max_health)
 				"vision_radius": vision_light.texture_scale += value / 128.0
 				"all_melee":
-					quick_attack_damage += value
-					heavy_attack_damage += value
+					active_attack_damage += value
+					auto_attack_damage += value
 				"double_dagger": double_dagger_active = true
 				"dagger_poison": dagger_poison_active = true
-				"quick_fire": quick_fire_active = true
+				"auto_fire": auto_fire_active = true
 				_: return false
 	backpack[index] = {}
 	active_consumable_effects[item_id] = true
@@ -810,7 +857,7 @@ func clear_room_consumable_effects() -> void:
 	damage_over_time_effects.clear()
 	double_dagger_active = false
 	dagger_poison_active = false
-	quick_fire_active = false
+	auto_fire_active = false
 	pending_next_kill_heal = 0.0
 	_refresh_equipment_bonuses()
 	active_effects_changed.emit({})
@@ -904,16 +951,17 @@ func get_character_stats() -> Dictionary:
 		"dash_speed": dash_speed,
 		"dash_duration": dash_duration,
 		"dash_cooldown": dash_cooldown,
-		"quick_attack_damage": quick_attack_damage,
-		"quick_attack_radius": quick_attack_radius,
-		"quick_attack_cooldown": quick_attack_cooldown,
-		"heavy_attack_damage": heavy_attack_damage,
-		"heavy_attack_radius": heavy_attack_radius,
-		"heavy_attack_windup": heavy_attack_windup,
-		"heavy_attack_cooldown": heavy_attack_cooldown,
-		"ranged_attack_damage": ranged_attack_damage,
-		"ranged_attack_range": ranged_attack_range,
-		"ranged_attack_cooldown": ranged_attack_cooldown,
+		"active_attack_damage": active_attack_damage,
+		"active_attack_radius": active_attack_radius,
+		"active_attack_cooldown": active_attack_cooldown,
+		"auto_attack_damage": auto_attack_damage,
+		"auto_attack_radius": auto_attack_radius,
+		"auto_attack_windup": auto_attack_windup,
+		"auto_attack_cooldown": auto_attack_cooldown,
+		"active_attack_projectile_damage": active_attack_projectile_damage,
+		"active_attack_projectile_range": active_attack_projectile_range,
+		"active_attack_projectile_cooldown": active_attack_projectile_cooldown,
+		"active_attack_mode": "projectile" if _active_attack_uses_projectile() else "melee",
 		"active_sets": active_set_ids.duplicate(),
 	}
 	

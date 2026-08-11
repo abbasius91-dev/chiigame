@@ -5,6 +5,7 @@ const BACKPACK_CAPACITY := 20
 const MAX_UPGRADE_LEVEL := 5
 const RARITY_IDS: Array[String] = ["common", "quality", "rare", "epic"]
 const UPGRADE_TOOLS_PRICE := 100
+const EQUIPPED_ITEM_HEALTH_BONUS := 5.0
 
 static var _item_scenes: Dictionary = {}
 
@@ -30,18 +31,18 @@ static func get_item_scenes() -> Dictionary:
 	return _item_scenes
 
 const SET_DEFINITIONS := {
-	"prisoner": {"full_count": 4, "tiers": {2: {"health": 10.0}, 4: {"on_kill_heal": 5.0}}},
-	"shadow_runner": {"full_count": 4, "tiers": {2: {"dash_speed": 50.0}, 4: {"dash_cooldown_reduction": 0.25}}},
-	"duelist": {"full_count": 3, "tiers": {2: {"quick_radius": 15.0}, 3: {"third_quick_bonus": 20.0}}},
-	"titan": {"full_count": 3, "tiers": {2: {"heavy_windup_reduction": 0.1}, 3: {"heavy_radius": 40.0}}},
-	"ranger": {"full_count": 3, "tiers": {2: {"ranged_cooldown_reduction": 0.15}, 3: {"ranged_range": 60.0, "target_range": 40.0}}},
-	"castle_flame": {"full_count": 3, "tiers": {2: {"resistance": "fire"}, 3: {"quick_fire": true}}},
-	"ice_guard": {"full_count": 3, "tiers": {2: {"resistance": "frost"}, 3: {"heavy_frost": true}}},
-	"plague_doctor": {"full_count": 3, "tiers": {2: {"healing_bonus": 20.0}, 3: {"heal_after_potion": 5.0}}},
-	"poison_fang": {"full_count": 3, "tiers": {2: {"quick_radius": 10.0}, 3: {"quick_poison": true}}},
-	"gate_guard": {"full_count": 4, "tiers": {2: {"health": 20.0}, 4: {"health": 40.0}}},
-	"messenger": {"full_count": 3, "tiers": {2: {"dash_duration": 0.03}, 3: {"move_speed": 40.0, "dash_speed": 100.0}}},
-	"night_hunter": {"full_count": 4, "tiers": {2: {"vision_radius": 40.0}, 3: {"ranged_cooldown_reduction": 0.2}, 4: {"target_range": 80.0}}},
+	"prisoner": {"full_count": 4, "tiers": {4: {"health": 10.0, "on_kill_heal": 5.0}}},
+	"shadow_runner": {"full_count": 4, "tiers": {4: {"dash_speed": 50.0, "dash_cooldown_reduction": 0.25}}},
+	"duelist": {"full_count": 3, "tiers": {3: {"auto_radius": 15.0, "third_auto_bonus": 20.0}}},
+	"titan": {"full_count": 3, "tiers": {3: {"auto_windup_reduction": 0.1, "auto_radius": 40.0}}},
+	"ranger": {"full_count": 3, "tiers": {3: {"active_projectile_cooldown_reduction": 0.15, "active_projectile_range": 60.0, "target_range": 40.0}}},
+	"castle_flame": {"full_count": 3, "tiers": {3: {"resistance": "fire", "auto_fire": true}}},
+	"ice_guard": {"full_count": 3, "tiers": {3: {"resistance": "frost", "auto_frost": true}}},
+	"plague_doctor": {"full_count": 3, "tiers": {3: {"healing_bonus": 20.0, "heal_after_potion": 5.0}}},
+	"poison_fang": {"full_count": 3, "tiers": {3: {"auto_radius": 10.0, "auto_poison": true}}},
+	"gate_guard": {"full_count": 4, "tiers": {4: {"resistances": ["fire", "frost"]}}},
+	"messenger": {"full_count": 3, "tiers": {3: {"dash_duration": 0.03, "move_speed": 40.0, "dash_speed": 100.0}}},
+	"night_hunter": {"full_count": 4, "tiers": {4: {"vision_radius": 40.0, "active_projectile_cooldown_reduction": 0.2, "target_range": 80.0}}},
 }
 
 const SET_NAMES := {
@@ -60,11 +61,12 @@ const LEGACY_SET_MEMBERSHIP := {
 }
 
 const SLOT_NAMES := {
+	"auto_attack": "АВТОАТАКА",
+	"active_attack": "АКТИВНАЯ АТАКА",
 	"head": "ГОЛОВА",
 	"chest": "ТЕЛО",
 	"hands": "РУКИ",
 	"legs": "НОГИ",
-	"main_hand": "ОРУЖИЕ",
 	"off_hand": "ВТОРАЯ РУКА",
 	"ring_left": "КОЛЬЦО 1",
 	"ring_right": "КОЛЬЦО 2",
@@ -97,10 +99,25 @@ static func get_item(item_id: String) -> Dictionary:
 
 static func _build_description(item: Dictionary) -> String:
 	var parts: Array[String] = []
-	for key: String in ["max_health", "quick_attack_damage", "heavy_attack_damage", "ranged_attack_damage", "move_speed", "dash_speed", "ranged_attack_range"]:
+	var labels := {
+		"max_health": "к максимальному здоровью", "active_attack_damage": "к урону активной атаки",
+		"auto_attack_damage": "к урону автоатаки", "active_attack_projectile_damage": "к урону снаряда активной атаки",
+		"move_speed": "к скорости движения", "dash_speed": "к скорости рывка",
+		"active_attack_projectile_range": "к дальности режима снаряда активной атаки", "vision_radius": "к радиусу обзора",
+		"active_attack_radius": "к радиусу контактного режима активной атаки", "auto_attack_radius": "к радиусу автоатаки",
+		"auto_attack_windup_reduction": "к сокращению подготовки автоатаки", "dash_duration": "к длительности рывка",
+		"active_attack_projectile_cooldown_reduction": "к сокращению перезарядки режима снаряда",
+		"active_attack_cooldown_reduction": "к сокращению перезарядки активной атаки",
+		"healing_bonus": "к эффективности лечения", "on_kill_heal": "здоровья за убийство",
+	}
+	for key: String in labels:
 		var value := float(item.get(key, 0.0))
 		if not is_zero_approx(value):
-			parts.append("+%s %s" % [str(value), key])
+			parts.append("+%s %s" % [str(value), String(labels[key])])
+	if String(item.get("attack_mode", "melee")) == "projectile":
+		parts.append("Переключает активную атаку в режим снаряда")
+	if String(item.get("projectile_effect", "")) == "frost":
+		parts.append("Снаряд замедляет цель")
 	if item.has("effect"):
 		parts.append("Эффект: %s" % String(item["effect"]))
 	return ", ".join(parts)

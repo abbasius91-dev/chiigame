@@ -4,6 +4,7 @@
 
 [node name="HunterHood" instance=ExtResource("1_base")]
 item_id = "hunter_hood"
+upgrade_bonuses = {"vision_radius": 25.0}
 display_name = "Капюшон ночного охотника"
 short_name = "КАПЮШОН"
 rarity_id = "epic"

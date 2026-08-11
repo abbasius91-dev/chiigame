@@ -4,6 +4,7 @@
 
 [node name="ShadowCloak" instance=ExtResource("1_base")]
 item_id = "shadow_cloak"
+upgrade_bonuses = {"move_speed": 20.0}
 display_name = "Куртка тени"
 short_name = "КУРТКА ТЕНИ"
 rarity_id = "quality"

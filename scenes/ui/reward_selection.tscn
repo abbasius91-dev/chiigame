@@ -98,12 +98,14 @@ text = "Выберите одну награду"
 horizontal_alignment = 1
 
 [node name="Cards" type="HBoxContainer" parent="Overlay/Center/Content" unique_id=1741188269]
+custom_minimum_size = Vector2(920, 0)
 layout_mode = 2
 theme_override_constants/separation = 32
 
 [node name="FirstCard" type="Button" parent="Overlay/Center/Content/Cards" unique_id=1713508433]
-custom_minimum_size = Vector2(310, 250)
+custom_minimum_size = Vector2(444, 250)
 layout_mode = 2
+size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.91, 0.89, 0.82, 1)
 theme_override_colors/font_hover_color = Color(1, 0.91, 0.68, 1)
 theme_override_font_sizes/font_size = 20
@@ -111,10 +113,12 @@ theme_override_styles/normal = SubResource("CardNormal")
 theme_override_styles/pressed = SubResource("CardPressed")
 theme_override_styles/hover = SubResource("CardHover")
 text = "НАГРАДА 1"
+autowrap_mode = 3
 
 [node name="SecondCard" type="Button" parent="Overlay/Center/Content/Cards" unique_id=1681870408]
-custom_minimum_size = Vector2(310, 250)
+custom_minimum_size = Vector2(444, 250)
 layout_mode = 2
+size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.91, 0.89, 0.82, 1)
 theme_override_colors/font_hover_color = Color(1, 0.91, 0.68, 1)
 theme_override_font_sizes/font_size = 20
@@ -122,3 +126,4 @@ theme_override_styles/normal = SubResource("CardNormal")
 theme_override_styles/pressed = SubResource("CardPressed")
 theme_override_styles/hover = SubResource("CardHover")
 text = "НАГРАДА 2"
+autowrap_mode = 3

@@ -4,8 +4,9 @@
 
 [node name="DuelistGloves" instance=ExtResource("1_base")]
 item_id = "duelist_gloves"
+upgrade_bonuses = {"auto_attack_damage": 5.0}
 display_name = "Перчатки дуэлянта"
 short_name = "ПЕРЧАТКИ"
 rarity_id = "rare"
 equipment_slot = "hands"
-quick_attack_damage_bonus = 5.0
+auto_attack_damage_bonus = 5.0

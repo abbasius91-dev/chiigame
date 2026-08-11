@@ -4,8 +4,10 @@
 
 [node name="FlameRingMail" instance=ExtResource("1_base")]
 item_id = "flame_ring_mail"
+upgrade_bonuses = {"auto_attack_radius": 5.0}
 display_name = "Кольчуга жара"
 short_name = "КОЛЬЧУГА"
 rarity_id = "rare"
 equipment_slot = "chest"
-max_health_bonus = 10.0
+auto_attack_radius_bonus = 10.0
+resistances = ["fire"]

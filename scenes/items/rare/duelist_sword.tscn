@@ -4,9 +4,10 @@
 
 [node name="DuelistSword" instance=ExtResource("1_base")]
 item_id = "duelist_sword"
+upgrade_bonuses = {"auto_attack_damage": 5.0}
 display_name = "Короткий меч дуэлянта"
 short_name = "МЕЧ ДУЭЛЯНТА"
 rarity_id = "rare"
-equipment_slot = "main_hand"
-quick_attack_damage_bonus = 5.0
+equipment_slot = "auto_attack"
+auto_attack_damage_bonus = 5.0
 set_id = "duelist"

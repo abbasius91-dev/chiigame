@@ -1,0 +1,18 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/items/base_item.tscn" id="1_base"]
+
+[node name="GoldenBow" instance=ExtResource("1_base")]
+item_id = "golden_bow"
+upgrade_bonuses = {"active_attack_projectile_damage": 12.0, "active_attack_projectile_range": 80.0, "active_attack_projectile_cooldown_reduction": 0.08}
+display_name = "Золотой лук"
+short_name = "ЗОЛОТОЙ\nЛУК"
+description = "Переводит активную атаку в режим снаряда. +12 к урону, +80 к дальности и −0,08 с к перезарядке снаряда. Занимает обе руки. Альтернативная часть сета «Ночной охотник»."
+rarity_id = "epic"
+equipment_slot = "active_attack"
+attack_mode = "projectile"
+two_handed = true
+active_attack_projectile_damage_bonus = 12.0
+active_attack_projectile_range_bonus = 80.0
+active_attack_projectile_cooldown_reduction = 0.08
+set_id = "night_hunter"

@@ -4,6 +4,7 @@
 
 [node name="RecoveryRing" instance=ExtResource("1_base")]
 item_id = "recovery_ring"
+upgrade_bonuses = {"on_kill_heal": 3.0}
 display_name = "Кольцо восстановления"
 short_name = "ЛЕЧЕНИЕ"
 rarity_id = "epic"

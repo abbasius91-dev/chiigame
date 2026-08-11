@@ -41,6 +41,11 @@ func _run_test() -> void:
 	var reward_id := String(first_card.get_meta("reward_id"))
 	var second_card := game.get_node("RewardSelection/Overlay/Center/Content/Cards/SecondCard") as Button
 	var second_reward_id := String(second_card.get_meta("reward_id"))
+	assert(first_card.autowrap_mode != TextServer.AUTOWRAP_OFF)
+	assert(second_card.autowrap_mode != TextServer.AUTOWRAP_OFF)
+	var viewport_width := root.get_viewport().get_visible_rect().size.x
+	assert(first_card.global_position.x >= 0.0 and first_card.global_position.x + first_card.size.x <= viewport_width, "The first reward card must fit inside the viewport")
+	assert(second_card.global_position.x >= 0.0 and second_card.global_position.x + second_card.size.x <= viewport_width, "The second reward card must fit inside the viewport")
 	assert(reward_id != second_reward_id, "The two reward cards must be different")
 	assert(reward_id in initial_pools["common"], "The start room must reward common items")
 	assert(second_reward_id in initial_pools["common"], "Both start-room cards must come from the common pool")

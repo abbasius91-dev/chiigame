@@ -1,6 +1,9 @@
-[gd_scene format=3 uid="uid://o5xa6mc5sqst"]
+[gd_scene load_steps=2 format=3 uid="uid://o5xa6mc5sqst"]
 
-[ext_resource type="Script" path="res://scenes/modifiers/fire_enemies_modifier.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/modifiers/modifier.tscn" id="1_base"]
 
-[node name="FireEnemiesModifier" type="Node" unique_id=1304404616]
-script = ExtResource("1_script")
+[node name="FireEnemiesModifier" unique_id=1304404616 instance=ExtResource("1_base")]
+modifier_id = "fire_enemies"
+display_name = "Огненные враги"
+minimum_rarity = "rare"
+effect_type = "fire_enemies"

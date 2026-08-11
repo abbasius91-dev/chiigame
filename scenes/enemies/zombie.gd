@@ -37,7 +37,7 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector2.ZERO
 		_attack_player()
 	elif distance <= detection_radius:
-		velocity = global_position.direction_to(player.global_position) * move_speed
+		velocity = global_position.direction_to(player.global_position) * move_speed * received_slow_multiplier
 		move_and_collide(velocity * delta)
 	else:
 		_roam(delta)
@@ -74,7 +74,7 @@ func _roam(delta: float) -> void:
 	if roam_time_left <= 0.0:
 		_pick_roam_direction()
 
-	velocity = roam_direction * roam_speed
+	velocity = roam_direction * roam_speed * received_slow_multiplier
 	var collision: KinematicCollision2D = move_and_collide(velocity * delta)
 	if collision != null:
 		_pick_roam_direction()

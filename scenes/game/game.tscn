@@ -136,9 +136,8 @@ label_settings = SubResource("ControlHintLabel")
 text = "УПРАВЛЕНИЕ
 WASD / стрелки — движение
 L — рывок
-K — быстрая атака
-I — мощная атака
-J — метание кинжала
+Автоатака — срабатывает автоматически
+J — активная атака
 O — следующая цель"
 
 [node name="PlayerHealth" type="PanelContainer" parent="HUD"]

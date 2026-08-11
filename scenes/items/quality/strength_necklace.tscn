@@ -4,8 +4,9 @@
 
 [node name="StrengthNecklace" instance=ExtResource("1_base")]
 item_id = "strength_necklace"
+upgrade_bonuses = {"auto_attack_damage": 6.0}
 display_name = "Ожерелье силы"
 short_name = "СИЛА"
 rarity_id = "quality"
 equipment_slot = "necklace"
-heavy_attack_damage_bonus = 6.0
+auto_attack_damage_bonus = 6.0

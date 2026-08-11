@@ -4,6 +4,7 @@
 
 [node name="MessengerBoots" instance=ExtResource("1_base")]
 item_id = "messenger_boots"
+upgrade_bonuses = {"dash_speed": 40.0}
 display_name = "Сапоги гонца"
 short_name = "САПОГИ"
 rarity_id = "quality"

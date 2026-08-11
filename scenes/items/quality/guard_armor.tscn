@@ -4,9 +4,10 @@
 
 [node name="GuardArmor" instance=ExtResource("1_base")]
 item_id = "guard_armor"
+upgrade_bonuses = {"dash_duration": 0.01}
 display_name = "Броня стража"
 short_name = "БРОНЯ СТРАЖА"
 rarity_id = "quality"
 equipment_slot = "chest"
-max_health_bonus = 10.0
+dash_duration_bonus = 0.03
 set_id = "gate_guard"

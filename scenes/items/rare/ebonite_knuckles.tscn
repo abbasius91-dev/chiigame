@@ -1,0 +1,15 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/items/base_item.tscn" id="1_base"]
+
+[node name="EboniteKnuckles" instance=ExtResource("1_base")]
+item_id = "ebonite_knuckles"
+upgrade_bonuses = {"active_attack_damage": 7.0, "active_attack_radius": 10.0, "active_attack_cooldown_reduction": 0.02}
+display_name = "Эбонитовые кастеты"
+short_name = "ЭБОНИТОВЫЕ\nКАСТЕТЫ"
+description = "Активная атака остаётся контактной. +7 к урону, +10 к радиусу и −0,02 с к перезарядке активной атаки."
+rarity_id = "rare"
+equipment_slot = "active_attack"
+active_attack_damage_bonus = 7.0
+active_attack_radius_bonus = 10.0
+active_attack_cooldown_reduction = 0.02

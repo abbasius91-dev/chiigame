@@ -4,9 +4,10 @@
 
 [node name="WeightRing" instance=ExtResource("1_base")]
 item_id = "weight_ring"
+upgrade_bonuses = {"auto_attack_damage": 8.0}
 display_name = "Кольцо тяжести"
 short_name = "ТЯЖЕСТЬ"
 rarity_id = "quality"
 equipment_slot = "ring"
-heavy_attack_damage_bonus = 8.0
+auto_attack_damage_bonus = 8.0
 set_id = "titan"

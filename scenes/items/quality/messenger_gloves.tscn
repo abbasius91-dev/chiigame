@@ -4,6 +4,7 @@
 
 [node name="MessengerGloves" instance=ExtResource("1_base")]
 item_id = "messenger_gloves"
+upgrade_bonuses = {"move_speed": 20.0}
 display_name = "Перчатки гонца"
 short_name = "ПЕРЧАТКИ"
 rarity_id = "quality"

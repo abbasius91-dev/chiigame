@@ -9,6 +9,7 @@ extends Area2D
 var target: Node2D
 var source_position := Vector2.ZERO
 var poison_on_hit := false
+var frost_on_hit := false
 
 
 func launch(new_target: Node2D) -> void:
@@ -33,6 +34,8 @@ func _physics_process(delta: float) -> void:
 			target.call("take_damage", damage)
 		if poison_on_hit and target.has_method("apply_damage_over_time"):
 			target.call("apply_damage_over_time", "poison", 2.0, 3.0, 1.0)
+		if frost_on_hit and target.has_method("apply_slow"):
+			target.call("apply_slow", 0.65, 2.5)
 		queue_free()
 
 

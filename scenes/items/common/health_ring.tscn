@@ -4,8 +4,9 @@
 
 [node name="HealthRing" instance=ExtResource("1_base")]
 item_id = "health_ring"
-display_name = "Кольцо здоровья"
-short_name = "КОЛЬЦО HP"
+upgrade_bonuses = {"on_kill_heal": 1.0}
+display_name = "Кольцо жизненной силы"
+short_name = "ЖИЗНЕННАЯ\nСИЛА"
 rarity_id = "common"
 equipment_slot = "ring"
-max_health_bonus = 10.0
+on_kill_heal = 1.0

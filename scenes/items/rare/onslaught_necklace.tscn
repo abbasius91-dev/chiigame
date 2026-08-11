@@ -4,9 +4,10 @@
 
 [node name="OnslaughtNecklace" instance=ExtResource("1_base")]
 item_id = "onslaught_necklace"
+upgrade_bonuses = {"auto_attack_damage": 5.0}
 display_name = "Ожерелье натиска"
 short_name = "НАТИСК"
 rarity_id = "rare"
 equipment_slot = "necklace"
-quick_attack_damage_bonus = 5.0
+auto_attack_damage_bonus = 5.0
 set_id = "duelist"

@@ -4,8 +4,10 @@
 
 [node name="IceArmor" instance=ExtResource("1_base")]
 item_id = "ice_armor"
+upgrade_bonuses = {"auto_attack_radius": 10.0}
 display_name = "Ледяная броня"
 short_name = "БРОНЯ ЛЬДА"
 rarity_id = "rare"
 equipment_slot = "chest"
-max_health_bonus = 10.0
+auto_attack_radius_bonus = 15.0
+resistances = ["frost"]

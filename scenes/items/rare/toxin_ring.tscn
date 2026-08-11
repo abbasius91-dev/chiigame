@@ -4,9 +4,11 @@
 
 [node name="ToxinRing" instance=ExtResource("1_base")]
 item_id = "toxin_ring"
+upgrade_bonuses = {"auto_attack_damage": 2.0}
 display_name = "Кольцо токсина"
 short_name = "ТОКСИН"
 rarity_id = "rare"
 equipment_slot = "ring"
 set_id = "poison_fang"
+auto_attack_damage_bonus = 2.0
 resistances = ["poison"]

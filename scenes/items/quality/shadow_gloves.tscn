@@ -4,6 +4,7 @@
 
 [node name="ShadowGloves" instance=ExtResource("1_base")]
 item_id = "shadow_gloves"
+upgrade_bonuses = {"move_speed": 20.0}
 display_name = "Перчатки тени"
 short_name = "ПЕРЧАТКИ ТЕНИ"
 rarity_id = "quality"

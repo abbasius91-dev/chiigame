@@ -4,6 +4,7 @@
 
 [node name="WindRing" instance=ExtResource("1_base")]
 item_id = "wind_ring"
+upgrade_bonuses = {"dash_speed": 50.0}
 display_name = "Кольцо ветра"
 short_name = "ВЕТЕР"
 rarity_id = "rare"

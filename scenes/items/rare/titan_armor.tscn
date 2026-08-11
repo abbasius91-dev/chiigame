@@ -4,9 +4,10 @@
 
 [node name="TitanArmor" instance=ExtResource("1_base")]
 item_id = "titan_armor"
+upgrade_bonuses = {"auto_attack_windup_reduction": 0.02}
 display_name = "Нагрудник титана"
 short_name = "БРОНЯ ТИТАНА"
 rarity_id = "rare"
 equipment_slot = "chest"
-max_health_bonus = 15.0
+auto_attack_windup_reduction = 0.05
 set_id = "titan"

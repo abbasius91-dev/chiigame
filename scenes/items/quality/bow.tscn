@@ -1,0 +1,16 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/items/base_item.tscn" id="1_base"]
+
+[node name="Bow" instance=ExtResource("1_base")]
+item_id = "bow"
+upgrade_bonuses = {"active_attack_projectile_damage": 6.0, "active_attack_projectile_range": 50.0}
+display_name = "Лук следопыта"
+short_name = "ЛУК\nСЛЕДОПЫТА"
+description = "Переводит активную атаку в режим снаряда. +6 к урону и +50 к дальности снаряда. Альтернативная часть сета «Следопыт»."
+rarity_id = "quality"
+equipment_slot = "active_attack"
+attack_mode = "projectile"
+active_attack_projectile_damage_bonus = 6.0
+active_attack_projectile_range_bonus = 50.0
+set_id = "ranger"

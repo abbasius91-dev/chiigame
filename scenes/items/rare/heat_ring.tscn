@@ -4,9 +4,11 @@
 
 [node name="HeatRing" instance=ExtResource("1_base")]
 item_id = "heat_ring"
+upgrade_bonuses = {"auto_attack_damage": 2.0}
 display_name = "Кольцо жара"
 short_name = "ЖАР"
 rarity_id = "rare"
 equipment_slot = "ring"
 set_id = "castle_flame"
+auto_attack_damage_bonus = 2.0
 resistances = ["fire"]

@@ -1,0 +1,17 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/items/base_item.tscn" id="1_base"]
+
+[node name="FrostBow" instance=ExtResource("1_base")]
+item_id = "frost_bow"
+upgrade_bonuses = {"active_attack_projectile_damage": 8.0, "active_attack_projectile_range": 60.0}
+display_name = "Морозный лук"
+short_name = "МОРОЗНЫЙ\nЛУК"
+description = "Переводит активную атаку в режим снаряда. +8 к урону и +60 к дальности снаряда. Попадание замедляет врага на 35% на 2,5 секунды. Альтернативная часть сета «Ледяной страж»."
+rarity_id = "rare"
+equipment_slot = "active_attack"
+attack_mode = "projectile"
+projectile_effect_id = "frost"
+active_attack_projectile_damage_bonus = 8.0
+active_attack_projectile_range_bonus = 60.0
+set_id = "ice_guard"

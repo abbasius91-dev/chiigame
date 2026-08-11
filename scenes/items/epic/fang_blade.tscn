@@ -1,0 +1,16 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/items/base_item.tscn" id="1_base"]
+
+[node name="FangBlade" instance=ExtResource("1_base")]
+item_id = "fang_blade"
+upgrade_bonuses = {"active_attack_damage": 10.0, "active_attack_radius": 15.0, "active_attack_cooldown_reduction": 0.04}
+display_name = "Клык дракона"
+short_name = "КЛЫК\nДРАКОНА"
+description = "Активная атака остаётся контактной. +10 к урону, +15 к радиусу и −0,04 с к перезарядке активной атаки. Альтернативная часть сета «Ядовитый клык»."
+rarity_id = "epic"
+equipment_slot = "active_attack"
+active_attack_damage_bonus = 10.0
+active_attack_radius_bonus = 15.0
+active_attack_cooldown_reduction = 0.04
+set_id = "poison_fang"

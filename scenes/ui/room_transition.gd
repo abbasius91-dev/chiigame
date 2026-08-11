@@ -12,7 +12,7 @@ const DragSlot := preload("res://scenes/ui/inventory_drag_slot.gd")
 const EnemyPackDb := preload("res://scenes/enemy_packs/enemy_pack_catalog.gd")
 const ModifierDb := preload("res://scenes/modifiers/modifier_catalog.gd")
 const EQUIPMENT_SLOTS: Array[String] = [
-	"head", "necklace", "main_hand", "chest", "off_hand", "hands", "legs", "ring_left", "ring_right"
+	"head", "necklace", "auto_attack", "chest", "off_hand", "active_attack", "hands", "legs", "ring_left", "ring_right"
 ]
 const RARITY_NAMES := {"gray": "СЕРАЯ", "blue": "СИНЯЯ", "purple": "ФИОЛЕТОВАЯ", "gold": "ЗОЛОТАЯ"}
 const ITEM_RARITY_COLORS := {
@@ -235,9 +235,13 @@ func update_character_stats(stats: Dictionary) -> void:
 	current_character_stats = stats.duplicate(true)
 	_clear_container(character_stats_grid)
 	_add_stat("Здоровье", "%d / %d" % [roundi(float(stats.get("current_health", 0.0))), roundi(float(stats.get("max_health", 0.0)))])
-	_add_stat("Быстрая атака", _number(stats, "quick_attack_damage"))
-	_add_stat("Мощная атака", _number(stats, "heavy_attack_damage"))
-	_add_stat("Дальняя атака", _number(stats, "ranged_attack_damage"))
+	_add_stat("Автоатака", _number(stats, "auto_attack_damage"))
+	_add_stat("Активная атака", _number(stats, "active_attack_damage"))
+	var active_mode := String(stats.get("active_attack_mode", "melee"))
+	_add_stat("Режим активной атаки", "Снаряд" if active_mode == "projectile" else "Контактный")
+	if active_mode == "projectile":
+		_add_stat("Урон снаряда", _number(stats, "active_attack_projectile_damage"))
+		_add_stat("Дальность снаряда", _number(stats, "active_attack_projectile_range"))
 	_add_stat("Скорость", _number(stats, "move_speed"))
 	_add_stat("Скорость рывка", _number(stats, "dash_speed"))
 	var active_sets: Array = stats.get("active_sets", [])

@@ -8,5 +8,5 @@ display_name = "Огненное масло"
 short_name = "ОГОНЬ"
 item_type = "consumable"
 rarity_id = "rare"
-consumable_effect_id = "quick_fire"
+consumable_effect_id = "auto_fire"
 consumable_value = 2.0

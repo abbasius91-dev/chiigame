@@ -4,9 +4,10 @@
 
 [node name="PlagueMask" instance=ExtResource("1_base")]
 item_id = "plague_mask"
+upgrade_bonuses = {"healing_bonus": 3.0}
 display_name = "Маска лекаря"
 short_name = "МАСКА"
 rarity_id = "rare"
 equipment_slot = "head"
-max_health_bonus = 10.0
+healing_bonus = 5.0
 set_id = "plague_doctor"

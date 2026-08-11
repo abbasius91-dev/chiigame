@@ -4,8 +4,9 @@
 
 [node name="RangerBoots" instance=ExtResource("1_base")]
 item_id = "ranger_boots"
+upgrade_bonuses = {"active_attack_projectile_range": 25.0}
 display_name = "Ботинки следопыта"
 short_name = "БОТИНКИ"
 rarity_id = "quality"
 equipment_slot = "legs"
-ranged_attack_range_bonus = 25.0
+active_attack_projectile_range_bonus = 25.0

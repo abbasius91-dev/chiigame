@@ -4,10 +4,11 @@
 
 [node name="MiasmaNecklace" instance=ExtResource("1_base")]
 item_id = "miasma_necklace"
+upgrade_bonuses = {"on_kill_heal": 1.0}
 display_name = "Ожерелье миазмов"
 short_name = "МИАЗМЫ"
 rarity_id = "rare"
 equipment_slot = "necklace"
-max_health_bonus = 10.0
+on_kill_heal = 2.0
 set_id = "plague_doctor"
 resistances = ["poison"]

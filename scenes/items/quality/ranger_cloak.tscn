@@ -4,9 +4,10 @@
 
 [node name="RangerCloak" instance=ExtResource("1_base")]
 item_id = "ranger_cloak"
+upgrade_bonuses = {"active_attack_projectile_damage": 5.0}
 display_name = "Плащ следопыта"
 short_name = "ПЛАЩ"
 rarity_id = "quality"
 equipment_slot = "chest"
-ranged_attack_damage_bonus = 5.0
+active_attack_projectile_damage_bonus = 5.0
 set_id = "ranger"

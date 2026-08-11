@@ -22,6 +22,8 @@ var room_damage_taken_multiplier := 1.0
 var room_lifesteal_ratio := 0.0
 var room_last_rage := false
 var room_last_rage_active := false
+var received_slow_multiplier := 1.0
+var received_slow_time := 0.0
 
 @onready var health_bar: ProgressBar = $HealthBar
 @onready var name_label: Label = $NameLabel
@@ -37,6 +39,9 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	target_pulse_time += delta
+	received_slow_time = maxf(0.0, received_slow_time - delta)
+	if received_slow_time <= 0.0:
+		received_slow_multiplier = 1.0
 	_update_damage_over_time(delta)
 	if is_dead or not is_instance_valid(player):
 		velocity = Vector2.ZERO
@@ -124,6 +129,11 @@ func _update_visibility(distance: float) -> void:
 
 func add_attack_effect(effect_data: Dictionary) -> void:
 	attack_effects.append(effect_data.duplicate(true))
+
+
+func apply_slow(multiplier: float, duration: float) -> void:
+	received_slow_multiplier = minf(received_slow_multiplier, clampf(multiplier, 0.1, 1.0))
+	received_slow_time = maxf(received_slow_time, duration)
 
 
 func set_element_tint(color: Color) -> void:

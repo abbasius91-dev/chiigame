@@ -4,6 +4,7 @@
 
 [node name="ShadowHood" instance=ExtResource("1_base")]
 item_id = "shadow_hood"
+upgrade_bonuses = {"move_speed": 20.0}
 display_name = "Капюшон тени"
 short_name = "КАПЮШОН ТЕНИ"
 rarity_id = "quality"

@@ -4,6 +4,7 @@
 
 [node name="DashRing" instance=ExtResource("1_base")]
 item_id = "dash_ring"
+upgrade_bonuses = {"dash_cooldown_reduction": 0.1}
 display_name = "Кольцо рывка"
 short_name = "РЫВОК"
 rarity_id = "rare"

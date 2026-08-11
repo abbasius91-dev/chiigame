@@ -4,6 +4,7 @@
 
 [node name="ShadowBoots" instance=ExtResource("1_base")]
 item_id = "shadow_boots"
+upgrade_bonuses = {"dash_cooldown_reduction": 0.1}
 display_name = "Сапоги скорости"
 short_name = "САПОГИ СКОРОСТИ"
 rarity_id = "quality"

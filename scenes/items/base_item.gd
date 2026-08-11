@@ -9,20 +9,33 @@ extends Node
 @export_enum("common", "quality", "rare", "epic") var rarity_id := "common"
 @export_group("Equipment")
 @export var equipment_slot := ""
+@export_enum("melee", "projectile") var attack_mode := "melee"
+@export_enum("none", "frost") var projectile_effect_id := "none"
 @export var two_handed := false
 @export_group("Bonuses")
 @export var max_health_bonus := 0.0
-@export var quick_attack_damage_bonus := 0.0
-@export var ranged_attack_damage_bonus := 0.0
-@export var heavy_attack_damage_bonus := 0.0
+@export var active_attack_damage_bonus := 0.0
+@export var active_attack_projectile_damage_bonus := 0.0
+@export var auto_attack_damage_bonus := 0.0
 @export var move_speed_bonus := 0.0
 @export var dash_speed_bonus := 0.0
-@export var ranged_attack_range_bonus := 0.0
+@export var active_attack_projectile_range_bonus := 0.0
 @export var vision_radius_bonus := 0.0
 @export var dash_cooldown_reduction := 0.0
 @export var on_kill_heal := 0.0
+@export var active_attack_radius_bonus := 0.0
+@export var auto_attack_radius_bonus := 0.0
+@export var auto_attack_windup_reduction := 0.0
+@export var dash_duration_bonus := 0.0
+@export var active_attack_projectile_cooldown_reduction := 0.0
+@export var active_attack_cooldown_reduction := 0.0
+@export var healing_bonus := 0.0
 @export var set_id := ""
 @export var resistances: Array[String] = []
+@export_group("Upgrade balance")
+## Flat bonuses granted by each upgrade level. Keys use the same names as item data.
+## This is stored on every item scene so its upgrade curve can be balanced independently.
+@export var upgrade_bonuses: Dictionary = {}
 @export_group("Consumable")
 @export var consumable_effect_id := ""
 @export var consumable_value := 0.0
@@ -37,19 +50,29 @@ func to_item_data() -> Dictionary:
 		"type": item_type,
 		"rarity": rarity_id,
 		"slot": equipment_slot,
+		"attack_mode": attack_mode,
+		"projectile_effect": projectile_effect_id,
 		"two_handed": two_handed,
 		"max_health": max_health_bonus,
-		"quick_attack_damage": quick_attack_damage_bonus,
-		"ranged_attack_damage": ranged_attack_damage_bonus,
-		"heavy_attack_damage": heavy_attack_damage_bonus,
+		"active_attack_damage": active_attack_damage_bonus,
+		"active_attack_projectile_damage": active_attack_projectile_damage_bonus,
+		"auto_attack_damage": auto_attack_damage_bonus,
 		"move_speed": move_speed_bonus,
 		"dash_speed": dash_speed_bonus,
-		"ranged_attack_range": ranged_attack_range_bonus,
+		"active_attack_projectile_range": active_attack_projectile_range_bonus,
 		"vision_radius": vision_radius_bonus,
 		"dash_cooldown_reduction": dash_cooldown_reduction,
 		"set_id": set_id,
 		"resistances": resistances.duplicate(),
 		"on_kill_heal": on_kill_heal,
+		"active_attack_radius": active_attack_radius_bonus,
+		"auto_attack_radius": auto_attack_radius_bonus,
+		"auto_attack_windup_reduction": auto_attack_windup_reduction,
+		"dash_duration": dash_duration_bonus,
+		"active_attack_projectile_cooldown_reduction": active_attack_projectile_cooldown_reduction,
+		"active_attack_cooldown_reduction": active_attack_cooldown_reduction,
+		"healing_bonus": healing_bonus,
+		"upgrade_bonuses": upgrade_bonuses.duplicate(true),
 		"effect": consumable_effect_id,
 		"value": consumable_value,
 	}

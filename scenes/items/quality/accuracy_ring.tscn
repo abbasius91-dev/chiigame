@@ -4,9 +4,10 @@
 
 [node name="AccuracyRing" instance=ExtResource("1_base")]
 item_id = "accuracy_ring"
+upgrade_bonuses = {"auto_attack_damage": 5.0}
 display_name = "Кольцо точности"
 short_name = "ТОЧНОСТЬ"
 rarity_id = "quality"
 equipment_slot = "ring"
-quick_attack_damage_bonus = 5.0
+auto_attack_damage_bonus = 5.0
 set_id = "duelist"

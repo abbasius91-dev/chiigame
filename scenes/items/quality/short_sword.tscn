@@ -1,0 +1,14 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/items/base_item.tscn" id="1_base"]
+
+[node name="ShortSword" instance=ExtResource("1_base")]
+item_id = "short_sword"
+upgrade_bonuses = {"active_attack_damage": 5.0, "active_attack_radius": 5.0}
+display_name = "Короткий меч"
+short_name = "КОРОТКИЙ\nМЕЧ"
+description = "Активная атака остаётся контактной. +5 к урону и +5 к радиусу активной атаки."
+rarity_id = "quality"
+equipment_slot = "active_attack"
+active_attack_damage_bonus = 5.0
+active_attack_radius_bonus = 5.0

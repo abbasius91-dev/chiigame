@@ -4,9 +4,10 @@
 
 [node name="AlchemistGloves" instance=ExtResource("1_base")]
 item_id = "alchemist_gloves"
+upgrade_bonuses = {"auto_attack_damage": 4.0}
 display_name = "Перчатки алхимика"
 short_name = "АЛХИМИК"
 rarity_id = "rare"
 equipment_slot = "hands"
-quick_attack_damage_bonus = 4.0
+auto_attack_damage_bonus = 4.0
 set_id = "plague_doctor"

@@ -2,8 +2,9 @@
 [ext_resource type="PackedScene" path="res://scenes/items/base_item.tscn" id="1_base"]
 [node name="HealthHelmet" instance=ExtResource("1_base")]
 item_id = "health_helmet"
+upgrade_bonuses = {"max_health": 5.0}
 display_name = "Шлем здоровья"
 short_name = "ШЛЕМ\nЗДОРОВЬЯ"
-description = "+10 к максимальному здоровью"
+description = "+5 к максимальному здоровью (особенность сета)"
 equipment_slot = "head"
-max_health_bonus = 10.0
+max_health_bonus = 5.0

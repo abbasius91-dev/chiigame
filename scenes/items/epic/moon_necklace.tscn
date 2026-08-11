@@ -4,10 +4,11 @@
 
 [node name="MoonNecklace" instance=ExtResource("1_base")]
 item_id = "moon_necklace"
+upgrade_bonuses = {"active_attack_projectile_damage": 8.0, "vision_radius": 30.0}
 display_name = "Ожерелье луны"
 short_name = "ЛУНА"
 rarity_id = "epic"
 equipment_slot = "necklace"
-ranged_attack_damage_bonus = 8.0
+active_attack_projectile_damage_bonus = 8.0
 vision_radius_bonus = 30.0
 set_id = "night_hunter"
