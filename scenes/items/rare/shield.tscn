@@ -2,10 +2,10 @@
 [ext_resource type="PackedScene" path="res://scenes/items/base_item.tscn" id="1_base"]
 [node name="Shield" instance=ExtResource("1_base")]
 item_id = "shield"
-upgrade_bonuses = {"auto_attack_radius": 5.0}
+upgrade_bonuses = {"incoming_damage_reduction": 0.02}
 display_name = "Щит стража"
 short_name = "ЩИТ\nСТРАЖА"
-description = "+10 к радиусу автоатаки"
+description = "Уменьшает весь входящий урон на 2%. Ещё -2% за каждый уровень улучшения."
 rarity_id = "rare"
 equipment_slot = "off_hand"
-auto_attack_radius_bonus = 10.0
+incoming_damage_reduction = 0.02

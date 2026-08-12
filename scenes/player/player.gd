@@ -34,6 +34,7 @@ var facing := Vector2(1.0, 0.5)
 var dash_direction := Vector2.ZERO
 var dash_time_left := 0.0
 var dash_cooldown_left := 0.0
+var dash_hit_enemy_ids: Dictionary = {}
 var active_attack_cooldown_left := 0.0
 var auto_attack_cooldown_left := 0.0
 var active_attack_projectile_cooldown_left := 0.0
@@ -78,6 +79,10 @@ var base_auto_attack_windup := 0.0
 var base_vision_scale := 0.0
 var damage_over_time_effects: Dictionary = {}
 var equipment_resistances: Array[String] = []
+var dodge_chance := 0.0
+var frost_resistance := 0.0
+var fire_resistance := 0.0
+var incoming_damage_reduction := 0.0
 var active_set_effects: Dictionary = {}
 var active_set_ids: Array[String] = []
 var movement_lock_time := 0.0
@@ -124,6 +129,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	_update_cooldowns(delta)
 	_update_damage_over_time(delta)
+	_update_combat_health_regeneration(delta)
 	movement_lock_time = maxf(0.0, movement_lock_time - delta)
 	slow_time = maxf(0.0, slow_time - delta)
 	if slow_time <= 0.0:
@@ -140,7 +146,9 @@ func _physics_process(delta: float) -> void:
 	if dash_time_left > 0.0:
 		dash_time_left -= delta
 		velocity = dash_direction * dash_speed
+		var dash_start := global_position
 		var dash_collision := move_and_collide(velocity * delta)
+		_damage_enemies_crossed_by_dash(dash_start, global_position)
 		if dash_collision != null and sharp_wall_damage > 0.0:
 			take_environment_damage(sharp_wall_damage)
 			dash_time_left = 0.0
@@ -155,7 +163,6 @@ func _physics_process(delta: float) -> void:
 		if auto_attack_windup_left <= 0.0:
 			auto_attack_counter += 1
 			var auto_damage := auto_attack_damage + (20.0 if bool(active_set_effects.get("third_auto_bonus", false)) and auto_attack_counter % 3 == 0 else 0.0)
-			auto_damage += 5.0 if bool(active_set_effects.get("auto_frost", false)) else 0.0
 			_perform_attack(auto_attack_radius, auto_damage, Color(1.0, 0.32, 0.16, 0.8), 0.28, "auto")
 
 	var input_vector := Input.get_vector(
@@ -251,8 +258,34 @@ func _start_dash() -> void:
 	if dash_disabled or dash_cooldown_left > 0.0 or movement_lock_time > 0.0:
 		return
 	dash_direction = facing.normalized()
+	dash_hit_enemy_ids.clear()
 	dash_time_left = dash_duration
 	dash_cooldown_left = dash_cooldown + room_dash_cooldown_penalty
+
+
+func _damage_enemies_crossed_by_dash(from_position: Vector2, to_position: Vector2) -> void:
+	if not bool(active_set_effects.get("dash_damage_active", false)):
+		return
+	var iso_from := Vector2(from_position.x, from_position.y * 2.0)
+	var iso_to := Vector2(to_position.x, to_position.y * 2.0)
+	for enemy: Node in get_tree().get_nodes_in_group("enemies"):
+		if not enemy is Node2D or not enemy.has_method("take_damage"):
+			continue
+		var enemy_id := enemy.get_instance_id()
+		if dash_hit_enemy_ids.has(enemy_id):
+			continue
+		var enemy_position := (enemy as Node2D).global_position
+		var iso_enemy := Vector2(enemy_position.x, enemy_position.y * 2.0)
+		var closest_point := Geometry2D.get_closest_point_to_segment(iso_enemy, iso_from, iso_to)
+		# Player and enemy collision radii are 13 and 15 pixels respectively.
+		if iso_enemy.distance_to(closest_point) > 28.0:
+			continue
+		dash_hit_enemy_ids[enemy_id] = true
+		var dash_damage := active_attack_projectile_damage if _active_attack_uses_projectile() else active_attack_damage
+		if enemy.has_method("take_damage_from"):
+			enemy.call("take_damage_from", dash_damage, global_position)
+		else:
+			enemy.call("take_damage", dash_damage)
 
 
 func _start_active_attack() -> void:
@@ -303,11 +336,27 @@ func _perform_attack(radius: float, damage: float, color: Color, visual_duration
 				enemy.call("take_damage_from", damage, global_position)
 			else:
 				enemy.call("take_damage", damage)
-			if attack_kind == "auto" and (auto_fire_active or bool(active_set_effects.get("auto_fire", false))):
-				if enemy.has_method("apply_damage_over_time"):
+			if attack_kind == "auto" and enemy.has_method("apply_damage_over_time"):
+				if bool(active_set_effects.get("auto_fire", false)):
+					var fire_duration := float(active_set_effects.get("auto_fire_duration", 20.0))
+					var fire_tick_interval := float(active_set_effects.get("auto_fire_tick_interval", 1.0))
+					var fire_tick_count := maxf(1.0, fire_duration / fire_tick_interval)
+					var fire_total_damage := damage * float(active_set_effects.get("auto_fire_damage_ratio", 0.2))
+					enemy.call("apply_damage_over_time", "fire", fire_total_damage / fire_tick_count, fire_duration, fire_tick_interval)
+				elif auto_fire_active:
 					enemy.call("apply_damage_over_time", "fire", 2.0, 3.0, 1.0)
 			if attack_kind == "auto" and bool(active_set_effects.get("auto_poison", false)) and enemy.has_method("apply_damage_over_time"):
-				enemy.call("apply_damage_over_time", "poison", 2.0, 3.0, 1.0)
+				var poison_duration := float(active_set_effects.get("auto_poison_duration", 10.0))
+				var poison_tick_interval := float(active_set_effects.get("auto_poison_tick_interval", 1.0))
+				var poison_tick_count := maxf(1.0, poison_duration / poison_tick_interval)
+				var poison_total_damage := damage * float(active_set_effects.get("auto_poison_damage_ratio", 0.5))
+				enemy.call("apply_damage_over_time", "poison", poison_total_damage / poison_tick_count, poison_duration, poison_tick_interval)
+			if attack_kind == "auto" and bool(active_set_effects.get("auto_frost", false)) and enemy.has_method("apply_slow"):
+				enemy.call(
+					"apply_slow",
+					float(active_set_effects.get("auto_frost_slow_multiplier", 0.65)),
+					float(active_set_effects.get("auto_frost_duration", 2.0))
+				)
 
 
 func _throw_dagger() -> void:
@@ -316,21 +365,38 @@ func _throw_dagger() -> void:
 	if not is_instance_valid(selected_target):
 		return
 	active_attack_projectile_cooldown_left = active_attack_projectile_cooldown
+	_launch_projectile(selected_target)
+	if bool(active_set_effects.get("secondary_projectile", false)):
+		var secondary_target := _get_secondary_projectile_target(selected_target)
+		if is_instance_valid(secondary_target):
+			_launch_projectile(secondary_target, Vector2(-8, 0))
+	if double_dagger_active:
+		_launch_projectile(selected_target, Vector2(8, 0))
+
+
+func _launch_projectile(projectile_target: Node2D, spawn_offset := Vector2.ZERO) -> void:
 	var dagger := DAGGER_SCENE.instantiate() as Node2D
 	get_tree().current_scene.add_child(dagger)
-	dagger.global_position = global_position
+	dagger.global_position = global_position + spawn_offset
 	dagger.set("damage", active_attack_projectile_damage)
 	dagger.set("poison_on_hit", dagger_poison_active)
 	dagger.set("frost_on_hit", _active_projectile_effect() == "frost")
-	dagger.call("launch", selected_target)
-	if double_dagger_active:
-		var second_dagger := DAGGER_SCENE.instantiate() as Node2D
-		get_tree().current_scene.add_child(second_dagger)
-		second_dagger.global_position = global_position + Vector2(8, 0)
-		second_dagger.set("damage", active_attack_projectile_damage)
-		second_dagger.set("poison_on_hit", dagger_poison_active)
-		second_dagger.set("frost_on_hit", _active_projectile_effect() == "frost")
-		second_dagger.call("launch", selected_target)
+	dagger.set("piercing", bool(active_set_effects.get("projectile_pierce", false)))
+	dagger.call("launch", projectile_target)
+
+
+func _get_secondary_projectile_target(primary_target: Node2D) -> Node2D:
+	var candidates := _get_enemies_in_attack_range()
+	candidates.erase(primary_target)
+	if candidates.is_empty():
+		return null
+	candidates.sort_custom(
+		func(a: Node2D, b: Node2D) -> bool:
+			var a_offset := a.global_position - primary_target.global_position
+			var b_offset := b.global_position - primary_target.global_position
+			return Vector2(a_offset.x, a_offset.y * 2.0).length_squared() < Vector2(b_offset.x, b_offset.y * 2.0).length_squared()
+	)
+	return candidates[0]
 
 
 func _active_projectile_effect() -> String:
@@ -406,7 +472,9 @@ func _isometric_distance_to(world_position: Vector2) -> float:
 func take_damage(amount: float) -> void:
 	if is_dead or dash_time_left > 0.0:
 		return
-	current_health = maxf(0.0, current_health - amount)
+	if dodge_chance > 0.0 and randf() < dodge_chance:
+		return
+	current_health = maxf(0.0, current_health - amount * (1.0 - incoming_damage_reduction))
 	health_changed.emit(current_health, max_health)
 	queue_redraw()
 	if current_health <= 0.0:
@@ -418,7 +486,7 @@ func take_damage(amount: float) -> void:
 func take_environment_damage(amount: float) -> void:
 	if is_dead:
 		return
-	current_health = maxf(0.0, current_health - amount)
+	current_health = maxf(0.0, current_health - amount * (1.0 - incoming_damage_reduction))
 	health_changed.emit(current_health, max_health)
 	if current_health <= 0.0:
 		is_dead = true
@@ -426,10 +494,13 @@ func take_environment_damage(amount: float) -> void:
 		died.emit()
 
 
-func receive_enemy_attack(base_damage: float, attack_effects: Array[Dictionary]) -> void:
+func receive_enemy_attack(base_damage: float, attack_effects: Array[Dictionary], attacker: Node = null) -> void:
 	if is_dead or dash_time_left > 0.0:
 		return
 	take_damage(base_damage)
+	var reflection_ratio := float(active_set_effects.get("damage_reflection_ratio", 0.0))
+	if reflection_ratio > 0.0 and is_instance_valid(attacker) and attacker.has_method("take_damage"):
+		attacker.call("take_damage", base_damage * reflection_ratio)
 	for effect: Dictionary in attack_effects:
 		match String(effect.get("type", "")):
 			"fire":
@@ -437,15 +508,16 @@ func receive_enemy_attack(base_damage: float, attack_effects: Array[Dictionary])
 					continue
 				apply_damage_over_time(
 					"fire",
-					float(effect.get("damage_per_tick", 2.0)),
+					float(effect.get("damage_per_tick", 2.0)) * (1.0 - fire_resistance),
 					float(effect.get("duration", 4.0)),
 					float(effect.get("tick_interval", 1.0))
 				)
 			"frost":
-				if not has_resistance("frost"):
-					take_damage(float(effect.get("bonus_damage", 0.0)))
-					if bool(effect.get("apply_slow", effect.has("slow_multiplier"))):
-						apply_slow(float(effect.get("slow_multiplier", 0.7)), float(effect.get("duration", 2.0)))
+				if has_resistance("frost"):
+					continue
+				take_damage(float(effect.get("bonus_damage", 0.0)) * (1.0 - frost_resistance))
+				if bool(effect.get("apply_slow", effect.has("slow_multiplier"))):
+					apply_slow(float(effect.get("slow_multiplier", 0.7)), float(effect.get("duration", 2.0)))
 			"poison":
 				if not has_resistance("poison"):
 					apply_damage_over_time(
@@ -616,8 +688,13 @@ func _refresh_equipment_bonuses() -> void:
 	var auto_windup_reduction := 0.0
 	var active_radius_bonus := 0.0
 	var auto_radius_bonus := 0.0
+	var auto_radius_percent := 0.0
 	var dash_duration_bonus := 0.0
 	var equipment_healing_bonus := 0.0
+	var equipment_dodge_chance := 0.0
+	var equipment_frost_resistance := 0.0
+	var equipment_fire_resistance := 0.0
+	var equipment_incoming_damage_reduction := 0.0
 	var set_counts: Dictionary = {}
 	equipment_resistances.clear()
 	var on_kill_heal := 0.0
@@ -640,11 +717,16 @@ func _refresh_equipment_bonuses() -> void:
 		on_kill_heal += float(item.get("on_kill_heal", 0.0)) + float(upgrade_bonuses.get("on_kill_heal", 0.0)) * upgrade_level
 		active_radius_bonus += float(item.get("active_attack_radius", 0.0)) + float(upgrade_bonuses.get("active_attack_radius", 0.0)) * upgrade_level
 		auto_radius_bonus += float(item.get("auto_attack_radius", 0.0)) + float(upgrade_bonuses.get("auto_attack_radius", 0.0)) * upgrade_level
+		auto_radius_percent += float(item.get("auto_attack_radius_percent", 0.0)) + float(upgrade_bonuses.get("auto_attack_radius_percent", 0.0)) * upgrade_level
 		auto_windup_reduction += float(item.get("auto_attack_windup_reduction", 0.0)) + float(upgrade_bonuses.get("auto_attack_windup_reduction", 0.0)) * upgrade_level
 		dash_duration_bonus += float(item.get("dash_duration", 0.0)) + float(upgrade_bonuses.get("dash_duration", 0.0)) * upgrade_level
 		active_projectile_cooldown_reduction += float(item.get("active_attack_projectile_cooldown_reduction", 0.0)) + float(upgrade_bonuses.get("active_attack_projectile_cooldown_reduction", 0.0)) * upgrade_level
 		active_cooldown_reduction += float(item.get("active_attack_cooldown_reduction", 0.0)) + float(upgrade_bonuses.get("active_attack_cooldown_reduction", 0.0)) * upgrade_level
 		equipment_healing_bonus += float(item.get("healing_bonus", 0.0)) + float(upgrade_bonuses.get("healing_bonus", 0.0)) * upgrade_level
+		equipment_dodge_chance += float(item.get("dodge_chance", 0.0)) + float(upgrade_bonuses.get("dodge_chance", 0.0)) * upgrade_level
+		equipment_frost_resistance += float(item.get("frost_resistance", 0.0)) + float(upgrade_bonuses.get("frost_resistance", 0.0)) * upgrade_level
+		equipment_fire_resistance += float(item.get("fire_resistance", 0.0)) + float(upgrade_bonuses.get("fire_resistance", 0.0)) * upgrade_level
+		equipment_incoming_damage_reduction += float(item.get("incoming_damage_reduction", 0.0)) + float(upgrade_bonuses.get("incoming_damage_reduction", 0.0)) * upgrade_level
 		for resistance: String in item.get("resistances", []):
 			if not resistance in equipment_resistances:
 				equipment_resistances.append(resistance)
@@ -652,6 +734,10 @@ func _refresh_equipment_bonuses() -> void:
 		if not set_id.is_empty():
 			set_counts[set_id] = int(set_counts.get(set_id, 0)) + 1
 	active_set_effects = {"on_kill_heal": on_kill_heal, "healing_bonus": equipment_healing_bonus}
+	dodge_chance = clampf(equipment_dodge_chance, 0.0, 1.0)
+	frost_resistance = clampf(equipment_frost_resistance, 0.0, 1.0)
+	fire_resistance = clampf(equipment_fire_resistance, 0.0, 1.0)
+	incoming_damage_reduction = clampf(equipment_incoming_damage_reduction, 0.0, 0.9)
 	active_set_ids.clear()
 	target_range_bonus = 0.0
 	for set_id: String in set_counts:
@@ -679,7 +765,7 @@ func _refresh_equipment_bonuses() -> void:
 			auto_radius_bonus += float(bonus.get("auto_radius", 0.0))
 			dash_duration_bonus += float(bonus.get("dash_duration", 0.0))
 			target_range_bonus += float(bonus.get("target_range", 0.0))
-			for effect_key: String in ["third_auto_bonus", "auto_fire", "auto_frost", "auto_poison", "heal_after_potion"]:
+			for effect_key: String in ["third_auto_bonus", "auto_fire", "auto_fire_damage_ratio", "auto_fire_duration", "auto_fire_tick_interval", "auto_frost", "auto_frost_slow_multiplier", "auto_frost_duration", "auto_poison", "auto_poison_damage_ratio", "auto_poison_duration", "auto_poison_tick_interval", "heal_after_potion", "combat_health_regen", "dash_damage_active", "projectile_pierce", "secondary_projectile", "damage_reflection_ratio"]:
 				if bonus.has(effect_key):
 					active_set_effects[effect_key] = bonus[effect_key]
 			active_set_effects["healing_bonus"] = float(active_set_effects.get("healing_bonus", 0.0)) + float(bonus.get("healing_bonus", 0.0))
@@ -702,7 +788,7 @@ func _refresh_equipment_bonuses() -> void:
 	active_attack_projectile_cooldown = maxf(0.15, base_active_attack_projectile_cooldown - active_projectile_cooldown_reduction)
 	active_attack_cooldown = maxf(0.1, base_active_attack_cooldown - active_cooldown_reduction)
 	active_attack_radius = base_active_attack_radius + active_radius_bonus
-	auto_attack_radius = base_auto_attack_radius + auto_radius_bonus
+	auto_attack_radius = (base_auto_attack_radius + auto_radius_bonus) * (1.0 + auto_radius_percent)
 	auto_attack_windup = maxf(0.1, base_auto_attack_windup - auto_windup_reduction)
 	vision_light.texture_scale = base_vision_scale + vision_bonus / 128.0
 	# Equipment changes maximum health, but never heals. Otherwise repeatedly
@@ -716,6 +802,15 @@ func heal(amount: float) -> void:
 		return
 	current_health = minf(max_health, current_health + amount * room_healing_multiplier)
 	health_changed.emit(current_health, max_health)
+
+
+func _update_combat_health_regeneration(delta: float) -> void:
+	var regeneration := float(active_set_effects.get("combat_health_regen", 0.0))
+	if regeneration <= 0.0 or is_dead or current_health >= max_health:
+		return
+	if get_tree().get_nodes_in_group("enemies").is_empty():
+		return
+	heal(regeneration * delta)
 
 
 func use_healing_potion() -> bool:
@@ -961,6 +1056,10 @@ func get_character_stats() -> Dictionary:
 		"active_attack_projectile_damage": active_attack_projectile_damage,
 		"active_attack_projectile_range": active_attack_projectile_range,
 		"active_attack_projectile_cooldown": active_attack_projectile_cooldown,
+		"dodge_chance": dodge_chance,
+		"frost_resistance": frost_resistance,
+		"fire_resistance": fire_resistance,
+		"incoming_damage_reduction": incoming_damage_reduction,
 		"active_attack_mode": "projectile" if _active_attack_uses_projectile() else "melee",
 		"active_sets": active_set_ids.duplicate(),
 	}

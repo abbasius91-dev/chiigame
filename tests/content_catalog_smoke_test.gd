@@ -31,11 +31,25 @@ func _run_test() -> void:
 		assert(float(item.get("active_attack_damage", 0.0)) == 0.0, "Migrated item must not improve active attack damage: %s" % item_id)
 		assert(float(item.get("auto_attack_damage", 0.0)) > 0.0, "Migrated item must improve auto attack damage: %s" % item_id)
 
-	for prisoner_item_id: String in ["health_helmet", "health_armor", "health_gloves", "health_boots"]:
+	for prisoner_item_id: String in ["health_helmet", "health_gloves", "health_boots"]:
 		var prisoner_item := ItemDb.get_item(prisoner_item_id)
 		assert(String(prisoner_item.get("rarity", "")) == "common", "%s must be a common set item" % prisoner_item_id)
 		assert(float(prisoner_item.get("max_health", 0.0)) == 5.0, "%s must grant +5 set health in addition to the universal equipment bonus" % prisoner_item_id)
 		assert(float((prisoner_item.get("upgrade_bonuses", {}) as Dictionary).get("max_health", 0.0)) == 5.0, "%s must gain +5 set health per upgrade" % prisoner_item_id)
+	var prisoner_armor := ItemDb.get_item("health_armor")
+	assert(String(prisoner_armor.get("rarity", "")) == "rare", "Prisoner chest armor must be rare")
+	assert(float(prisoner_armor.get("max_health", 0.0)) == 10.0, "Prisoner chest armor must grant +10 base set health")
+	assert(float((prisoner_armor.get("upgrade_bonuses", {}) as Dictionary).get("max_health", 0.0)) == 5.0, "Prisoner chest armor must gain +5 set health per upgrade")
+
+	for ice_guard_item_id: String in ["winter_amulet", "frost_ring", "ice_hammer", "frost_bow"]:
+		var ice_guard_item := ItemDb.get_item(ice_guard_item_id)
+		assert(float(ice_guard_item.get("frost_resistance", 0.0)) == 0.01, "%s must grant 1%% base frost resistance" % ice_guard_item_id)
+		assert(float((ice_guard_item.get("upgrade_bonuses", {}) as Dictionary).get("frost_resistance", 0.0)) == 0.01, "%s must gain 1%% frost resistance per upgrade" % ice_guard_item_id)
+
+	for castle_flame_item_id: String in ["flame_amulet", "flame_blade", "heat_ring"]:
+		var castle_flame_item := ItemDb.get_item(castle_flame_item_id)
+		assert(float(castle_flame_item.get("fire_resistance", 0.0)) == 0.01, "%s must grant 1%% base fire resistance" % castle_flame_item_id)
+		assert(float((castle_flame_item.get("upgrade_bonuses", {}) as Dictionary).get("fire_resistance", 0.0)) == 0.01, "%s must gain 1%% fire resistance per upgrade" % castle_flame_item_id)
 
 	var expected_set_sizes := {
 		"prisoner": 4, "shadow_runner": 4, "duelist": 3, "titan": 3,
@@ -59,6 +73,38 @@ func _run_test() -> void:
 		var set_tiers: Dictionary = set_definition.get("tiers", {})
 		var full_count := int(set_definition.get("full_count", 0))
 		assert(set_tiers.size() == 1 and set_tiers.has(full_count), "A set bonus must exist only at the full-set threshold: %s" % set_id)
+	assert(bool((ItemDb.SET_DEFINITIONS["shadow_runner"]["tiers"][4] as Dictionary).get("dash_damage_active", false)), "Full Shadow Runner set must enable dash damage")
+	assert(not (ItemDb.SET_DEFINITIONS["ice_guard"]["tiers"][3] as Dictionary).has("resistance"), "Full Ice Guard set must not grant frost immunity")
+	assert(not (ItemDb.SET_DEFINITIONS["castle_flame"]["tiers"][3] as Dictionary).has("resistance"), "Full Castle Flame set must not grant fire immunity")
+	var castle_flame_bonus: Dictionary = ItemDb.SET_DEFINITIONS["castle_flame"]["tiers"][3]
+	assert(float(castle_flame_bonus.get("auto_fire_damage_ratio", 0.0)) == 0.2)
+	assert(float(castle_flame_bonus.get("auto_fire_duration", 0.0)) == 20.0)
+	var ice_guard_bonus: Dictionary = ItemDb.SET_DEFINITIONS["ice_guard"]["tiers"][3]
+	assert(float(ice_guard_bonus.get("auto_frost_slow_multiplier", 0.0)) == 0.65)
+	assert(float(ice_guard_bonus.get("auto_frost_duration", 0.0)) == 2.0)
+	assert(bool((ItemDb.SET_DEFINITIONS["night_hunter"]["tiers"][4] as Dictionary).get("projectile_pierce", false)), "Full Night Hunter set must make projectiles pierce enemies")
+	assert(bool((ItemDb.SET_DEFINITIONS["ranger"]["tiers"][3] as Dictionary).get("secondary_projectile", false)), "Full Ranger set must launch a second projectile at a nearby target")
+	var guard_armor := ItemDb.get_item("guard_armor")
+	assert(float(guard_armor.get("incoming_damage_reduction", 0.0)) == 0.02, "Guard armor must reduce incoming damage by 2%")
+	assert(float((guard_armor.get("upgrade_bonuses", {}) as Dictionary).get("incoming_damage_reduction", 0.0)) == 0.02, "Guard armor must gain 2% damage reduction per upgrade")
+	var protection_ring := ItemDb.get_item("protection_ring")
+	assert(float(protection_ring.get("incoming_damage_reduction", 0.0)) == 0.02, "Protection ring must reduce all incoming damage by 2%")
+	assert(float((protection_ring.get("upgrade_bonuses", {}) as Dictionary).get("incoming_damage_reduction", 0.0)) == 0.02, "Protection ring must gain 2% damage reduction per upgrade")
+	assert(is_zero_approx(float(protection_ring.get("dash_cooldown_reduction", 0.0))), "Protection ring must no longer reduce dash cooldown")
+	var guard_helmet := ItemDb.get_item("guard_helmet")
+	assert(String(guard_helmet.get("rarity", "")) == "rare", "Guard helmet must be rare")
+	assert(float(guard_helmet.get("incoming_damage_reduction", 0.0)) == 0.02, "Guard helmet must reduce all incoming damage by 2%")
+	assert(float((guard_helmet.get("upgrade_bonuses", {}) as Dictionary).get("incoming_damage_reduction", 0.0)) == 0.02, "Guard helmet must gain 2% damage reduction per upgrade")
+	assert(float(guard_helmet.get("vision_radius", 0.0)) == 20.0, "Guard helmet must grant +20 vision radius")
+	assert(float((guard_helmet.get("upgrade_bonuses", {}) as Dictionary).get("vision_radius", 0.0)) == 20.0, "Guard helmet must gain +20 vision radius per upgrade")
+	var guard_shield := ItemDb.get_item("shield")
+	assert(float(guard_shield.get("incoming_damage_reduction", 0.0)) == 0.02, "Guard shield must reduce incoming damage by 2%")
+	assert(float((guard_shield.get("upgrade_bonuses", {}) as Dictionary).get("incoming_damage_reduction", 0.0)) == 0.02, "Guard shield must gain 2% damage reduction per upgrade")
+	assert(float((ItemDb.SET_DEFINITIONS["gate_guard"]["tiers"][4] as Dictionary).get("damage_reflection_ratio", 0.0)) == 0.3, "Full Gate Guard set must reflect 30% of direct enemy attack damage")
+	assert(float((ItemDb.SET_DEFINITIONS["plague_doctor"]["tiers"][3] as Dictionary).get("combat_health_regen", 0.0)) == 1.0, "Full Plague Doctor set must regenerate 1 HP per second during combat")
+	var poison_fang_bonus: Dictionary = ItemDb.SET_DEFINITIONS["poison_fang"]["tiers"][3]
+	assert(float(poison_fang_bonus.get("auto_poison_damage_ratio", 0.0)) == 0.5)
+	assert(float(poison_fang_bonus.get("auto_poison_duration", 0.0)) == 10.0)
 
 	for consumable_id: String in [
 		"healing_potion", "fire_resistance_potion", "poison_resistance_potion", "frost_resistance_potion",

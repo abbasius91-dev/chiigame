@@ -3,8 +3,8 @@ import path from "node:path";
 import { SpreadsheetFile, Workbook } from "@oai/artifact-tool";
 
 const root = process.cwd();
-const outputDir = path.join(root, "outputs", "019ff0eb-3f34-7d43-8daa-e22022093733");
-const outputPath = path.join(outputDir, "equipment_sets_catalog_full_sets_only_v3.xlsx");
+const outputDir = path.join(root, "outputs", "019ff5f7-bf52-7dc0-9927-dc1862a0f4e2");
+const outputPath = path.join(outputDir, "item_overhaul_catalog.xlsx");
 
 const rarityNames = { common: "Обычный", quality: "Качественный", rare: "Редкий", epic: "Эпический" };
 const slotNames = {
@@ -18,9 +18,14 @@ const statNames = {
   active_attack_projectile_range: "Дальность режима снаряда активной атаки", vision_radius: "Радиус обзора",
   dash_cooldown_reduction: "Сокращение перезарядки рывка", on_kill_heal: "Лечение за убийство",
   active_attack_radius: "Радиус активной атаки", auto_attack_radius: "Радиус автоатаки",
+  auto_attack_radius_percent: "Радиус автоатаки",
   auto_attack_windup_reduction: "Сокращение подготовки автоатаки", dash_duration: "Длительность рывка",
   active_attack_projectile_cooldown_reduction: "Сокращение перезарядки режима снаряда активной атаки", healing_bonus: "Бонус лечения",
   active_attack_cooldown_reduction: "Сокращение перезарядки активной атаки (с)",
+  dodge_chance: "Шанс полностью избежать урона",
+  frost_resistance: "Сопротивление морозному урону",
+  fire_resistance: "Сопротивление огненному урону",
+  incoming_damage_reduction: "Снижение всего входящего урона",
 };
 const setNames = {
   prisoner: "Стойкость узника", shadow_runner: "Бегущий по теням", duelist: "Дуэлянт",
@@ -35,17 +40,17 @@ const legacySets = {
 };
 const setDefs = {
   prisoner: { full: 4, tiers: { 4: { health: 10, on_kill_heal: 5 } } },
-  shadow_runner: { full: 4, tiers: { 4: { dash_speed: 50, dash_cooldown_reduction: 0.25 } } },
+  shadow_runner: { full: 4, tiers: { 4: { dash_speed: 50, dash_cooldown_reduction: 0.25, dash_damage_active: true } } },
   duelist: { full: 3, tiers: { 3: { auto_radius: 15, third_auto_bonus: 20 } } },
   titan: { full: 3, tiers: { 3: { auto_windup_reduction: 0.1, auto_radius: 40 } } },
-  ranger: { full: 3, tiers: { 3: { active_projectile_cooldown_reduction: 0.15, active_projectile_range: 60, target_range: 40 } } },
-  castle_flame: { full: 3, tiers: { 3: { resistance: "fire", auto_fire: true } } },
-  ice_guard: { full: 3, tiers: { 3: { resistance: "frost", auto_frost: true } } },
-  plague_doctor: { full: 3, tiers: { 3: { healing_bonus: 20, heal_after_potion: 5 } } },
-  poison_fang: { full: 3, tiers: { 3: { auto_radius: 10, auto_poison: true } } },
-  gate_guard: { full: 4, tiers: { 4: { resistances: ["fire", "frost"] } } },
+  ranger: { full: 3, tiers: { 3: { active_projectile_cooldown_reduction: 0.15, active_projectile_range: 60, target_range: 40, secondary_projectile: true } } },
+  castle_flame: { full: 3, tiers: { 3: { auto_fire: true, auto_fire_damage_ratio: 0.2, auto_fire_duration: 20, auto_fire_tick_interval: 1 } } },
+  ice_guard: { full: 3, tiers: { 3: { auto_frost: true, auto_frost_slow_multiplier: 0.65, auto_frost_duration: 2 } } },
+  plague_doctor: { full: 3, tiers: { 3: { healing_bonus: 20, heal_after_potion: 5, combat_health_regen: 1 } } },
+  poison_fang: { full: 3, tiers: { 3: { auto_radius: 10, auto_poison: true, auto_poison_damage_ratio: 0.5, auto_poison_duration: 10, auto_poison_tick_interval: 1 } } },
+  gate_guard: { full: 4, tiers: { 4: { damage_reflection_ratio: 0.3 } } },
   messenger: { full: 3, tiers: { 3: { dash_duration: 0.03, move_speed: 40, dash_speed: 100 } } },
-  night_hunter: { full: 4, tiers: { 4: { vision_radius: 40, active_projectile_cooldown_reduction: 0.2, target_range: 80 } } },
+  night_hunter: { full: 4, tiers: { 4: { vision_radius: 40, active_projectile_cooldown_reduction: 0.2, target_range: 80, projectile_pierce: true } } },
 };
 
 function scalar(text, key, fallback = "") {
@@ -75,13 +80,14 @@ function stringArray(text, key) {
 }
 
 function fmtNumber(value) {
-  return Number.isInteger(value) ? String(value) : String(value).replace("0.", "0,");
+  const rounded = Math.round(Number(value) * 10000) / 10000;
+  return Number.isInteger(rounded) ? String(rounded) : String(rounded).replace(".", ",");
 }
 function pct(value) { return `${Math.round(value * 100)}%`; }
 function formatStats(stats, resistances = []) {
   const parts = ["+5 Макс. здоровье (за надетый предмет)"];
   parts.push(...Object.entries(stats).filter(([,v]) => Number(v) !== 0).map(([k,v]) => {
-    const value = ["dash_cooldown_reduction", "auto_attack_windup_reduction", "active_attack_projectile_cooldown_reduction"].includes(k) ? pct(Number(v)) : fmtNumber(Number(v));
+    const value = ["dash_cooldown_reduction", "auto_attack_windup_reduction", "active_attack_projectile_cooldown_reduction", "dodge_chance", "frost_resistance", "fire_resistance", "incoming_damage_reduction", "auto_attack_radius_percent"].includes(k) ? pct(Number(v)) : fmtNumber(Number(v));
     return `+${value} ${statNames[k] ?? k}`;
   }));
   for (const resistance of resistances) parts.push(`Сопротивление: ${{fire:"огонь",frost:"мороз",poison:"яд"}[resistance] ?? resistance}`);
@@ -89,7 +95,7 @@ function formatStats(stats, resistances = []) {
 }
 function formatUpgrade(upgrades) {
   return Object.entries(upgrades).map(([k,v]) => {
-    const value = ["dash_cooldown_reduction", "auto_attack_windup_reduction", "active_attack_projectile_cooldown_reduction"].includes(k) ? pct(Number(v)) : fmtNumber(Number(v));
+    const value = ["dash_cooldown_reduction", "auto_attack_windup_reduction", "active_attack_projectile_cooldown_reduction", "dodge_chance", "frost_resistance", "fire_resistance", "incoming_damage_reduction", "auto_attack_radius_percent"].includes(k) ? pct(Number(v)) : fmtNumber(Number(v));
     return `+${value} ${statNames[k] ?? k} за уровень`;
   }).join("; ") || "—";
 }
@@ -114,8 +120,21 @@ function formatBonus(key, value) {
   if (key === "auto_radius") return `Радиус автоатаки увеличен на ${fmtNumber(value)}`;
   if (key === "third_auto_bonus") return `каждая 3-я автоатака наносит дополнительно ${fmtNumber(value)} урона`;
   if (key === "auto_fire") return "Автоатаки поджигают";
-  if (key === "auto_frost") return "Автоатаки замораживают";
+  if (key === "auto_fire_damage_ratio") return `Горение наносит дополнительные ${Math.round(value * 100)}% от урона автоатаки`;
+  if (key === "auto_fire_duration") return `Длительность горения: ${fmtNumber(value)} с`;
+  if (key === "auto_fire_tick_interval") return `Период урона: каждые ${fmtNumber(value)} с`;
+  if (key === "auto_frost") return "Автоатаки накладывают морозное замедление";
+  if (key === "auto_frost_slow_multiplier") return `Мороз снижает скорость врага на ${Math.round((1 - value) * 100)}%`;
+  if (key === "auto_frost_duration") return `Длительность морозного замедления: ${fmtNumber(value)} с`;
   if (key === "auto_poison") return "Автоатаки отравляют";
+  if (key === "auto_poison_damage_ratio") return `Яд наносит дополнительные ${Math.round(value * 100)}% от урона автоатаки`;
+  if (key === "auto_poison_duration") return `Длительность отравления: ${fmtNumber(value)} с`;
+  if (key === "auto_poison_tick_interval") return `Период урона: каждые ${fmtNumber(value)} с`;
+  if (key === "dash_damage_active") return "Рывок наносит пройденным насквозь врагам урон, равный урону активной атаки (один раз за рывок)";
+  if (key === "projectile_pierce") return "Стрелы проходят сквозь врагов и наносят полный урон каждому врагу на пути (один раз на врага от каждой стрелы)";
+  if (key === "secondary_projectile") return "Дальняя активная атака выпускает дополнительный снаряд в ближайшую к выделенной другую цель в радиусе атаки";
+  if (key === "damage_reflection_ratio") return `Атакующий враг получает в ответ ${Math.round(value * 100)}% нанесённого им прямого урона`;
+  if (key === "combat_health_regen") return `Во время боя восстанавливает ${fmtNumber(value)} здоровья в секунду; без живых врагов в комнате регенерация не работает`;
   const percentKeys = new Set(["dash_cooldown_reduction", "auto_windup_reduction", "active_projectile_cooldown_reduction"]);
   return `+${percentKeys.has(key) ? pct(value) : fmtNumber(value)} ${labels[key] ?? key}`;
 }
@@ -137,10 +156,10 @@ async function collectItems() {
       if (type !== "equipment" || !slot) continue;
       const id = scalar(text, "item_id", path.basename(file, ".tscn"));
       const stats = {};
-      for (const [field, key] of [["max_health_bonus","max_health"],["active_attack_damage_bonus","active_attack_damage"],["active_attack_projectile_damage_bonus","active_attack_projectile_damage"],["auto_attack_damage_bonus","auto_attack_damage"],["move_speed_bonus","move_speed"],["dash_speed_bonus","dash_speed"],["active_attack_projectile_range_bonus","active_attack_projectile_range"],["vision_radius_bonus","vision_radius"],["dash_cooldown_reduction","dash_cooldown_reduction"],["on_kill_heal","on_kill_heal"],["active_attack_radius_bonus","active_attack_radius"],["auto_attack_radius_bonus","auto_attack_radius"],["auto_attack_windup_reduction","auto_attack_windup_reduction"],["dash_duration_bonus","dash_duration"],["active_attack_projectile_cooldown_reduction","active_attack_projectile_cooldown_reduction"],["active_attack_cooldown_reduction","active_attack_cooldown_reduction"],["healing_bonus","healing_bonus"]]) {
+      for (const [field, key] of [["max_health_bonus","max_health"],["active_attack_damage_bonus","active_attack_damage"],["active_attack_projectile_damage_bonus","active_attack_projectile_damage"],["auto_attack_damage_bonus","auto_attack_damage"],["move_speed_bonus","move_speed"],["dash_speed_bonus","dash_speed"],["active_attack_projectile_range_bonus","active_attack_projectile_range"],["vision_radius_bonus","vision_radius"],["dash_cooldown_reduction","dash_cooldown_reduction"],["on_kill_heal","on_kill_heal"],["active_attack_radius_bonus","active_attack_radius"],["auto_attack_radius_bonus","auto_attack_radius"],["auto_attack_radius_percent","auto_attack_radius_percent"],["auto_attack_windup_reduction","auto_attack_windup_reduction"],["dash_duration_bonus","dash_duration"],["active_attack_projectile_cooldown_reduction","active_attack_projectile_cooldown_reduction"],["active_attack_cooldown_reduction","active_attack_cooldown_reduction"],["healing_bonus","healing_bonus"],["dodge_chance","dodge_chance"],["frost_resistance","frost_resistance"],["fire_resistance","fire_resistance"],["incoming_damage_reduction","incoming_damage_reduction"]]) {
         const v = Number(scalar(text, field, 0)); if (v) stats[key] = v;
       }
-      items.push({ id, name: scalar(text, "display_name", id), rarity, slot, twoHanded: scalar(text, "two_handed", false), setId: scalar(text, "set_id", legacySets[id] ?? "") || legacySets[id] || "", stats, upgrades: dictionary(text, "upgrade_bonuses"), resistances: stringArray(text, "resistances") });
+      items.push({ id, name: scalar(text, "display_name", id), rarity: scalar(text, "rarity_id", rarity), slot, twoHanded: scalar(text, "two_handed", false), setId: scalar(text, "set_id", legacySets[id] ?? "") || legacySets[id] || "", stats, upgrades: dictionary(text, "upgrade_bonuses"), resistances: stringArray(text, "resistances") });
     }
   }
   return items.sort((a,b) => a.name.localeCompare(b.name, "ru"));

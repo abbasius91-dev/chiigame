@@ -4,10 +4,11 @@
 
 [node name="GuardHelmet" instance=ExtResource("1_base")]
 item_id = "guard_helmet"
-upgrade_bonuses = {"vision_radius": 20.0}
+upgrade_bonuses = {"incoming_damage_reduction": 0.02, "vision_radius": 20.0}
 display_name = "Шлем стража"
 short_name = "ШЛЕМ СТРАЖА"
-rarity_id = "quality"
+rarity_id = "rare"
 equipment_slot = "head"
+incoming_damage_reduction = 0.02
 vision_radius_bonus = 20.0
 set_id = "gate_guard"

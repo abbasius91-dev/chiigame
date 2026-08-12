@@ -4,10 +4,10 @@
 
 [node name="ProtectionRing" instance=ExtResource("1_base")]
 item_id = "protection_ring"
-upgrade_bonuses = {"dash_cooldown_reduction": 0.05}
+upgrade_bonuses = {"incoming_damage_reduction": 0.02}
 display_name = "Кольцо защиты"
 short_name = "ЗАЩИТА"
 rarity_id = "quality"
 equipment_slot = "ring"
-dash_cooldown_reduction = 0.05
+incoming_damage_reduction = 0.02
 set_id = "gate_guard"

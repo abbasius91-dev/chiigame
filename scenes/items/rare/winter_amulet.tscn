@@ -4,11 +4,11 @@
 
 [node name="WinterAmulet" instance=ExtResource("1_base")]
 item_id = "winter_amulet"
-upgrade_bonuses = {"auto_attack_damage": 5.0}
+upgrade_bonuses = {"auto_attack_damage": 5.0, "frost_resistance": 0.01}
 display_name = "Амулет зимы"
 short_name = "ЗИМА"
 rarity_id = "rare"
 equipment_slot = "necklace"
 auto_attack_damage_bonus = 5.0
 set_id = "ice_guard"
-resistances = ["frost"]
+frost_resistance = 0.01

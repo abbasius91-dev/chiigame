@@ -4,7 +4,7 @@
 
 [node name="IceHammer" instance=ExtResource("1_base")]
 item_id = "ice_hammer"
-upgrade_bonuses = {"auto_attack_damage": 5.0}
+upgrade_bonuses = {"auto_attack_damage": 5.0, "frost_resistance": 0.01}
 display_name = "Ледяной молот"
 short_name = "МОЛОТ ЛЬДА"
 rarity_id = "rare"
@@ -12,3 +12,4 @@ equipment_slot = "auto_attack"
 two_handed = true
 auto_attack_damage_bonus = 5.0
 set_id = "ice_guard"
+frost_resistance = 0.01

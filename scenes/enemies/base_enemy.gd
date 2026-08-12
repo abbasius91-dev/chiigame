@@ -144,7 +144,7 @@ func deal_damage_to_player(base_damage: float) -> void:
 	if not is_instance_valid(player):
 		return
 	if player.has_method("receive_enemy_attack"):
-		player.call("receive_enemy_attack", base_damage, attack_effects)
+		player.call("receive_enemy_attack", base_damage, attack_effects, self)
 		if room_lifesteal_ratio > 0.0 and float(player.get("dash_time_left")) <= 0.0:
 			heal(base_damage * room_lifesteal_ratio)
 

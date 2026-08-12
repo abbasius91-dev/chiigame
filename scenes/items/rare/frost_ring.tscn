@@ -4,10 +4,10 @@
 
 [node name="FrostRing" instance=ExtResource("1_base")]
 item_id = "frost_ring"
-upgrade_bonuses = {"auto_attack_damage": 2.0}
+upgrade_bonuses = {"auto_attack_damage": 2.0, "frost_resistance": 0.01}
 display_name = "Кольцо инея"
 short_name = "ИНЕЙ"
 rarity_id = "rare"
 equipment_slot = "ring"
 set_id = "ice_guard"
-resistances = ["frost"]
+frost_resistance = 0.01

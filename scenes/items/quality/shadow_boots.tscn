@@ -10,4 +10,5 @@ short_name = "САПОГИ СКОРОСТИ"
 rarity_id = "quality"
 equipment_slot = "legs"
 dash_cooldown_reduction = 0.05
+dodge_chance = 0.05
 set_id = "shadow_runner"

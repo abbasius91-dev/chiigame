@@ -4,10 +4,11 @@
 
 [node name="FlameBlade" instance=ExtResource("1_base")]
 item_id = "flame_blade"
-upgrade_bonuses = {"auto_attack_damage": 4.0}
+upgrade_bonuses = {"auto_attack_damage": 4.0, "fire_resistance": 0.01}
 display_name = "Клинок углей"
 short_name = "КЛИНОК УГЛЕЙ"
 rarity_id = "rare"
 equipment_slot = "auto_attack"
 auto_attack_damage_bonus = 4.0
 set_id = "castle_flame"
+fire_resistance = 0.01
