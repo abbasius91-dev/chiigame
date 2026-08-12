@@ -25,11 +25,17 @@ extends Node
 @export var on_kill_heal := 0.0
 @export var active_attack_radius_bonus := 0.0
 @export var auto_attack_radius_bonus := 0.0
+@export_range(0.0, 10.0, 0.01) var auto_attack_radius_percent := 0.0
 @export var auto_attack_windup_reduction := 0.0
 @export var dash_duration_bonus := 0.0
 @export var active_attack_projectile_cooldown_reduction := 0.0
 @export var active_attack_cooldown_reduction := 0.0
 @export var healing_bonus := 0.0
+## Probability from 0.0 to 1.0 to completely avoid regular incoming damage.
+@export_range(0.0, 1.0, 0.01) var dodge_chance := 0.0
+@export_range(0.0, 1.0, 0.01) var frost_resistance := 0.0
+@export_range(0.0, 1.0, 0.01) var fire_resistance := 0.0
+@export_range(0.0, 1.0, 0.01) var incoming_damage_reduction := 0.0
 @export var set_id := ""
 @export var resistances: Array[String] = []
 @export_group("Upgrade balance")
@@ -67,11 +73,16 @@ func to_item_data() -> Dictionary:
 		"on_kill_heal": on_kill_heal,
 		"active_attack_radius": active_attack_radius_bonus,
 		"auto_attack_radius": auto_attack_radius_bonus,
+		"auto_attack_radius_percent": auto_attack_radius_percent,
 		"auto_attack_windup_reduction": auto_attack_windup_reduction,
 		"dash_duration": dash_duration_bonus,
 		"active_attack_projectile_cooldown_reduction": active_attack_projectile_cooldown_reduction,
 		"active_attack_cooldown_reduction": active_attack_cooldown_reduction,
 		"healing_bonus": healing_bonus,
+		"dodge_chance": dodge_chance,
+		"frost_resistance": frost_resistance,
+		"fire_resistance": fire_resistance,
+		"incoming_damage_reduction": incoming_damage_reduction,
 		"upgrade_bonuses": upgrade_bonuses.duplicate(true),
 		"effect": consumable_effect_id,
 		"value": consumable_value,

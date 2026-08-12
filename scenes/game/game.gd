@@ -36,6 +36,7 @@ var current_room_loot_rarity_id := "common"
 @onready var potion_label: Label = $HUD/PlayerHealth/Content/PotionText
 @onready var room_counter_label: Label = $HUD/RoomCounter/Label
 @onready var active_effects_container: HBoxContainer = $HUD/ActiveEffects/Effects
+@onready var ability_cooldowns: Control = $HUD/AbilityCooldowns
 
 
 func _ready() -> void:
@@ -59,6 +60,26 @@ func _ready() -> void:
 	_on_player_inventory_changed()
 	_update_room_counter()
 	_on_player_active_effects_changed(player.get_active_consumable_effects())
+	_update_ability_cooldowns()
+
+
+func _process(_delta: float) -> void:
+	_update_ability_cooldowns()
+
+
+func _update_ability_cooldowns() -> void:
+	if not is_instance_valid(player) or not is_instance_valid(ability_cooldowns):
+		return
+	var uses_projectile := bool(player.call("_active_attack_uses_projectile"))
+	var attack_left := player.active_attack_projectile_cooldown_left if uses_projectile else player.active_attack_cooldown_left
+	var attack_total := player.active_attack_projectile_cooldown if uses_projectile else player.active_attack_cooldown
+	ability_cooldowns.call(
+		"set_cooldowns",
+		attack_left,
+		attack_total,
+		player.dash_cooldown_left,
+		player.dash_cooldown + player.room_dash_cooldown_penalty
+	)
 
 
 func _connect_active_room() -> void:

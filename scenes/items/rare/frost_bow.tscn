@@ -4,10 +4,10 @@
 
 [node name="FrostBow" instance=ExtResource("1_base")]
 item_id = "frost_bow"
-upgrade_bonuses = {"active_attack_projectile_damage": 8.0, "active_attack_projectile_range": 60.0}
+upgrade_bonuses = {"active_attack_projectile_damage": 8.0, "active_attack_projectile_range": 60.0, "frost_resistance": 0.01}
 display_name = "Морозный лук"
 short_name = "МОРОЗНЫЙ\nЛУК"
-description = "Переводит активную атаку в режим снаряда. +8 к урону и +60 к дальности снаряда. Попадание замедляет врага на 35% на 2,5 секунды. Альтернативная часть сета «Ледяной страж»."
+description = "Переводит активную атаку в режим снаряда. +8 к урону и +60 к дальности снаряда. +1% сопротивления морозному урону и ещё +1% за уровень улучшения. Попадание замедляет врага на 35% на 2,5 секунды. Альтернативная часть сета «Ледяной страж»."
 rarity_id = "rare"
 equipment_slot = "active_attack"
 attack_mode = "projectile"
@@ -15,3 +15,4 @@ projectile_effect_id = "frost"
 active_attack_projectile_damage_bonus = 8.0
 active_attack_projectile_range_bonus = 60.0
 set_id = "ice_guard"
+frost_resistance = 0.01

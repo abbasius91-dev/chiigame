@@ -244,6 +244,10 @@ func update_character_stats(stats: Dictionary) -> void:
 		_add_stat("Дальность снаряда", _number(stats, "active_attack_projectile_range"))
 	_add_stat("Скорость", _number(stats, "move_speed"))
 	_add_stat("Скорость рывка", _number(stats, "dash_speed"))
+	_add_stat("Шанс уклонения", "%d%%" % roundi(float(stats.get("dodge_chance", 0.0)) * 100.0))
+	_add_stat("Сопротивление холоду", "%d%%" % roundi(float(stats.get("frost_resistance", 0.0)) * 100.0))
+	_add_stat("Сопротивление огню", "%d%%" % roundi(float(stats.get("fire_resistance", 0.0)) * 100.0))
+	_add_stat("Снижение входящего урона", "%d%%" % roundi(float(stats.get("incoming_damage_reduction", 0.0)) * 100.0))
 	var active_sets: Array = stats.get("active_sets", [])
 	if not active_sets.is_empty():
 		var set_names: Array[String] = []

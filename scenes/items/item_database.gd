@@ -32,17 +32,17 @@ static func get_item_scenes() -> Dictionary:
 
 const SET_DEFINITIONS := {
 	"prisoner": {"full_count": 4, "tiers": {4: {"health": 10.0, "on_kill_heal": 5.0}}},
-	"shadow_runner": {"full_count": 4, "tiers": {4: {"dash_speed": 50.0, "dash_cooldown_reduction": 0.25}}},
+	"shadow_runner": {"full_count": 4, "tiers": {4: {"dash_speed": 50.0, "dash_cooldown_reduction": 0.25, "dash_damage_active": true}}},
 	"duelist": {"full_count": 3, "tiers": {3: {"auto_radius": 15.0, "third_auto_bonus": 20.0}}},
 	"titan": {"full_count": 3, "tiers": {3: {"auto_windup_reduction": 0.1, "auto_radius": 40.0}}},
-	"ranger": {"full_count": 3, "tiers": {3: {"active_projectile_cooldown_reduction": 0.15, "active_projectile_range": 60.0, "target_range": 40.0}}},
-	"castle_flame": {"full_count": 3, "tiers": {3: {"resistance": "fire", "auto_fire": true}}},
-	"ice_guard": {"full_count": 3, "tiers": {3: {"resistance": "frost", "auto_frost": true}}},
-	"plague_doctor": {"full_count": 3, "tiers": {3: {"healing_bonus": 20.0, "heal_after_potion": 5.0}}},
-	"poison_fang": {"full_count": 3, "tiers": {3: {"auto_radius": 10.0, "auto_poison": true}}},
-	"gate_guard": {"full_count": 4, "tiers": {4: {"resistances": ["fire", "frost"]}}},
+	"ranger": {"full_count": 3, "tiers": {3: {"active_projectile_cooldown_reduction": 0.15, "active_projectile_range": 60.0, "target_range": 40.0, "secondary_projectile": true}}},
+	"castle_flame": {"full_count": 3, "tiers": {3: {"auto_fire": true, "auto_fire_damage_ratio": 0.2, "auto_fire_duration": 20.0, "auto_fire_tick_interval": 1.0}}},
+	"ice_guard": {"full_count": 3, "tiers": {3: {"auto_frost": true, "auto_frost_slow_multiplier": 0.65, "auto_frost_duration": 2.0}}},
+	"plague_doctor": {"full_count": 3, "tiers": {3: {"healing_bonus": 20.0, "heal_after_potion": 5.0, "combat_health_regen": 1.0}}},
+	"poison_fang": {"full_count": 3, "tiers": {3: {"auto_radius": 10.0, "auto_poison": true, "auto_poison_damage_ratio": 0.5, "auto_poison_duration": 10.0, "auto_poison_tick_interval": 1.0}}},
+	"gate_guard": {"full_count": 4, "tiers": {4: {"damage_reflection_ratio": 0.3}}},
 	"messenger": {"full_count": 3, "tiers": {3: {"dash_duration": 0.03, "move_speed": 40.0, "dash_speed": 100.0}}},
-	"night_hunter": {"full_count": 4, "tiers": {4: {"vision_radius": 40.0, "active_projectile_cooldown_reduction": 0.2, "target_range": 80.0}}},
+	"night_hunter": {"full_count": 4, "tiers": {4: {"vision_radius": 40.0, "active_projectile_cooldown_reduction": 0.2, "target_range": 80.0, "projectile_pierce": true}}},
 }
 
 const SET_NAMES := {
@@ -105,15 +105,21 @@ static func _build_description(item: Dictionary) -> String:
 		"move_speed": "к скорости движения", "dash_speed": "к скорости рывка",
 		"active_attack_projectile_range": "к дальности режима снаряда активной атаки", "vision_radius": "к радиусу обзора",
 		"active_attack_radius": "к радиусу контактного режима активной атаки", "auto_attack_radius": "к радиусу автоатаки",
+		"auto_attack_radius_percent": "к радиусу автоатаки",
 		"auto_attack_windup_reduction": "к сокращению подготовки автоатаки", "dash_duration": "к длительности рывка",
 		"active_attack_projectile_cooldown_reduction": "к сокращению перезарядки режима снаряда",
 		"active_attack_cooldown_reduction": "к сокращению перезарядки активной атаки",
 		"healing_bonus": "к эффективности лечения", "on_kill_heal": "здоровья за убийство",
+		"dodge_chance": "к шансу полностью избежать урона",
+		"frost_resistance": "к сопротивлению морозному урону",
+		"fire_resistance": "к сопротивлению огненному урону",
+		"incoming_damage_reduction": "к снижению всего входящего урона",
 	}
 	for key: String in labels:
 		var value := float(item.get(key, 0.0))
 		if not is_zero_approx(value):
-			parts.append("+%s %s" % [str(value), String(labels[key])])
+			var display_value := "%s%%" % str(value * 100.0) if key in ["dodge_chance", "frost_resistance", "fire_resistance", "incoming_damage_reduction", "auto_attack_radius_percent"] else str(value)
+			parts.append("+%s %s" % [display_value, String(labels[key])])
 	if String(item.get("attack_mode", "melee")) == "projectile":
 		parts.append("Переключает активную атаку в режим снаряда")
 	if String(item.get("projectile_effect", "")) == "frost":
