@@ -21,6 +21,8 @@ const ITEM_RARITY_COLORS := {
 	"rare": Color(0.64, 0.28, 0.9),
 	"epic": Color(0.95, 0.68, 0.16),
 }
+const TOOLTIP_GRAY := Color(0.7, 0.71, 0.72)
+const TOOLTIP_GREEN := Color(0.35, 0.9, 0.42)
 
 var destination_room_id := ""
 var current_inventory_state: Dictionary = {}
@@ -126,6 +128,74 @@ func _create_item_button(
 		button.add_theme_stylebox_override("normal", _create_item_slot_style(rarity_color, 0.1, 2))
 		button.add_theme_stylebox_override("hover", _create_item_slot_style(rarity_color, 0.2, 3))
 	return button
+
+
+func create_item_tooltip(item_id: String) -> Control:
+	var item := ItemDb.get_item(item_id)
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(460, 0)
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.045, 0.05, 0.06, 0.98)
+	style.border_color = ITEM_RARITY_COLORS.get(String(item.get("rarity", "common")), ITEM_RARITY_COLORS["common"])
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(7)
+	style.set_content_margin_all(16.0)
+	panel.add_theme_stylebox_override("panel", style)
+	var description := RichTextLabel.new()
+	description.bbcode_enabled = true
+	description.fit_content = true
+	description.scroll_active = false
+	description.custom_minimum_size = Vector2(428, 0)
+	description.add_theme_font_size_override("normal_font_size", 16)
+	description.add_theme_font_size_override("bold_font_size", 18)
+	description.text = _build_item_tooltip_text(item)
+	panel.add_child(description)
+	return panel
+
+
+func _build_item_tooltip_text(item: Dictionary) -> String:
+	var rarity_color: Color = ITEM_RARITY_COLORS.get(String(item.get("rarity", "common")), ITEM_RARITY_COLORS["common"])
+	var rarity_hex := rarity_color.lightened(0.22).to_html(false)
+	var gray_hex := TOOLTIP_GRAY.to_html(false)
+	var green_hex := TOOLTIP_GREEN.to_html(false)
+	var lines: Array[String] = ["[color=#%s][b]%s[/b][/color]" % [rarity_hex, String(item.get("name", "")).to_upper()]]
+	for characteristic: String in ItemDb.get_characteristic_lines(item):
+		lines.append("[color=#%s]%s[/color]" % [gray_hex, characteristic])
+	var set_id := String(item.get("set_id", ""))
+	if set_id.is_empty():
+		return "\n".join(lines)
+	lines.append("")
+	lines.append("[color=#%s]СЕТ: %s[/color]" % [gray_hex, String(ItemDb.SET_NAMES.get(set_id, set_id)).to_upper()])
+	var equipped_ids := _get_equipped_item_ids()
+	for set_item_id: String in ItemDb.get_set_item_ids(set_id):
+		var set_item := ItemDb.get_item(set_item_id)
+		var piece_color: String = green_hex if set_item_id in equipped_ids else String(ITEM_RARITY_COLORS.get(
+			String(set_item.get("rarity", "common")), ITEM_RARITY_COLORS["common"]
+		).lightened(0.22).to_html(false))
+		lines.append("[color=#%s]%s[/color]" % [piece_color, String(set_item.get("name", set_item_id)).to_upper()])
+	var definition: Dictionary = ItemDb.SET_DEFINITIONS.get(set_id, {})
+	var full_count := int(definition.get("full_count", 0))
+	var bonus_color: String = green_hex if _count_equipped_set_items(set_id, equipped_ids) >= full_count else gray_hex
+	lines.append("[color=#%s]БОНУС ПОЛНОГО СЕТА: %s[/color]" % [bonus_color, ItemDb.get_set_bonus_text(set_id)])
+	return "\n".join(lines)
+
+
+func _get_equipped_item_ids() -> Array[String]:
+	var result: Array[String] = []
+	var equipment: Dictionary = current_inventory_state.get("equipment", {})
+	for item_instance: Variant in equipment.values():
+		var item_id := String(item_instance.get("id", "")) if item_instance is Dictionary else String(item_instance)
+		if not item_id.is_empty():
+			result.append(item_id)
+	return result
+
+
+func _count_equipped_set_items(set_id: String, equipped_ids: Array[String]) -> int:
+	var count := 0
+	for item_id: String in equipped_ids:
+		if String(ItemDb.get_item(item_id).get("set_id", "")) == set_id:
+			count += 1
+	return count
 
 
 func can_accept_item_drop(data: Dictionary, target_kind: String, target_key: Variant) -> bool:

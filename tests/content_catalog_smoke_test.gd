@@ -53,7 +53,7 @@ func _run_test() -> void:
 
 	var expected_set_sizes := {
 		"prisoner": 4, "shadow_runner": 4, "duelist": 3, "titan": 3,
-		"ranger": 4, "castle_flame": 3, "ice_guard": 4, "plague_doctor": 3,
+		"ranger": 5, "castle_flame": 3, "ice_guard": 4, "plague_doctor": 3,
 		"poison_fang": 3, "gate_guard": 4, "messenger": 3, "night_hunter": 5,
 	}
 	var actual_set_sizes := {}

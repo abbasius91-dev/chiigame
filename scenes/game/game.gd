@@ -122,7 +122,7 @@ func _on_room_cleared() -> void:
 	rooms_cleared += 1
 	player.clear_room_consumable_effects()
 	pending_reward_ids = _draw_reward_item_ids(current_room_loot_rarity_id, 2)
-	reward_selection.call("show_reward_choices", pending_reward_ids)
+	reward_selection.call("show_reward_choices", pending_reward_ids, player.get_inventory_state())
 
 
 func _on_player_active_effects_changed(active_effects: Dictionary) -> void:

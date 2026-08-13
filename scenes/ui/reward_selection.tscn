@@ -103,7 +103,7 @@ layout_mode = 2
 theme_override_constants/separation = 32
 
 [node name="FirstCard" type="Button" parent="Overlay/Center/Content/Cards" unique_id=1713508433]
-custom_minimum_size = Vector2(444, 250)
+custom_minimum_size = Vector2(444, 400)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.91, 0.89, 0.82, 1)
@@ -116,7 +116,7 @@ text = "НАГРАДА 1"
 autowrap_mode = 3
 
 [node name="SecondCard" type="Button" parent="Overlay/Center/Content/Cards" unique_id=1681870408]
-custom_minimum_size = Vector2(444, 250)
+custom_minimum_size = Vector2(444, 400)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.91, 0.89, 0.82, 1)

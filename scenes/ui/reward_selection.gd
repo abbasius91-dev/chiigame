@@ -26,22 +26,21 @@ func _ready() -> void:
 	overlay.hide()
 
 
-func show_reward_choices(reward_ids: Array[String]) -> void:
+func show_reward_choices(reward_ids: Array[String], inventory_state: Dictionary = {}) -> void:
 	assert(reward_ids.size() >= 2, "Two reward item ids are required")
-	_configure_card(first_card, reward_ids[0])
-	_configure_card(second_card, reward_ids[1])
+	_configure_card(first_card, reward_ids[0], inventory_state)
+	_configure_card(second_card, reward_ids[1], inventory_state)
 	overlay.show()
 	get_tree().paused = true
 
 
-func _configure_card(card: Button, reward_id: String) -> void:
+func _configure_card(card: Button, reward_id: String, inventory_state: Dictionary) -> void:
 	var item := ItemDb.get_item(reward_id)
 	var rarity_id := String(item.get("rarity", "common"))
 	var rarity_color: Color = RARITY_COLORS.get(rarity_id, RARITY_COLORS["common"])
-	card.text = "%s ПРЕДМЕТ\n\n%s" % [
-		String(RARITY_NAMES.get(rarity_id, rarity_id.to_upper())),
-		ItemDb.get_reward_text(reward_id),
-	]
+	card.text = ""
+	var description := _get_or_create_description(card)
+	description.text = _build_card_text(item, rarity_color, inventory_state)
 	card.add_theme_color_override("font_color", rarity_color.lightened(0.22))
 	card.add_theme_color_override("font_hover_color", rarity_color.lightened(0.38))
 	card.add_theme_stylebox_override("normal", _create_card_style(rarity_color, 0.12, 3))
@@ -50,6 +49,73 @@ func _configure_card(card: Button, reward_id: String) -> void:
 	card.set_meta("reward_id", reward_id)
 	if not card.pressed.is_connected(_on_card_pressed.bind(card)):
 		card.pressed.connect(_on_card_pressed.bind(card))
+
+
+func _get_or_create_description(card: Button) -> RichTextLabel:
+	var existing := card.get_node_or_null("Description") as RichTextLabel
+	if existing != null:
+		return existing
+	var description := RichTextLabel.new()
+	description.name = "Description"
+	description.set_anchors_preset(Control.PRESET_FULL_RECT)
+	description.offset_left = 22.0
+	description.offset_top = 22.0
+	description.offset_right = -22.0
+	description.offset_bottom = -22.0
+	description.bbcode_enabled = true
+	description.fit_content = true
+	description.scroll_active = false
+	description.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	description.add_theme_font_size_override("normal_font_size", 18)
+	description.add_theme_font_size_override("bold_font_size", 20)
+	card.add_child(description)
+	return description
+
+
+func _build_card_text(item: Dictionary, rarity_color: Color, inventory_state: Dictionary) -> String:
+	var rarity_hex := rarity_color.lightened(0.22).to_html(false)
+	var gray_hex := Color(0.7, 0.71, 0.72).to_html(false)
+	var green_hex := Color(0.35, 0.9, 0.42).to_html(false)
+	var lines: Array[String] = [
+		"[center][color=#%s][b]%s[/b][/color]" % [rarity_hex, String(item.get("name", "")).to_upper()],
+	]
+	for characteristic: String in ItemDb.get_characteristic_lines(item):
+		lines.append("[color=#%s]%s[/color]" % [gray_hex, characteristic])
+	var set_id := String(item.get("set_id", ""))
+	if not set_id.is_empty():
+		lines.append("")
+		lines.append("[color=#%s]СЕТ: %s[/color]" % [gray_hex, String(ItemDb.SET_NAMES.get(set_id, set_id)).to_upper()])
+		var equipped_ids := _get_equipped_item_ids(inventory_state)
+		for set_item_id: String in ItemDb.get_set_item_ids(set_id):
+			var set_item := ItemDb.get_item(set_item_id)
+			var piece_color: String = green_hex if set_item_id in equipped_ids else String(RARITY_COLORS.get(
+				String(set_item.get("rarity", "common")), RARITY_COLORS["common"]
+			).lightened(0.22).to_html(false))
+			lines.append("[color=#%s]%s[/color]" % [piece_color, String(set_item.get("name", set_item_id)).to_upper()])
+		var definition: Dictionary = ItemDb.SET_DEFINITIONS.get(set_id, {})
+		var full_count := int(definition.get("full_count", 0))
+		var bonus_color: String = green_hex if _count_equipped_set_items(set_id, equipped_ids) >= full_count else gray_hex
+		lines.append("[color=#%s]БОНУС ПОЛНОГО СЕТА: %s[/color]" % [bonus_color, ItemDb.get_set_bonus_text(set_id)])
+	lines.append("[/center]")
+	return "\n".join(lines)
+
+
+func _get_equipped_item_ids(inventory_state: Dictionary) -> Array[String]:
+	var result: Array[String] = []
+	var equipment: Dictionary = inventory_state.get("equipment", {})
+	for item_instance: Variant in equipment.values():
+		var item_id := String(item_instance.get("id", "")) if item_instance is Dictionary else String(item_instance)
+		if not item_id.is_empty():
+			result.append(item_id)
+	return result
+
+
+func _count_equipped_set_items(set_id: String, equipped_ids: Array[String]) -> int:
+	var count := 0
+	for item_id: String in equipped_ids:
+		if String(ItemDb.get_item(item_id).get("set_id", "")) == set_id:
+			count += 1
+	return count
 
 
 func _create_card_style(rarity_color: Color, background_strength: float, border_width: int) -> StyleBoxFlat:

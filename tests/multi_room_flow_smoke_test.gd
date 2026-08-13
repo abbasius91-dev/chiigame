@@ -47,10 +47,15 @@ func _run_test() -> void:
 	var transition_overlay := game.get_node("RoomTransition/Overlay") as Control
 	assert(transition_overlay.visible, "The transition screen must appear at an open exit")
 	assert(paused, "The game must pause on the transition screen")
+	var transition_scroll := game.get_node("RoomTransition/Overlay/Center") as ScrollContainer
+	assert(transition_scroll.get_v_scroll_bar().max_value > transition_scroll.size.y, "A short viewport must allow the transition screen to scroll")
 	assert(game.get_node("RoomTransition/Overlay/Center/Content/Layout/TopInfo/Stats/EnemiesValue").text == "10")
 	assert(game.get_node("RoomTransition/Overlay/Center/Content/Layout/TopInfo/Stats/RoomsValue").text == "1")
 	assert(game.get_node("RoomTransition/Overlay/Center/Content/Layout/MainColumns/InventoryPanel/EquipmentGrid").get_child_count() == 9)
 	var cancel_button := game.get_node("RoomTransition/Overlay/Center/Content/Layout/Buttons/Cancel") as Button
+	transition_scroll.scroll_vertical = roundi(transition_scroll.get_v_scroll_bar().max_value)
+	await process_frame
+	assert(cancel_button.get_global_rect().end.y <= transition_overlay.size.y, "Transition actions must be reachable by scrolling")
 	cancel_button.pressed.emit()
 	await process_frame
 	assert(not transition_overlay.visible, "Cancel must close the transition screen")

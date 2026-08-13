@@ -55,6 +55,12 @@ func _notification(what: int) -> void:
 		controller.call("set_slot_drop_highlight", self, false)
 
 
+func _make_custom_tooltip(_for_text: String) -> Object:
+	if _item_id().is_empty() or not is_instance_valid(controller) or not controller.has_method("create_item_tooltip"):
+		return null
+	return controller.call("create_item_tooltip", _item_id())
+
+
 func _item_id() -> String:
 	if item_instance is Dictionary:
 		return String(item_instance.get("id", ""))

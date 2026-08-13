@@ -10,3 +10,4 @@ short_name = "БОТИНКИ"
 rarity_id = "quality"
 equipment_slot = "legs"
 active_attack_projectile_range_bonus = 25.0
+set_id = "ranger"

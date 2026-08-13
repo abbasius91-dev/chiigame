@@ -38,8 +38,11 @@ func _run_test() -> void:
 	assert(paused, "The game must pause while choosing a reward")
 
 	var first_card := game.get_node("RewardSelection/Overlay/Center/Content/Cards/FirstCard") as Button
+	var first_description := first_card.get_node("Description") as RichTextLabel
+	assert(not first_description.get_parsed_text().contains("Эффект:"), "Reward cards must not expose internal effect ids")
 	var reward_id := String(first_card.get_meta("reward_id"))
 	var second_card := game.get_node("RewardSelection/Overlay/Center/Content/Cards/SecondCard") as Button
+	assert(second_card.get_node("Description") is RichTextLabel, "Every reward card must use formatted colored text")
 	var second_reward_id := String(second_card.get_meta("reward_id"))
 	assert(first_card.autowrap_mode != TextServer.AUTOWRAP_OFF)
 	assert(second_card.autowrap_mode != TextServer.AUTOWRAP_OFF)

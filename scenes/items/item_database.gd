@@ -73,6 +73,21 @@ const SLOT_NAMES := {
 	"necklace": "ОЖЕРЕЛЬЕ",
 }
 
+const EFFECT_DESCRIPTIONS := {
+	"healing": "Восстанавливает %s здоровья",
+	"active_attack": "+%s к урону активной атаки до конца следующей комнаты",
+	"auto_attack": "+%s к урону автоатаки до конца следующей комнаты",
+	"active_attack_projectile": "+%s к урону снаряда до конца следующей комнаты",
+	"move_speed": "+%s к скорости движения до конца следующей комнаты",
+	"dash_cooldown": "-%s с к перезарядке рывка до конца следующей комнаты",
+	"temporary_health": "+%s к максимальному и текущему здоровью до конца следующей комнаты",
+	"vision_radius": "+%s к радиусу обзора до конца следующей комнаты",
+	"all_melee": "+%s к урону автоатаки и контактной активной атаки до конца следующей комнаты",
+	"double_dagger": "Следующий снаряд активной атаки выпускается дважды",
+	"dagger_poison": "Снаряды активной атаки отравляют врагов до конца следующей комнаты",
+	"auto_fire": "Автоатаки поджигают врагов до конца следующей комнаты",
+}
+
 
 static func get_item(item_id: String) -> Dictionary:
 	var item_data: Dictionary = {}
@@ -124,9 +139,75 @@ static func _build_description(item: Dictionary) -> String:
 		parts.append("Переключает активную атаку в режим снаряда")
 	if String(item.get("projectile_effect", "")) == "frost":
 		parts.append("Снаряд замедляет цель")
-	if item.has("effect"):
-		parts.append("Эффект: %s" % String(item["effect"]))
+	var effect_id := String(item.get("effect", ""))
+	if not effect_id.is_empty():
+		var effect_template := String(EFFECT_DESCRIPTIONS.get(effect_id, ""))
+		if not effect_template.is_empty():
+			parts.append(effect_template % _format_number(float(item.get("value", 0.0))) if "%s" in effect_template else effect_template)
 	return ", ".join(parts)
+
+
+static func get_characteristic_lines(item: Dictionary) -> Array[String]:
+	var description := _build_description(item)
+	var effect_id := String(item.get("effect", ""))
+	if not effect_id.is_empty():
+		var effect_template := String(EFFECT_DESCRIPTIONS.get(effect_id, "Неизвестный эффект"))
+		description = effect_template % _format_number(float(item.get("value", 0.0))) if "%s" in effect_template else effect_template
+	elif String(item.get("type", "")) != "equipment" and not String(item.get("description", "")).is_empty():
+		description = String(item.get("description", ""))
+	elif description.is_empty() and not String(item.get("description", "")).is_empty():
+		description = String(item.get("description", ""))
+	var result: Array[String] = []
+	if not description.is_empty():
+		result.append(description)
+	return result
+
+
+static func get_set_item_ids(set_id: String) -> Array[String]:
+	var result: Array[String] = []
+	for item_id: String in get_item_scenes().keys():
+		if String(get_item(item_id).get("set_id", "")) == set_id:
+			result.append(item_id)
+	result.sort()
+	return result
+
+
+static func get_set_bonus_text(set_id: String) -> String:
+	var definition: Dictionary = SET_DEFINITIONS.get(set_id, {})
+	var full_count := int(definition.get("full_count", 0))
+	var tier: Dictionary = (definition.get("tiers", {}) as Dictionary).get(full_count, {})
+	var labels := {
+		"health": "+%s к максимальному здоровью", "on_kill_heal": "+%s здоровья за убийство",
+		"dash_speed": "+%s к скорости рывка", "dash_cooldown_reduction": "-%s%% к перезарядке рывка",
+		"dash_damage_active": "рывок наносит урон", "auto_radius": "+%s к радиусу автоатаки",
+		"third_auto_bonus": "каждая третья автоатака наносит +%s урона",
+		"auto_windup_reduction": "-%s с к подготовке автоатаки",
+		"active_projectile_cooldown_reduction": "-%s%% к перезарядке снаряда",
+		"active_projectile_range": "+%s к дальности снаряда", "target_range": "+%s к дальности выбора цели",
+		"secondary_projectile": "активная атака выпускает дополнительный снаряд",
+		"auto_fire": "автоатаки поджигают врагов", "auto_frost": "автоатаки замедляют врагов",
+		"healing_bonus": "+%s к эффективности лечения", "heal_after_potion": "+%s здоровья за следующее убийство после зелья",
+		"combat_health_regen": "+%s здоровья в секунду в бою", "auto_poison": "автоатаки отравляют врагов",
+		"damage_reflection_ratio": "отражает %s%% полученного урона", "dash_duration": "+%s с к длительности рывка",
+		"move_speed": "+%s к скорости движения", "vision_radius": "+%s к радиусу обзора",
+		"projectile_pierce": "снаряды пробивают врагов",
+	}
+	var percent_keys := ["dash_cooldown_reduction", "active_projectile_cooldown_reduction", "damage_reflection_ratio"]
+	var parts: Array[String] = []
+	for key: String in labels:
+		if not tier.has(key) or (tier[key] is bool and not bool(tier[key])):
+			continue
+		var template := String(labels[key])
+		if "%s" in template:
+			var value := float(tier[key]) * (100.0 if key in percent_keys else 1.0)
+			parts.append(template % _format_number(value))
+		else:
+			parts.append(template)
+	return "; ".join(parts)
+
+
+static func _format_number(value: float) -> String:
+	return str(roundi(value)) if is_equal_approx(value, float(roundi(value))) else ("%.2f" % value).rstrip("0").rstrip(".")
 
 
 static func create_reward_pools() -> Dictionary:
