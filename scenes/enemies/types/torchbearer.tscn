@@ -6,6 +6,6 @@
 enemy_id = "torchbearer"
 enemy_display_name = "Факельщик"
 max_health = 65.0
-attack_damage = 9.0
+attack_damage = 2.0
 move_speed = 60.0
 behavior = "fire"

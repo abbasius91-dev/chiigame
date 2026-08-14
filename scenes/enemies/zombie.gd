@@ -9,7 +9,7 @@ extends "res://scenes/enemies/base_enemy.gd"
 @export var detection_radius := 360.0
 @export_category("Zombie Attack")
 @export var attack_radius := 48.0
-@export var attack_damage := 7.0
+@export var attack_damage := 2.0
 @export var attack_cooldown := 1.15
 
 var attack_cooldown_left := 0.0

@@ -48,4 +48,14 @@ func _run_test() -> void:
 	player.call("add_inventory_item", "short_sword")
 	assert(player.call("equip_from_backpack", 1))
 	assert(not bool(player.call("_active_attack_uses_projectile")), "A contact item must preserve contact mode")
+
+	var enemy := (load("res://scenes/enemies/base_enemy.tscn") as PackedScene).instantiate()
+	root.add_child(enemy)
+	await process_frame
+	var attack_radius := float(player.get("active_attack_radius"))
+	enemy.global_position = player.global_position + Vector2(attack_radius + 10.0, 0.0)
+	var health_before_contact := float(enemy.get("current_health"))
+	player.call("_perform_attack", attack_radius, 1.0, Color.WHITE, 0.1)
+	assert(float(enemy.get("current_health")) < health_before_contact, "A melee attack that overlaps an enemy hitbox must deal damage")
+	await process_frame
 	quit(0)

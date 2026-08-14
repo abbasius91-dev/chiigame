@@ -195,4 +195,3 @@ func _on_room_cleared() -> void:
 		player.set("sharp_wall_damage", 0.0)
 	if effect_type == "storm":
 		_set_storm_state("normal")
-

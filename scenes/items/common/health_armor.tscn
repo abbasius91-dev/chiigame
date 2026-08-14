@@ -1,11 +1,16 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://dlwhqw5psfwdb"]
+
 [ext_resource type="PackedScene" path="res://scenes/items/base_item.tscn" id="1_base"]
-[node name="HealthArmor" instance=ExtResource("1_base")]
+
+[node name="HealthArmor" unique_id=1820059681 instance=ExtResource("1_base")]
 item_id = "health_armor"
-upgrade_bonuses = {"max_health": 5.0}
 display_name = "Броня здоровья"
-short_name = "БРОНЯ\nЗДОРОВЬЯ"
+short_name = "БРОНЯ
+ЗДОРОВЬЯ"
 description = "+10 к максимальному здоровью (особенность узника)"
 rarity_id = "rare"
 equipment_slot = "chest"
 max_health_bonus = 10.0
+upgrade_bonuses = {
+"max_health": 5.0
+}

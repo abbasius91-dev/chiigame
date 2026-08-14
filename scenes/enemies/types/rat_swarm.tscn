@@ -6,7 +6,7 @@
 enemy_id = "rat_swarm"
 enemy_display_name = "Крыса из стаи"
 max_health = 18.0
-attack_damage = 3.0
+attack_damage = 0.75
 move_speed = 110.0
 attack_cooldown = 0.7
 scale = Vector2(0.65, 0.65)

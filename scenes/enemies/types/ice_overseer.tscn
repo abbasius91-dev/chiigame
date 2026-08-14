@@ -6,6 +6,6 @@
 enemy_id = "ice_overseer"
 enemy_display_name = "Ледяной надзиратель"
 max_health = 85.0
-attack_damage = 13.0
+attack_damage = 3.0
 move_speed = 58.0
 behavior = "frost"

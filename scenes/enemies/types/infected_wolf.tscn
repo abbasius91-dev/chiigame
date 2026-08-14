@@ -6,6 +6,6 @@
 enemy_id = "infected_wolf"
 enemy_display_name = "Заражённый волк"
 max_health = 32.0
-attack_damage = 6.0
+attack_damage = 1.5
 move_speed = 100.0
 attack_radius = 42.0

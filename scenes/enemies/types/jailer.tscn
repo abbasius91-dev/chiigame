@@ -6,7 +6,7 @@
 enemy_id = "jailer"
 enemy_display_name = "Тюремщик"
 max_health = 160.0
-attack_damage = 18.0
+attack_damage = 4.0
 move_speed = 48.0
 behavior = "jailer"
 scale = Vector2(1.25, 1.25)

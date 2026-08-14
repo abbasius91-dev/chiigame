@@ -6,7 +6,7 @@
 enemy_id = "necromancer"
 enemy_display_name = "Некромант"
 max_health = 90.0
-attack_damage = 8.0
+attack_damage = 1.5
 move_speed = 38.0
 attack_radius = 210.0
 behavior = "necromancer"

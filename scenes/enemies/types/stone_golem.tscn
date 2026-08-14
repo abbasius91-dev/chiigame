@@ -6,7 +6,7 @@
 enemy_id = "stone_golem"
 enemy_display_name = "Каменный голем"
 max_health = 220.0
-attack_damage = 20.0
+attack_damage = 5.0
 move_speed = 30.0
 attack_cooldown = 2.0
 scale = Vector2(1.4, 1.4)

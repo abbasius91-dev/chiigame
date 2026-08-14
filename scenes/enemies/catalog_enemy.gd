@@ -22,7 +22,7 @@ func _ready() -> void:
 func _configure_behavior() -> void:
 	match behavior:
 		"fire":
-			add_attack_effect({"type": "fire", "damage_per_tick": 2.0, "duration": 3.0, "tick_interval": 1.0})
+			add_attack_effect({"type": "fire", "damage_per_tick": 0.5, "duration": 3.0, "tick_interval": 1.0})
 			_add_torch_light()
 		"frost": add_attack_effect({"type": "frost", "slow_multiplier": 0.7, "duration": 2.0})
 		"ghost": collision_mask = collision_mask & ~4

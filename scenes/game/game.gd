@@ -16,6 +16,8 @@ const DOOR_TO_ITEM_RARITY := {
 	"purple": "rare",
 	"gold": "epic",
 }
+const ENEMY_HEALTH_GROWTH_PER_ROOM := 0.10
+const ENEMY_DAMAGE_GROWTH_PER_ROOM := 0.05
 
 var active_room: Node2D
 var enemies_killed := 0
@@ -437,7 +439,9 @@ func _install_enemy_pack(room: Node2D, pack_id: String) -> void:
 	if not pack_scenes.has(pack_id):
 		return
 	var pack_scene := pack_scenes[pack_id] as PackedScene
-	room.call("install_enemy_pack", pack_scene, pack_id)
+	var health_multiplier := 1.0 + ENEMY_HEALTH_GROWTH_PER_ROOM * rooms_cleared
+	var damage_multiplier := 1.0 + ENEMY_DAMAGE_GROWTH_PER_ROOM * rooms_cleared
+	room.call("install_enemy_pack", pack_scene, pack_id, health_multiplier, damage_multiplier)
 
 
 func _apply_room_modifiers(room: Node2D, modifier_ids: Array[String]) -> void:

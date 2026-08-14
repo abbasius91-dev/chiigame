@@ -6,6 +6,6 @@
 enemy_id = "shield_bearer"
 enemy_display_name = "Щитоносец"
 max_health = 110.0
-attack_damage = 10.0
+attack_damage = 2.5
 move_speed = 50.0
 behavior = "shield"

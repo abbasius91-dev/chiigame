@@ -6,7 +6,7 @@
 enemy_id = "dark_mage"
 enemy_display_name = "Тёмный маг"
 max_health = 75.0
-attack_damage = 14.0
+attack_damage = 3.0
 move_speed = 44.0
 attack_radius = 230.0
 attack_cooldown = 3.0

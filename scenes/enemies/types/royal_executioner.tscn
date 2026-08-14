@@ -6,7 +6,7 @@
 enemy_id = "royal_executioner"
 enemy_display_name = "Королевский палач"
 max_health = 180.0
-attack_damage = 28.0
+attack_damage = 6.0
 move_speed = 42.0
 attack_radius = 72.0
 attack_cooldown = 2.2

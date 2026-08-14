@@ -6,7 +6,7 @@
 enemy_id = "skeleton_archer"
 enemy_display_name = "Скелет-лучник"
 max_health = 42.0
-attack_damage = 9.0
+attack_damage = 1.0
 move_speed = 45.0
 attack_radius = 220.0
 behavior = "ranged"

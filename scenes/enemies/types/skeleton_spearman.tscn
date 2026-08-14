@@ -6,6 +6,6 @@
 enemy_id = "skeleton_spearman"
 enemy_display_name = "Скелет-копейщик"
 max_health = 50.0
-attack_damage = 12.0
+attack_damage = 2.5
 move_speed = 58.0
 attack_radius = 78.0

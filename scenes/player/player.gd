@@ -15,11 +15,11 @@ const ItemDb := preload("res://scenes/items/item_database.gd")
 @export_group("Dash")
 @export var dash_speed := 650.0
 @export var dash_duration := 0.14
-@export var dash_cooldown := 0.7
+@export var dash_cooldown := 1.4
 @export_group("Active Attack")
 @export var active_attack_damage := 8.0
 @export var active_attack_radius := 58.0
-@export var active_attack_cooldown := 0.24
+@export var active_attack_cooldown := 0.48
 @export_group("Auto Attack")
 @export var auto_attack_damage := 32.0
 @export var auto_attack_radius := 115.0
@@ -28,7 +28,7 @@ const ItemDb := preload("res://scenes/items/item_database.gd")
 @export_group("Active Attack Projectile")
 @export var active_attack_projectile_damage := 18.0
 @export var active_attack_projectile_range := 200.0
-@export var active_attack_projectile_cooldown := 1.0
+@export var active_attack_projectile_cooldown := 2.0
 
 var facing := Vector2(1.0, 0.5)
 var dash_direction := Vector2.ZERO
@@ -102,6 +102,7 @@ var room_healing_multiplier := 1.0
 var sharp_wall_damage := 0.0
 
 @onready var vision_light: PointLight2D = $VisionLight
+@onready var damage_feedback: DamageFeedback = $DamageFeedback
 
 
 func _ready() -> void:
@@ -331,7 +332,7 @@ func _perform_attack(radius: float, damage: float, color: Color, visual_duration
 		if not enemy is Node2D:
 			continue
 		var enemy_2d := enemy as Node2D
-		if _isometric_distance_to(enemy_2d.global_position) <= radius and enemy.has_method("take_damage"):
+		if _attack_overlaps_enemy(enemy_2d, radius) and enemy.has_method("take_damage"):
 			if enemy.has_method("take_damage_from"):
 				enemy.call("take_damage_from", damage, global_position)
 			else:
@@ -469,12 +470,33 @@ func _isometric_distance_to(world_position: Vector2) -> float:
 	return Vector2(offset.x, offset.y * 2.0).length()
 
 
+func _attack_overlaps_enemy(enemy: Node2D, radius: float) -> bool:
+	var offset := enemy.global_position - global_position
+	var hit_radius := _enemy_hit_radius(enemy)
+	var horizontal_radius := radius + hit_radius
+	var vertical_radius := radius * 0.5 + hit_radius
+	if horizontal_radius <= 0.0 or vertical_radius <= 0.0:
+		return false
+	var normalized_offset := Vector2(offset.x / horizontal_radius, offset.y / vertical_radius)
+	return normalized_offset.length_squared() <= 1.0
+
+
+func _enemy_hit_radius(enemy: Node2D) -> float:
+	var collision_shape := enemy.get_node_or_null("CollisionShape2D") as CollisionShape2D
+	if collision_shape != null and collision_shape.shape is CircleShape2D:
+		var circle := collision_shape.shape as CircleShape2D
+		return circle.radius * maxf(absf(collision_shape.global_scale.x), absf(collision_shape.global_scale.y))
+	return 0.0
+
+
 func take_damage(amount: float) -> void:
 	if is_dead or dash_time_left > 0.0:
 		return
 	if dodge_chance > 0.0 and randf() < dodge_chance:
 		return
+	var health_before := current_health
 	current_health = maxf(0.0, current_health - amount * (1.0 - incoming_damage_reduction))
+	damage_feedback.play(health_before - current_health)
 	health_changed.emit(current_health, max_health)
 	queue_redraw()
 	if current_health <= 0.0:
@@ -486,7 +508,9 @@ func take_damage(amount: float) -> void:
 func take_environment_damage(amount: float) -> void:
 	if is_dead:
 		return
+	var health_before := current_health
 	current_health = maxf(0.0, current_health - amount * (1.0 - incoming_damage_reduction))
+	damage_feedback.play(health_before - current_health)
 	health_changed.emit(current_health, max_health)
 	if current_health <= 0.0:
 		is_dead = true

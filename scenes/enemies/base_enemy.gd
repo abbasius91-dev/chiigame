@@ -27,6 +27,7 @@ var received_slow_time := 0.0
 
 @onready var health_bar: ProgressBar = $HealthBar
 @onready var name_label: Label = $NameLabel
+@onready var damage_feedback: DamageFeedback = $DamageFeedback
 
 
 func _ready() -> void:
@@ -60,7 +61,9 @@ func _physics_process(delta: float) -> void:
 func take_damage(amount: float) -> void:
 	if is_dead:
 		return
+	var health_before := current_health
 	current_health = maxf(0.0, current_health - amount * room_damage_taken_multiplier)
+	damage_feedback.play(health_before - current_health)
 	health_bar.value = current_health
 	if current_health <= 0.0:
 		is_dead = true

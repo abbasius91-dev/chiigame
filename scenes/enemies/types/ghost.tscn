@@ -6,6 +6,6 @@
 enemy_id = "ghost"
 enemy_display_name = "Призрак"
 max_health = 60.0
-attack_damage = 11.0
+attack_damage = 2.5
 move_speed = 72.0
 behavior = "ghost"

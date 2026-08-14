@@ -6,6 +6,6 @@
 enemy_id = "plague_bearer"
 enemy_display_name = "Чумной носитель"
 max_health = 70.0
-attack_damage = 8.0
+attack_damage = 2.0
 move_speed = 55.0
 behavior = "plague"

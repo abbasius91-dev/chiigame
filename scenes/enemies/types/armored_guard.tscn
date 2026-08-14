@@ -6,6 +6,6 @@
 enemy_id = "armored_guard"
 enemy_display_name = "Бронированный страж"
 max_health = 120.0
-attack_damage = 14.0
+attack_damage = 3.0
 move_speed = 52.0
 damage_taken_multiplier = 0.8

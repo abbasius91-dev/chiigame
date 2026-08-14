@@ -6,6 +6,6 @@
 enemy_id = "skeleton_guard"
 enemy_display_name = "Скелет-страж"
 max_health = 55.0
-attack_damage = 10.0
+attack_damage = 2.0
 move_speed = 58.0
 detection_radius = 250.0

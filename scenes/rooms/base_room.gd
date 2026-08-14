@@ -5,6 +5,8 @@ signal room_cleared
 signal enemy_defeated
 signal exit_entered(door_offer: Dictionary)
 
+const MIN_INITIAL_ENEMY_DISTANCE := 440.0
+
 @export_category("Room Geometry")
 @export var room_width := 18
 @export var room_height := 14
@@ -19,6 +21,8 @@ signal exit_entered(door_offer: Dictionary)
 
 var remaining_enemies := 0
 var enemy_pack_id := ""
+var enemy_health_multiplier := 1.0
+var enemy_damage_multiplier := 1.0
 
 
 func _ready() -> void:
@@ -104,20 +108,61 @@ func _register_existing_enemies() -> void:
 func register_enemy(enemy: Node) -> void:
 	if not enemy.has_signal("died"):
 		return
+	_apply_enemy_progression(enemy)
 	var death_callback := Callable(self, "_on_enemy_died")
 	if not enemy.is_connected("died", death_callback):
 		enemy.connect("died", death_callback)
 	remaining_enemies += 1
 
 
-func install_enemy_pack(pack_scene: PackedScene, pack_id: String) -> Node:
+func install_enemy_pack(
+	pack_scene: PackedScene,
+	pack_id: String,
+	health_multiplier: float = 1.0,
+	damage_multiplier: float = 1.0
+) -> Node:
+	enemy_health_multiplier = maxf(1.0, health_multiplier)
+	enemy_damage_multiplier = maxf(1.0, damage_multiplier)
 	var pack := pack_scene.instantiate()
 	$Enemies.add_child(pack)
 	enemy_pack_id = pack_id
+	_spread_initial_enemies(pack)
 	for enemy: Node in get_tree().get_nodes_in_group("enemies"):
 		if pack.is_ancestor_of(enemy):
 			register_enemy(enemy)
 	return pack
+
+
+func _spread_initial_enemies(pack: Node) -> void:
+	var enemies: Array[Node2D] = []
+	for enemy: Node in get_tree().get_nodes_in_group("enemies"):
+		if pack.is_ancestor_of(enemy) and enemy is Node2D:
+			enemies.append(enemy as Node2D)
+	var safe_positions: Array[Vector2] = []
+	for row in range(1, room_height - 1):
+		for column in range(1, room_width - 1):
+			var candidate := grid_to_screen(Vector2(column, row))
+			var offset := candidate - player_spawn_position
+			var isometric_distance := Vector2(offset.x, offset.y * 2.0).length()
+			if isometric_distance >= MIN_INITIAL_ENEMY_DISTANCE:
+				safe_positions.append(candidate)
+	safe_positions.shuffle()
+	for index in range(mini(enemies.size(), safe_positions.size())):
+		enemies[index].position = safe_positions[index]
+
+
+func _apply_enemy_progression(enemy: Node) -> void:
+	if enemy.has_meta("room_progression_applied"):
+		return
+	enemy.set_meta("room_progression_applied", true)
+	var scaled_health := float(enemy.get("max_health")) * enemy_health_multiplier
+	enemy.set("max_health", scaled_health)
+	enemy.set("current_health", scaled_health)
+	var health_bar := enemy.get_node_or_null("HealthBar") as ProgressBar
+	if health_bar != null:
+		health_bar.max_value = scaled_health
+		health_bar.value = scaled_health
+	enemy.set("attack_damage", float(enemy.get("attack_damage")) * enemy_damage_multiplier)
 
 
 func _on_enemy_died(_enemy: Node2D) -> void:
