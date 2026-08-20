@@ -120,17 +120,14 @@ func _multiply_enemy_property(property_name: String, multiplier: float) -> void:
 
 
 func _apply_elite() -> void:
-	var enemies := _enemies()
-	if enemies.is_empty():
-		return
-	var elite: Node = enemies[random.randi_range(0, enemies.size() - 1)]
-	elite.set("max_health", float(elite.get("max_health")) * 2.0)
-	elite.set("current_health", float(elite.get("current_health")) * 2.0)
-	elite.set("attack_damage", float(elite.get("attack_damage")) * 1.5)
-	(elite.get_node("HealthBar") as ProgressBar).max_value = float(elite.get("max_health"))
-	(elite.get_node("HealthBar") as ProgressBar).value = float(elite.get("current_health"))
-	(elite.get_node("NameLabel") as Label).add_theme_color_override("font_color", Color(1.0, 0.72, 0.12))
-	elite.call("set_element_tint", Color(1.0, 0.76, 0.22))
+	for enemy: Node in _enemies():
+		enemy.set("max_health", float(enemy.get("max_health")) * 2.0)
+		enemy.set("current_health", float(enemy.get("current_health")) * 2.0)
+		enemy.set("attack_damage", float(enemy.get("attack_damage")) * 1.5)
+		(enemy.get_node("HealthBar") as ProgressBar).max_value = float(enemy.get("max_health"))
+		(enemy.get_node("HealthBar") as ProgressBar).value = float(enemy.get("current_health"))
+		(enemy.get_node("NameLabel") as Label).add_theme_color_override("font_color", Color(1.0, 0.72, 0.12))
+		enemy.call("set_element_tint", Color(1.0, 0.76, 0.22))
 
 
 func _on_frenzy_enemy_died(_dead_enemy: Node2D) -> void:

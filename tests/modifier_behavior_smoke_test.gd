@@ -25,6 +25,21 @@ func _run_test() -> void:
 	assert(float(player.get("room_healing_multiplier")) == 0.5)
 	assert(float(player.get("sharp_wall_damage")) == 5.0)
 
+	var elite_enemies := get_nodes_in_group("enemies")
+	var elite_base_stats: Array[Dictionary] = []
+	for elite_enemy: Node in elite_enemies:
+		elite_base_stats.append({
+			"health": float(elite_enemy.get("max_health")),
+			"damage": float(elite_enemy.get("attack_damage")),
+		})
+	modifiers.append(_add_modifier(room, "elite"))
+	await process_frame
+	await process_frame
+	for index: int in elite_enemies.size():
+		var elite_enemy := elite_enemies[index] as Node
+		assert(float(elite_enemy.get("max_health")) == elite_base_stats[index]["health"] * 2.0)
+		assert(float(elite_enemy.get("attack_damage")) == elite_base_stats[index]["damage"] * 1.5)
+
 	var base_health := float(enemy.get("max_health"))
 	var base_damage := float(enemy.get("attack_damage"))
 	var base_speed := float(enemy.get("move_speed"))

@@ -81,6 +81,54 @@ layout_mode = 2
 theme_override_constants/separation = 28
 alignment = 1
 
+[node name="CheatPanel" type="VBoxContainer" parent="Overlay/Center/Content/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Title" type="Label" parent="Overlay/Center/Content/Layout/CheatPanel"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.48, 0.32, 1)
+text = "ЧИТЫ — НАСТРОЙКА СЛЕДУЮЩЕЙ КОМНАТЫ"
+horizontal_alignment = 1
+
+[node name="Controls" type="HBoxContainer" parent="Overlay/Center/Content/Layout/CheatPanel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="RoomLabel" type="Label" parent="Overlay/Center/Content/Layout/CheatPanel/Controls"]
+layout_mode = 2
+text = "Комната:"
+
+[node name="RoomRarity" type="OptionButton" parent="Overlay/Center/Content/Layout/CheatPanel/Controls"]
+custom_minimum_size = Vector2(130, 36)
+layout_mode = 2
+
+[node name="PackLabel" type="Label" parent="Overlay/Center/Content/Layout/CheatPanel/Controls"]
+layout_mode = 2
+text = "Пак:"
+
+[node name="EnemyPack" type="OptionButton" parent="Overlay/Center/Content/Layout/CheatPanel/Controls"]
+custom_minimum_size = Vector2(210, 36)
+layout_mode = 2
+
+[node name="ModifiersLabel" type="Label" parent="Overlay/Center/Content/Layout/CheatPanel/Controls"]
+layout_mode = 2
+text = "Модификаторы:"
+
+[node name="Modifiers" type="MenuButton" parent="Overlay/Center/Content/Layout/CheatPanel/Controls"]
+custom_minimum_size = Vector2(125, 36)
+layout_mode = 2
+text = "НЕТ"
+
+[node name="LootLabel" type="Label" parent="Overlay/Center/Content/Layout/CheatPanel/Controls"]
+layout_mode = 2
+text = "Лут:"
+
+[node name="LootRarity" type="OptionButton" parent="Overlay/Center/Content/Layout/CheatPanel/Controls"]
+custom_minimum_size = Vector2(145, 36)
+layout_mode = 2
+
 [node name="Stats" type="GridContainer" parent="Overlay/Center/Content/Layout/TopInfo"]
 layout_mode = 2
 theme_override_constants/h_separation = 12

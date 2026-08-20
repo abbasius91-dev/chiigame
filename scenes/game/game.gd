@@ -54,6 +54,7 @@ func _ready() -> void:
 	room_transition.connect("transition_cancelled", _on_transition_cancelled)
 	room_transition.connect("item_drop_requested", _on_item_drop_requested)
 	room_transition.connect("purchase_requested", _on_purchase_requested)
+	room_transition.connect("cheat_offer_changed", _on_cheat_offer_changed)
 	room_transition.connect("exit_to_main_menu_requested", _on_exit_to_main_menu_requested)
 	_connect_active_room()
 	_install_enemy_pack(active_room, EnemyPackDb.START_PACK_ID)
@@ -209,6 +210,10 @@ func _on_room_exit_entered(door_offer: Dictionary) -> void:
 	)
 
 
+func _on_cheat_offer_changed(door_offer: Dictionary) -> void:
+	pending_door_offer = door_offer.duplicate(true)
+
+
 func _on_item_drop_requested(
 	source_kind: String,
 	source_key: Variant,
@@ -283,9 +288,9 @@ func _change_room(room_id: String) -> void:
 	_connect_active_room()
 	_install_enemy_pack(active_room, _get_pending_enemy_pack_id())
 	_apply_room_modifiers(active_room, _get_pending_modifier_ids())
-	current_room_loot_rarity_id = String(DOOR_TO_ITEM_RARITY.get(
-		String(pending_door_offer.get("rarity_id", "gray")),
-		"common"
+	current_room_loot_rarity_id = String(pending_door_offer.get(
+		"loot_rarity_id",
+		DOOR_TO_ITEM_RARITY.get(String(pending_door_offer.get("rarity_id", "gray")), "common")
 	))
 	_configure_active_room_routes()
 

@@ -6,6 +6,7 @@ signal exit_to_main_menu_requested
 signal transition_cancelled
 signal item_drop_requested(source_kind: String, source_key: Variant, target_kind: String, target_key: Variant)
 signal purchase_requested(item_id: String)
+signal cheat_offer_changed(door_offer: Dictionary)
 
 const ItemDb := preload("res://scenes/items/item_database.gd")
 const DragSlot := preload("res://scenes/ui/inventory_drag_slot.gd")
@@ -15,6 +16,8 @@ const EQUIPMENT_SLOTS: Array[String] = [
 	"head", "necklace", "auto_attack", "chest", "off_hand", "active_attack", "hands", "legs", "ring_left", "ring_right"
 ]
 const RARITY_NAMES := {"gray": "СЕРАЯ", "blue": "СИНЯЯ", "purple": "ФИОЛЕТОВАЯ", "gold": "ЗОЛОТАЯ"}
+const DOOR_RARITY_IDS: Array[String] = ["gray", "blue", "purple", "gold"]
+const LOOT_RARITY_NAMES := {"common": "ОБЫЧНЫЙ", "quality": "КАЧЕСТВЕННЫЙ", "rare": "РЕДКИЙ", "epic": "ЭПИЧЕСКИЙ"}
 const ITEM_RARITY_COLORS := {
 	"common": Color(0.58, 0.61, 0.64),
 	"quality": Color(0.22, 0.52, 0.95),
@@ -27,6 +30,9 @@ const TOOLTIP_GREEN := Color(0.35, 0.9, 0.42)
 var destination_room_id := ""
 var current_inventory_state: Dictionary = {}
 var current_character_stats: Dictionary = {}
+var current_door_offer: Dictionary = {}
+var cheat_pack_ids: Array[String] = []
+var cheat_modifier_ids: Array[String] = []
 
 @onready var overlay: Control = $Overlay
 @onready var enemies_value: Label = $Overlay/Center/Content/Layout/TopInfo/Stats/EnemiesValue
@@ -39,10 +45,42 @@ var current_character_stats: Dictionary = {}
 @onready var consumable_target: Button = $Overlay/Center/Content/Layout/MainColumns/Details/ConsumableTarget
 @onready var gold_value: Label = $Overlay/Center/Content/Layout/MainColumns/ShopPanel/GoldValue
 @onready var sell_target: Button = $Overlay/Center/Content/Layout/MainColumns/ShopPanel/SellTarget
+@onready var cheat_room_rarity: OptionButton = $Overlay/Center/Content/Layout/CheatPanel/Controls/RoomRarity
+@onready var cheat_enemy_pack: OptionButton = $Overlay/Center/Content/Layout/CheatPanel/Controls/EnemyPack
+@onready var cheat_modifiers: MenuButton = $Overlay/Center/Content/Layout/CheatPanel/Controls/Modifiers
+@onready var cheat_loot_rarity: OptionButton = $Overlay/Center/Content/Layout/CheatPanel/Controls/LootRarity
 
 
 func _ready() -> void:
+	_setup_cheat_controls()
 	overlay.hide()
+
+
+func _setup_cheat_controls() -> void:
+	for rarity_id: String in DOOR_RARITY_IDS:
+		cheat_room_rarity.add_item(String(RARITY_NAMES[rarity_id]))
+		cheat_room_rarity.set_item_metadata(cheat_room_rarity.item_count - 1, rarity_id)
+	for rarity_id: String in ItemDb.RARITY_IDS:
+		cheat_loot_rarity.add_item(String(LOOT_RARITY_NAMES[rarity_id]))
+		cheat_loot_rarity.set_item_metadata(cheat_loot_rarity.item_count - 1, rarity_id)
+	cheat_pack_ids.assign(EnemyPackDb.get_pack_scenes().keys())
+	cheat_pack_ids.sort()
+	for pack_id: String in cheat_pack_ids:
+		var info := EnemyPackDb.get_pack_info(pack_id)
+		cheat_enemy_pack.add_item("%s  ★%d" % [info.get("name", pack_id), info.get("difficulty", 1)])
+		cheat_enemy_pack.set_item_metadata(cheat_enemy_pack.item_count - 1, pack_id)
+	cheat_modifier_ids.assign(ModifierDb.get_modifier_scenes().keys())
+	cheat_modifier_ids.sort_custom(func(a: String, b: String) -> bool:
+		return String(ModifierDb.get_modifier_info(a).get("name", a)) < String(ModifierDb.get_modifier_info(b).get("name", b))
+	)
+	var popup := cheat_modifiers.get_popup()
+	popup.hide_on_checkable_item_selection = false
+	for modifier_id: String in cheat_modifier_ids:
+		popup.add_check_item(String(ModifierDb.get_modifier_info(modifier_id).get("name", modifier_id)))
+	cheat_room_rarity.item_selected.connect(_on_cheat_room_rarity_selected)
+	cheat_enemy_pack.item_selected.connect(_on_cheat_enemy_pack_selected)
+	cheat_loot_rarity.item_selected.connect(_on_cheat_loot_rarity_selected)
+	popup.index_pressed.connect(_on_cheat_modifier_pressed)
 
 
 func show_transition(
@@ -52,14 +90,77 @@ func show_transition(
 	inventory_state: Dictionary,
 	character_stats: Dictionary
 ) -> void:
+	current_door_offer = door_offer.duplicate(true)
+	if not current_door_offer.has("loot_rarity_id"):
+		current_door_offer["loot_rarity_id"] = {"gray": "common", "blue": "quality", "purple": "rare", "gold": "epic"}.get(
+			String(current_door_offer.get("rarity_id", "gray")), "common"
+		)
 	destination_room_id = String(door_offer.get("destination_room_id", ""))
 	enemies_value.text = str(enemies_killed)
 	rooms_value.text = str(rooms_cleared)
-	_update_door_choice(door_offer)
+	_sync_cheat_controls()
+	_update_door_choice(current_door_offer)
 	update_inventory(inventory_state)
 	update_character_stats(character_stats)
 	overlay.show()
 	get_tree().paused = true
+
+
+func _sync_cheat_controls() -> void:
+	_select_option_by_metadata(cheat_room_rarity, String(current_door_offer.get("rarity_id", "gray")))
+	_select_option_by_metadata(cheat_enemy_pack, String(current_door_offer.get("enemy_pack_id", "")))
+	_select_option_by_metadata(cheat_loot_rarity, String(current_door_offer.get("loot_rarity_id", "common")))
+	var selected_modifiers: Array = current_door_offer.get("modifier_ids", [])
+	var popup := cheat_modifiers.get_popup()
+	for index: int in cheat_modifier_ids.size():
+		popup.set_item_checked(index, cheat_modifier_ids[index] in selected_modifiers)
+	_update_modifier_button_text()
+
+
+func _select_option_by_metadata(option: OptionButton, value: String) -> void:
+	for index: int in option.item_count:
+		if String(option.get_item_metadata(index)) == value:
+			option.select(index)
+			return
+
+
+func _on_cheat_room_rarity_selected(index: int) -> void:
+	current_door_offer["rarity_id"] = String(cheat_room_rarity.get_item_metadata(index))
+	_emit_cheat_offer()
+
+
+func _on_cheat_enemy_pack_selected(index: int) -> void:
+	var pack_id := String(cheat_enemy_pack.get_item_metadata(index))
+	current_door_offer["enemy_pack_id"] = pack_id
+	current_door_offer["difficulty_stars"] = int(EnemyPackDb.get_pack_info(pack_id).get("difficulty", 1))
+	_emit_cheat_offer()
+
+
+func _on_cheat_loot_rarity_selected(index: int) -> void:
+	current_door_offer["loot_rarity_id"] = String(cheat_loot_rarity.get_item_metadata(index))
+	_emit_cheat_offer()
+
+
+func _on_cheat_modifier_pressed(index: int) -> void:
+	var popup := cheat_modifiers.get_popup()
+	popup.set_item_checked(index, not popup.is_item_checked(index))
+	var selected: Array[String] = []
+	for modifier_index: int in cheat_modifier_ids.size():
+		if popup.is_item_checked(modifier_index):
+			selected.append(cheat_modifier_ids[modifier_index])
+	current_door_offer["modifier_ids"] = selected
+	_update_modifier_button_text()
+	_emit_cheat_offer()
+
+
+func _update_modifier_button_text() -> void:
+	var amount := (current_door_offer.get("modifier_ids", []) as Array).size()
+	cheat_modifiers.text = "НЕТ" if amount == 0 else "ВЫБРАНО: %d" % amount
+
+
+func _emit_cheat_offer() -> void:
+	_update_door_choice(current_door_offer)
+	cheat_offer_changed.emit(current_door_offer.duplicate(true))
 
 
 func _update_door_choice(door_offer: Dictionary) -> void:
