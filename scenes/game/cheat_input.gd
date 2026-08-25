@@ -13,6 +13,8 @@ func _input(event: InputEvent) -> void:
 		_toggle_cheat_pause()
 		get_viewport().set_input_as_handled()
 		return
+	if event.unicode <= 0:
+		return
 	var typed_character := String.chr(event.unicode).to_upper()
 	if typed_character.length() != 1 or not typed_character in "ABCDEFGHIJKLMNOPQRSTUVWXYZ":
 		input_buffer = ""
