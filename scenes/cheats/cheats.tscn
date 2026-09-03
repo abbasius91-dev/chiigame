@@ -1,0 +1,95 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/cheats/cheats.gd" id="1_script"]
+
+[sub_resource type="StyleBoxFlat" id="PausePanel"]
+bg_color = Color(0.055, 0.058, 0.062, 0.99)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.52, 0.46, 0.3, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+content_margin_left = 28.0
+content_margin_top = 24.0
+content_margin_right = 28.0
+content_margin_bottom = 24.0
+
+[node name="Cheats" type="CanvasLayer"]
+process_mode = 3
+layer = 80
+script = ExtResource("1_script")
+
+[node name="Overlay" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dimmer" type="ColorRect" parent="Overlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.01, 0.012, 0.018, 0.78)
+
+[node name="Center" type="CenterContainer" parent="Overlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Overlay/Center"]
+custom_minimum_size = Vector2(480, 300)
+layout_mode = 2
+theme_override_styles/panel = SubResource("PausePanel")
+
+[node name="Layout" type="VBoxContainer" parent="Overlay/Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="Overlay/Center/Panel/Layout"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.78, 0.42, 1)
+theme_override_font_sizes/font_size = 28
+text = "ПАУЗА"
+horizontal_alignment = 1
+
+[node name="CheatLabel" type="Label" parent="Overlay/Center/Panel/Layout"]
+layout_mode = 2
+text = "Выберите чит:"
+
+[node name="CheatSelect" type="OptionButton" parent="Overlay/Center/Panel/Layout"]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+
+[node name="Execute" type="Button" parent="Overlay/Center/Panel/Layout"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.55, 0.34, 1)
+theme_override_font_sizes/font_size = 18
+text = "ПРИМЕНИТЬ ЧИТ"
+
+[node name="Status" type="Label" parent="Overlay/Center/Panel/Layout"]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.48, 0.9, 0.5, 1)
+horizontal_alignment = 1
+
+[node name="Continue" type="Button" parent="Overlay/Center/Panel/Layout"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+text = "ПРОДОЛЖИТЬ (ESC)"
+
+[connection signal="pressed" from="Overlay/Center/Panel/Layout/Execute" to="." method="_on_execute_pressed"]
+[connection signal="pressed" from="Overlay/Center/Panel/Layout/Continue" to="." method="_on_continue_pressed"]

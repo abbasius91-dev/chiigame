@@ -103,6 +103,7 @@ var sharp_wall_damage := 0.0
 
 @onready var vision_light: PointLight2D = $VisionLight
 @onready var damage_feedback: DamageFeedback = $DamageFeedback
+@onready var character_sprite: AnimatedSprite2D = $CharacterSprite
 
 
 func _ready() -> void:
@@ -197,15 +198,31 @@ func _physics_process(delta: float) -> void:
 
 func _update_visual_state() -> void:
 	z_index = int(global_position.y)
+	# Until dedicated vertical sprites are ready, the same animation serves both
+	# horizontal directions. Negative X scale mirrors it for left-facing motion.
+	var horizontal_scale := -0.55 if facing.x < 0.0 else 0.55
+	character_sprite.flip_h = false
+	character_sprite.modulate = Color(0.45, 0.45, 0.48, 1.0) if is_dead else Color.WHITE
+	character_sprite.position = Vector2(0.0, -30.0)
+	character_sprite.scale = Vector2(horizontal_scale, 0.55)
+	if is_dead:
+		character_sprite.pause()
+		character_sprite.frame = 0
+	elif velocity.length_squared() <= 1.0:
+		var idle_wave := sin(float(Time.get_ticks_msec()) * 0.001 * TAU * 0.8)
+		character_sprite.position.y -= idle_wave * 0.25
+		character_sprite.scale.y += idle_wave * 0.003
+		character_sprite.speed_scale = 1.0
+		if character_sprite.animation != &"idle" or not character_sprite.is_playing():
+			character_sprite.play(&"idle")
+	else:
+		character_sprite.speed_scale = 1.65 if dash_time_left > 0.0 else 1.0
+		if character_sprite.animation != &"run" or not character_sprite.is_playing():
+			character_sprite.play(&"run")
 	queue_redraw()
 
 
 func _draw() -> void:
-	_draw_ellipse(Vector2(0, 13), Vector2(17, 7), Color(0.0, 0.0, 0.0, 0.35))
-	var body_color := Color(0.2, 0.62, 0.86) if not is_dead else Color(0.22, 0.22, 0.24)
-	draw_circle(Vector2.ZERO, 15.0, body_color)
-	draw_circle(Vector2(-4, -5), 5.0, Color(0.48, 0.82, 1.0))
-	draw_line(Vector2.ZERO, facing * 21.0, Color(0.95, 0.9, 0.55), 4.0, true)
 	if active_attack_visual_time > 0.0:
 		_draw_isometric_attack_range(active_attack_visual_radius, active_attack_visual_color)
 	if auto_attack_visual_time > 0.0:
