@@ -1,0 +1,117 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/characters/enemies/skeleton_archer/skeleton_archer_atlas_v1.png" id="1_ol4fl"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5qrkt"]
+atlas = ExtResource("1_ol4fl")
+region = Rect2(64, 757, 284, 280)
+margin = Rect2(64, 58, 78, 82)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_scht5"]
+atlas = ExtResource("1_ol4fl")
+region = Rect2(377, 743, 345, 292)
+margin = Rect2(15, 46, 17, 70)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mc6kr"]
+atlas = ExtResource("1_ol4fl")
+region = Rect2(737, 724, 349, 338)
+margin = Rect2(13, 0, 13, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_681i3"]
+atlas = ExtResource("1_ol4fl")
+region = Rect2(1087, 745, 301, 321)
+margin = Rect2(1, 17, 61, 41)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wf032"]
+atlas = ExtResource("1_ol4fl")
+region = Rect2(0, 17, 362, 344)
+margin = Rect2(0, -6, 0, 18)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_n8c62"]
+atlas = ExtResource("1_ol4fl")
+region = Rect2(369, 15, 355, 344)
+margin = Rect2(7, -6, 7, 18)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uopxc"]
+atlas = ExtResource("1_ol4fl")
+region = Rect2(725, 9, 353, 350)
+margin = Rect2(1, -12, 9, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bmaan"]
+atlas = ExtResource("1_ol4fl")
+region = Rect2(1093, 82, 305, 277)
+margin = Rect2(7, 61, 57, 85)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nb2av"]
+atlas = ExtResource("1_ol4fl")
+region = Rect2(0, 417, 336, 304)
+margin = Rect2(0, 34, 26, 58)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1m3c5"]
+atlas = ExtResource("1_ol4fl")
+region = Rect2(371, 364, 353, 341)
+margin = Rect2(9, -3, 9, 21)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cphpd"]
+atlas = ExtResource("1_ol4fl")
+region = Rect2(725, 371, 355, 326)
+margin = Rect2(1, 12, 7, 36)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hhmkh"]
+atlas = ExtResource("1_ol4fl")
+region = Rect2(1099, 416, 322, 281)
+margin = Rect2(13, 57, 40, 81)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5qrkt")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_scht5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mc6kr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_681i3")
+}],
+"loop": 0,
+"name": &"bow",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wf032")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_n8c62")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_uopxc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bmaan")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nb2av")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1m3c5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cphpd")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hhmkh")
+}],
+"loop": 1,
+"name": &"walk",
+"speed": 8.0
+}]

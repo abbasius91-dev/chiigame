@@ -5,19 +5,19 @@
 [node name="DungeonTorches" type="Node2D"]
 
 [node name="TorchLeft1" parent="." instance=ExtResource("1_torch")]
-position = Vector2(-504, 188)
+position = Vector2(-480, -352)
 
 [node name="TorchLeft2" parent="." instance=ExtResource("1_torch")]
-position = Vector2(-336, 104)
+position = Vector2(-160, -352)
 
 [node name="TorchLeft3" parent="." instance=ExtResource("1_torch")]
-position = Vector2(-168, 20)
+position = Vector2(160, -352)
 
 [node name="TorchRight1" parent="." instance=ExtResource("1_torch")]
-position = Vector2(216, 44)
+position = Vector2(480, -352)
 
 [node name="TorchRight2" parent="." instance=ExtResource("1_torch")]
-position = Vector2(336, 104)
+position = Vector2(-480, 352)
 
 [node name="TorchRight3" parent="." instance=ExtResource("1_torch")]
-position = Vector2(648, 260)
+position = Vector2(480, 352)

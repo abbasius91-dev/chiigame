@@ -1,0 +1,17 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/catalog_enemy.tscn" id="1_base"]
+[ext_resource type="Script" path="res://scenes/enemies/types/skeleton_archer/skeleton_archer.gd" id="2_script"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/types/skeleton_archer/skeleton_archer_visual.tscn" id="3_visual"]
+
+[node name="SkeletonArcher" instance=ExtResource("1_base")]
+script = ExtResource("2_script")
+enemy_id = "skeleton_archer"
+enemy_display_name = "Скелет-лучник"
+max_health = 42.0
+attack_damage = 1.0
+move_speed = 45.0
+attack_radius = 220.0
+behavior = "ranged"
+
+[node name="SkeletonVisual" parent="." instance=ExtResource("3_visual")]

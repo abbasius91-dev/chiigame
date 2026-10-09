@@ -1,6 +1,6 @@
 [gd_scene load_steps=13 format=3]
 
-[ext_resource type="PackedScene" path="res://scenes/rooms/start_room.tscn" id="1_room"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/types/start_room/start_room.tscn" id="1_room"]
 [ext_resource type="Script" path="res://scenes/game/game.gd" id="2_game_script"]
 [ext_resource type="PackedScene" path="res://scenes/ui/reward_selection.tscn" id="3_rewards"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="4_player"]
@@ -78,7 +78,7 @@ mouse_filter = 2
 color = Color(0.025, 0.028, 0.035, 1)
 
 [node name="Player" parent="." instance=ExtResource("4_player")]
-position = Vector2(736, 710)
+position = Vector2(640, 350)
 
 [node name="RoomContainer" type="Node2D" parent="."]
 

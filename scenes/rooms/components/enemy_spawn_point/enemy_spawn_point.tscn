@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scenes/rooms/components/enemy_spawn_point/enemy_spawn_point.gd" id="1_script"]
+
+[node name="EnemySpawnPoint" type="Marker2D" groups=["enemy_spawn_points"]]
+script = ExtResource("1_script")
+gizmo_extents = 32.0

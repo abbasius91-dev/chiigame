@@ -1,0 +1,101 @@
+[gd_scene format=4 uid="uid://dsmrndrvesg1d"]
+
+[ext_resource type="PackedScene" path="res://scenes/rooms/base_room.tscn" id="1_base_room"]
+[ext_resource type="Script" uid="uid://cbinrrsiipj5l" path="res://scenes/rooms/types/start_room/start_room.gd" id="2_script"]
+[ext_resource type="Script" uid="uid://blfr5qqhy8rb7" path="res://scenes/rooms/components/enemy_spawn_point/enemy_spawn_point.gd" id="3_malcr"]
+[ext_resource type="PackedScene" path="res://scenes/enviroment/room_exit/room_exit.tscn" id="5_exit"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/types/start_room/start_room_layout.tscn" id="6_stone"]
+[ext_resource type="PackedScene" path="res://scenes/enviroment/prison_cell/prison_cell.tscn" id="7_cell"]
+[ext_resource type="PackedScene" path="res://scenes/enviroment/torture_rack/torture_rack.tscn" id="8_prop"]
+[ext_resource type="PackedScene" path="res://scenes/enviroment/torture_tools_table/torture_tools_table.tscn" id="9_prop"]
+[ext_resource type="PackedScene" path="res://scenes/enviroment/pillory/pillory.tscn" id="10_prop"]
+[ext_resource type="PackedScene" path="res://scenes/enviroment/wall_shackles/wall_shackles.tscn" id="11_prop"]
+[ext_resource type="PackedScene" path="res://scenes/enviroment/brazier/brazier.tscn" id="12_prop"]
+[ext_resource type="PackedScene" path="res://scenes/enviroment/dungeon_crate/dungeon_crate.tscn" id="13_prop"]
+[ext_resource type="PackedScene" path="res://scenes/enviroment/dungeon_barrel/dungeon_barrel.tscn" id="14_prop"]
+[ext_resource type="PackedScene" path="res://scenes/enviroment/jailer_desk/jailer_desk.tscn" id="15_desk"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/types/jailer/jailer.tscn" id="16_jailer"]
+
+[node name="StartRoom" unique_id=901413072 instance=ExtResource("1_base_room")]
+script = ExtResource("2_script")
+
+[node name="LocationOutline" type="CollisionPolygon2D" parent="Boundaries" index="0" unique_id=907627257]
+build_mode = 1
+polygon = PackedVector2Array(576, -448, 576, 448, -576, 448, -576, 128, -960, 128, -960, 320, -1600, 320, -1600, -320, -960, -320, -960, -128, -576, -128, -576, -448)
+
+[node name="EnemySpawnPoint" type="Marker2D" parent="SpawnPoints" index="0" unique_id=2093051555]
+position = Vector2(-1100, 170)
+script = ExtResource("3_malcr")
+metadata/_custom_type_script = "uid://blfr5qqhy8rb7"
+
+[node name="EnemySpawnPoint2" type="Marker2D" parent="SpawnPoints" index="1" unique_id=1045697006]
+position = Vector2(-267, 423)
+script = ExtResource("3_malcr")
+metadata/_custom_type_script = "uid://blfr5qqhy8rb7"
+
+[node name="EnemySpawnPoint3" type="Marker2D" parent="SpawnPoints" index="2" unique_id=884005622]
+position = Vector2(-498, -350)
+script = ExtResource("3_malcr")
+metadata/_custom_type_script = "uid://blfr5qqhy8rb7"
+
+[node name="NorthExit" parent="Exits" index="0" unique_id=1659617779 instance=ExtResource("5_exit")]
+position = Vector2(-1348, -321)
+
+[node name="EastExit" parent="Exits" index="1" unique_id=659578184 instance=ExtResource("5_exit")]
+position = Vector2(-1346, 320)
+
+[node name="DungeonStone" parent="." index="6" unique_id=1122426892 instance=ExtResource("6_stone")]
+
+[node name="Walls" parent="DungeonStone" index="1" unique_id=83315337]
+tile_map_data = PackedByteArray("AAAAAP7/AAABAAAAAAAAAP//AAABAAEAAAAAAA4AAAABAAEAACAAAA8AAAABAAAAACABAP7/AAACAAAAAAABAP//AAACAAEAAAABAA4AAAACAAEAACABAA8AAAACAAAAACACAP7/AAADAAAAAAACAP//AAADAAEAAAACAA4AAAADAAEAACACAA8AAAADAAAAACADAP7/AAAEAAAAAAADAP//AAAEAAEAAAADAA4AAAAEAAEAACADAA8AAAAEAAAAACAEAP7/AAAFAAAAAAAEAP//AAAFAAEAAAAEAA4AAAAFAAEAACAEAA8AAAAFAAAAACAFAP7/AAAGAAAAAAAFAP//AAAGAAEAAAAFAA4AAAAGAAEAACAFAA8AAAAGAAAAACAGAP7/AAAHAAAAAAAGAP//AAAHAAEAAAAGAA4AAAAHAAEAACAGAA8AAAAHAAAAACAHAP7/AAAHAAAAABAHAP//AAAHAAEAABAHAA4AAAAHAAEAADAHAA8AAAAHAAAAADAIAA4AAAAGAAEAADAIAA8AAAAGAAAAADAJAA4AAAAFAAEAADAJAA8AAAAFAAAAADAKAP7/AAAEAAAAABAKAP//AAAEAAEAABAKAA4AAAAEAAEAADAKAA8AAAAEAAAAADALAP7/AAADAAAAABALAP//AAADAAEAABALAA4AAAADAAEAADALAA8AAAADAAAAADAMAP7/AAACAAAAABAMAP//AAACAAEAABAMAA4AAAACAAEAADAMAA8AAAACAAAAADANAP7/AAABAAAAABANAP//AAABAAEAABANAA4AAAABAAEAADANAA8AAAABAAAAADAOAP7/AAABAAAAAAAOAP//AAABAAEAAAAOAA4AAAABAAEAACAOAA8AAAABAAAAACAPAP7/AAACAAAAAAAPAP//AAACAAEAAAAPAA4AAAACAAEAACAPAA8AAAACAAAAACAQAP7/AAADAAAAAAAQAP//AAADAAEAAAAQAA4AAAADAAEAACAQAA8AAAADAAAAACARAP7/AAAEAAAAAAARAP//AAAEAAEAAAARAA4AAAAEAAEAACARAA8AAAAEAAAAACD//wAAAAAAAAIAAAASAAAAAAAAAAIAABD//wEAAAAAAAMAAAASAAEAAAAAAAMAABD//wIAAAAAAAQAAAASAAIAAAAAAAQAABD//wMAAQABAAAAAAASAAMAAAAAAAUAABD//wQAAQABAAEAAAASAAQAAAAAAAYAABASAAUAAAAAAAcAABASAAgAAAAAAAUAADD//wkAAQADAAAAAAASAAkAAAAAAAQAADD//woAAQADAAEAAAASAAoAAAAAAAMAADD//wsAAAAAAAIAACASAAsAAAAAAAIAADD//wwAAAAAAAIAAAASAAwAAAAAAAIAABD//w0AAAAAAAMAAAASAA0AAAAAAAMAABD///7/AAAAAAAAAAD/////AAAAAAEAAAD//w4AAAAAAAEAACD//w8AAAAAAAAAACASAP7/AAAAAAAAABASAP//AAAAAAEAABASAA4AAAAAAAEAADASAA8AAAAAAAAAADDw/wEAAAAGAAEAAADw/wAAAAAGAAAAAADv/wIAAAAAAAQAAADv/wMAAAAAAAUAAADv/wQAAAAAAAYAAADv/wUAAAAAAAcAAADv/wYAAAAAAAIAAADv/wcAAAAAAAMAAADv/wgAAAAAAAQAAADv/wkAAAAAAAUAAADv/woAAAAAAAYAAADw/wwAAAAGAAEAACDw/w0AAAAGAAAAACDv/wsAAAAAAAcAAADx/wEAAAAHAAEAAADx/wAAAAAHAAAAAADx/wwAAAAHAAEAACDx/w0AAAAHAAAAACDy/wEAAAABAAEAAADy/wAAAAABAAAAAADy/wwAAAABAAEAACDy/w0AAAABAAAAACDz/wEAAAACAAEAAADz/wAAAAACAAAAAADz/wwAAAACAAEAACDz/w0AAAACAAAAACD0/wEAAAADAAEAAAD0/wAAAAADAAAAAAD0/wwAAAADAAEAACD0/w0AAAADAAAAACD1/wEAAAAEAAEAAAD1/wAAAAAEAAAAAAD1/wwAAAAEAAEAACD1/w0AAAAEAAAAACD2/wEAAAAFAAEAAAD2/wAAAAAFAAAAAAD2/wwAAAAFAAEAACD2/w0AAAAFAAAAACD3/wEAAAAGAAEAAAD3/wAAAAAGAAAAAAD3/wwAAAAGAAEAACD3/w0AAAAGAAAAACD4/wEAAAAHAAEAAAD4/wAAAAAHAAAAAAD4/wwAAAAHAAEAACD4/w0AAAAHAAAAACD5/wEAAAABAAEAAAD5/wAAAAABAAAAAAD6/wIAAAAAAAQAABD6/wMAAQAAAAAAAAD6/wQAAQAAAAEAAAD6/wkAAQACAAAAAAD6/woAAQACAAEAAAD5/wwAAAABAAEAACD5/w0AAAABAAAAACD6/wsAAAAAAAcAABD7/wQAAAADAAEAAAD7/wMAAAADAAAAAAD7/wkAAAADAAEAACD7/woAAAADAAAAACD8/wQAAAAEAAEAAAD8/wMAAAAEAAAAAAD8/wkAAAAEAAEAACD8/woAAAAEAAAAACD9/wQAAAAFAAEAAAD9/wMAAAAFAAAAAAD9/wkAAAAFAAEAACD9/woAAAAFAAAAACD+/wQAAAAGAAEAAAD+/wMAAAAGAAAAAAD+/wkAAAAGAAEAACD+/woAAAAGAAAAACDv/wAAAAAAAAAAAADv/wEAAAAAAAEAAAD6/wAAAAAAAAAAABD6/wEAAAAAAAEAABDv/wwAAAAAAAEAACDv/w0AAAAAAAAAACD6/wwAAAAAAAEAADD6/w0AAAAAAAAAADAIAP7/AAAGAAAAABAIAP//AAAGAAEAABAJAP7/AAAFAAAAABAJAP//AAAFAAEAABASAAYAAAAAAAcAADASAAcAAAAAAAYAADA=")
+
+[node name="PrisonCell" parent="." index="8" unique_id=896978327 instance=ExtResource("7_cell")]
+
+[node name="Environment" type="Node2D" parent="." index="9" unique_id=1789713650]
+
+[node name="TortureRack" parent="Environment" index="0" unique_id=952188785 instance=ExtResource("8_prop")]
+position = Vector2(360, 220)
+
+[node name="ToolsTable" parent="Environment" index="1" unique_id=557836838 instance=ExtResource("9_prop")]
+position = Vector2(350, -260)
+
+[node name="Brazier" parent="Environment" index="2" unique_id=1293865090 instance=ExtResource("12_prop")]
+position = Vector2(465, -175)
+
+[node name="Pillory" parent="Environment" index="3" unique_id=1987135774 instance=ExtResource("10_prop")]
+position = Vector2(-380, 280)
+
+[node name="WallShackles" parent="Environment" index="4" unique_id=2054099943 instance=ExtResource("11_prop")]
+position = Vector2(-370, -438)
+
+[node name="WallShackles2" parent="Environment" index="5" unique_id=938662372 instance=ExtResource("11_prop")]
+position = Vector2(350, -438)
+
+[node name="Crate" parent="Environment" index="6" unique_id=291834491 instance=ExtResource("13_prop")]
+position = Vector2(440, 350)
+
+[node name="Crate2" parent="Environment" index="7" unique_id=118159269 instance=ExtResource("13_prop")]
+position = Vector2(-1450, -210)
+
+[node name="Barrel" parent="Environment" index="8" unique_id=831432725 instance=ExtResource("14_prop")]
+position = Vector2(-1510, -125)
+
+[node name="Barrel2" parent="Environment" index="9" unique_id=1885683079 instance=ExtResource("14_prop")]
+position = Vector2(-1490, 205)
+
+[node name="JailerDesk" parent="Environment" index="10" unique_id=1788644871 instance=ExtResource("15_desk")]
+position = Vector2(-1280, 0)
+rotation = -1.5661358
+
+[node name="RoomEnemies#Jailer" parent="." index="10" unique_id=1648171401 instance=ExtResource("16_jailer")]
+position = Vector2(-1418, 4.0000153)
+rotation = -0.004566432
+guard_post = true
+damage_taken_multiplier = 1.0
+roam_speed = 32.0
+roam_time_min = 1.2
+roam_time_max = 3.2
+detection_radius = 360.0
+attack_cooldown = 1.15
+
+[editable path="DungeonStone"]

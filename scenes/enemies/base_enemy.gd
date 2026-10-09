@@ -24,6 +24,12 @@ var room_last_rage := false
 var room_last_rage_active := false
 var received_slow_multiplier := 1.0
 var received_slow_time := 0.0
+var formation_angle := -PI * 0.5
+var formation_slot_index := 0
+var formation_slot_count := 1
+var knockback_velocity := Vector2.ZERO
+var knockback_time := 0.0
+var knockback_active := false
 
 @onready var health_bar: ProgressBar = $HealthBar
 @onready var name_label: Label = $NameLabel
@@ -39,6 +45,12 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	knockback_active = knockback_time > 0.0 and not is_dead
+	if knockback_active:
+		move_and_collide(knockback_velocity * minf(delta, knockback_time))
+		knockback_time = maxf(0.0, knockback_time - delta)
+		knockback_velocity = knockback_velocity.move_toward(Vector2.ZERO, 1200.0 * delta)
+		velocity = knockback_velocity
 	target_pulse_time += delta
 	received_slow_time = maxf(0.0, received_slow_time - delta)
 	if received_slow_time <= 0.0:
@@ -48,14 +60,21 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector2.ZERO
 		return
 
-	_update_visibility(isometric_distance_to_player())
-	z_index = int(global_position.y)
+	_update_visibility(distance_to_player())
 	if is_targeted:
 		queue_redraw()
 	if room_last_rage and not room_last_rage_active and current_health <= max_health * 0.3:
 		room_last_rage_active = true
 		set("move_speed", float(get("move_speed")) * 1.25)
 		set_element_tint(element_tint.lerp(Color(1.0, 0.2, 0.12), 0.45))
+
+
+func apply_knockback(direction: Vector2, strength: float, duration: float) -> void:
+	if is_dead:
+		return
+	knockback_velocity = direction.normalized() * strength
+	knockback_time = duration
+	knockback_active = true
 
 
 func take_damage(amount: float) -> void:
@@ -71,7 +90,11 @@ func take_damage(amount: float) -> void:
 		if is_instance_valid(player) and player.has_method("notify_enemy_defeated"):
 			player.call("notify_enemy_defeated")
 		died.emit(self)
-		queue_free()
+		_finish_death()
+
+
+func _finish_death() -> void:
+	queue_free()
 
 
 func set_targeted(value: bool) -> void:
@@ -79,11 +102,27 @@ func set_targeted(value: bool) -> void:
 	queue_redraw()
 
 
-func isometric_distance_to_player() -> float:
+func distance_to_player() -> float:
 	if not is_instance_valid(player):
 		return INF
-	var offset := player.global_position - global_position
-	return Vector2(offset.x, offset.y * 2.0).length()
+	return global_position.distance_to(player.global_position)
+
+
+func isometric_distance_to_player() -> float:
+	# Compatibility for older enemy scripts. Distances are top-down now.
+	return distance_to_player()
+
+
+func set_formation_slot(slot_index: int, slot_count: int) -> void:
+	formation_slot_index = maxi(0, slot_index)
+	formation_slot_count = maxi(1, slot_count)
+	formation_angle = -PI * 0.5 + TAU * float(formation_slot_index) / float(formation_slot_count)
+
+
+func get_formation_target(desired_radius: float) -> Vector2:
+	if not is_instance_valid(player):
+		return global_position
+	return player.global_position + Vector2.from_angle(formation_angle) * maxf(30.0, desired_radius)
 
 
 func draw_target_highlight() -> void:
@@ -93,7 +132,7 @@ func draw_target_highlight() -> void:
 	var points := PackedVector2Array()
 	for index in range(33):
 		var angle := TAU * float(index) / 32.0
-		points.append(Vector2(cos(angle) * (28.0 + pulse), sin(angle) * (14.0 + pulse * 0.5)))
+		points.append(Vector2.from_angle(angle) * (28.0 + pulse))
 	draw_polyline(points, Color(1.0, 0.76, 0.08), 5.0, true)
 	draw_polyline(points, Color(1.0, 0.95, 0.52), 2.0, true)
 	draw_colored_polygon(

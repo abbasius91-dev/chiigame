@@ -304,7 +304,7 @@ story.append(PageBreak())
 story.extend(section_title("2", "Создание новой комнаты", "Основа: scenes/rooms/base_room.tscn"))
 for n, text in enumerate([
     "Создать New Inherited Scene от base_room.tscn.",
-    "Сохранить сцену в scenes/rooms/ под уникальным именем.",
+    "Сохранить сцену в scenes/rooms/types/<имя>/<имя>.tscn.",
     "Настроить в Inspector размеры, изометрическую клетку, высоту стен, цвета и player_spawn_position.",
     "Добавить освещение в Torches.",
     "Оставить контейнер Enemies пустым: выбранный пак будет установлен во время игры.",
@@ -336,7 +336,7 @@ story.append(p("deal_damage_to_player(attack_damage)", CODE))
 story.append(p("Этот вызов важен: через него проходят огненные, морозные и будущие эффекты. Прямой вызов player.take_damage() обойдёт систему модификаторов."))
 
 story.append(p("Создание пака врагов", H1))
-story.append(p("Пример: scenes/rooms/layouts/zombie_pack_10.tscn"))
+story.append(p("Пример: scenes/rooms/layouts/orc_pack_10.tscn"))
 for n, text in enumerate([
     "Создать сцену с корневым Node2D.",
     "Добавить экземпляры нужных типов врагов.",

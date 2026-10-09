@@ -3,8 +3,8 @@ extends Node2D
 const MAIN_MENU_SCENE := "res://scenes/main_menu/main_menu.tscn"
 const ROOM_ORIGIN := Vector2(640, 350)
 const ROOM_SCENES := {
-	"dark-dangeon": preload("res://scenes/rooms/dark-dangeon.tscn"),
-	"dark-dangeon-2": preload("res://scenes/rooms/dark-dangeon-2.tscn"),
+	"dark-dangeon": preload("res://scenes/rooms/types/dark-dangeon/dark-dangeon.tscn"),
+	"dark-dangeon-2": preload("res://scenes/rooms/types/dark-dangeon-2/dark-dangeon-2.tscn"),
 }
 const ROOM_IDS: Array[String] = ["dark-dangeon", "dark-dangeon-2"]
 const ItemDb := preload("res://scenes/items/item_database.gd")
@@ -62,7 +62,7 @@ func _ready() -> void:
 	_on_player_health_changed(player.current_health, player.max_health)
 	_on_player_inventory_changed()
 	_update_room_counter()
-	_on_player_active_effects_changed(player.get_active_consumable_effects())
+	_on_player_active_effects_changed(player.get_active_effects())
 	_update_ability_cooldowns()
 
 
@@ -113,7 +113,7 @@ func _on_exit_to_main_menu_requested() -> void:
 
 func _on_transition_cancelled() -> void:
 	pending_door_offer.clear()
-	for room_exit: Node in active_room.get_node("Exits").get_children():
+	for room_exit: Node in active_room.call("get_room_exits"):
 		room_exit.call("reset_transition_request")
 
 
@@ -130,6 +130,7 @@ func _on_room_cleared() -> void:
 
 func _on_player_active_effects_changed(active_effects: Dictionary) -> void:
 	for child: Node in active_effects_container.get_children():
+		active_effects_container.remove_child(child)
 		child.queue_free()
 	var effect_icons := {
 		"healing_potion": "♥",
@@ -149,9 +150,19 @@ func _on_player_active_effects_changed(active_effects: Dictionary) -> void:
 		"fire_oil": "🔥⚔",
 	}
 	for effect_id: String in active_effects:
+		if effect_id == "immobilized":
+			var control_icon := TextureRect.new()
+			control_icon.texture = preload("res://assets/ui/effects/immobilized.svg")
+			control_icon.custom_minimum_size = Vector2(32, 32)
+			control_icon.tooltip_text = "Обездвижен — рывок снимает контроль"
+			active_effects_container.add_child(control_icon)
+			continue
 		var icon := Label.new()
 		icon.text = String(effect_icons.get(effect_id, "◆"))
 		icon.tooltip_text = String(ItemDb.get_item(effect_id).get("name", effect_id))
+		if effect_id == "slowed":
+			icon.text = "↓"
+			icon.tooltip_text = "Замедлен — рывок снимает контроль"
 		icon.add_theme_font_size_override("font_size", 28)
 		active_effects_container.add_child(icon)
 
@@ -307,7 +318,7 @@ func _update_room_counter() -> void:
 
 func _configure_active_room_routes() -> void:
 	var next_room_id := ROOM_IDS[random.randi_range(0, ROOM_IDS.size() - 1)]
-	var exits := active_room.get_node("Exits").get_children()
+	var exits: Array = active_room.call("get_room_exits")
 	var used_modifier_signatures: Array[String] = []
 	for exit_index in range(exits.size()):
 		var room_exit := exits[exit_index] as Node

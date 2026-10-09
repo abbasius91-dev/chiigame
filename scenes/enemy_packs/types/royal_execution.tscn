@@ -1,10 +1,10 @@
 [gd_scene load_steps=6 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/enemy_packs/enemy_pack.tscn" id="1_base"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/types/royal_executioner.tscn" id="2_enemy"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/types/shield_bearer.tscn" id="3_enemy"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/types/hound.tscn" id="4_enemy"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/types/ice_overseer.tscn" id="5_enemy"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/types/royal_executioner/royal_executioner.tscn" id="2_enemy"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/types/shield_bearer/shield_bearer.tscn" id="3_enemy"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/types/hound/hound.tscn" id="4_enemy"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/types/ice_overseer/ice_overseer.tscn" id="5_enemy"]
 
 [node name="RoyalExecution" instance=ExtResource("1_base")]
 pack_id = "royal_execution"

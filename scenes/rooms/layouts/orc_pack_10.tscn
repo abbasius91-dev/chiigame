@@ -1,0 +1,81 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/types/orc/orc.tscn" id="1_orc"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/types/skeleton_archer/skeleton_archer.tscn" id="2_archer"]
+
+[node name="OrcPack10" type="Node2D"]
+
+[node name="Orc01" parent="." instance=ExtResource("1_orc")]
+position = Vector2(0, 144)
+
+[node name="Orc02" parent="." instance=ExtResource("1_orc")]
+position = Vector2(192, 240)
+
+[node name="Orc03" parent="." instance=ExtResource("1_orc")]
+position = Vector2(384, 336)
+
+[node name="Orc04" parent="." instance=ExtResource("1_orc")]
+position = Vector2(480, 432)
+
+[node name="Orc05" parent="." instance=ExtResource("1_orc")]
+position = Vector2(-144, 264)
+
+[node name="Orc06" parent="." instance=ExtResource("1_orc")]
+position = Vector2(240, 456)
+
+[node name="Orc07" parent="." instance=ExtResource("1_orc")]
+position = Vector2(336, 552)
+
+[node name="Orc08" parent="." instance=ExtResource("1_orc")]
+position = Vector2(-336, 312)
+
+[node name="Orc09" parent="." instance=ExtResource("1_orc")]
+position = Vector2(-192, 432)
+
+[node name="Orc10" parent="." instance=ExtResource("1_orc")]
+position = Vector2(48, 552)
+
+[node name="BonusOrc01" parent="." instance=ExtResource("1_orc")]
+position = Vector2(0, 96)
+
+[node name="BonusOrc02" parent="." instance=ExtResource("1_orc")]
+position = Vector2(144, 168)
+
+[node name="BonusOrc03" parent="." instance=ExtResource("1_orc")]
+position = Vector2(288, 240)
+
+[node name="BonusOrc04" parent="." instance=ExtResource("1_orc")]
+position = Vector2(432, 312)
+
+[node name="BonusOrc05" parent="." instance=ExtResource("1_orc")]
+position = Vector2(576, 384)
+
+[node name="BonusSkeletonArcher01" parent="." instance=ExtResource("2_archer")]
+position = Vector2(-144, 168)
+
+[node name="BonusSkeletonArcher02" parent="." instance=ExtResource("2_archer")]
+position = Vector2(0, 240)
+
+[node name="BonusSkeletonArcher03" parent="." instance=ExtResource("2_archer")]
+position = Vector2(144, 312)
+
+[node name="BonusSkeletonArcher04" parent="." instance=ExtResource("2_archer")]
+position = Vector2(288, 384)
+
+[node name="BonusSkeletonArcher05" parent="." instance=ExtResource("2_archer")]
+position = Vector2(432, 456)
+
+[node name="BonusSkeletonArcher06" parent="." instance=ExtResource("2_archer")]
+position = Vector2(-288, 240)
+
+[node name="BonusSkeletonArcher07" parent="." instance=ExtResource("2_archer")]
+position = Vector2(-144, 312)
+
+[node name="BonusSkeletonArcher08" parent="." instance=ExtResource("2_archer")]
+position = Vector2(0, 384)
+
+[node name="BonusSkeletonArcher09" parent="." instance=ExtResource("2_archer")]
+position = Vector2(144, 456)
+
+[node name="BonusSkeletonArcher10" parent="." instance=ExtResource("2_archer")]
+position = Vector2(288, 528)

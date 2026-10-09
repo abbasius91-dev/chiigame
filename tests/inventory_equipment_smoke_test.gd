@@ -11,6 +11,7 @@ func _run_test() -> void:
 	var player_scene := load("res://scenes/player/player.tscn") as PackedScene
 	var player := player_scene.instantiate()
 	root.add_child(player)
+	player.get_node("OrbitingSword").set_physics_process(false)
 	await process_frame
 
 	var base_health := float(player.get("max_health"))
@@ -72,7 +73,7 @@ func _run_test() -> void:
 	poison_target.global_position = player.global_position
 	await process_frame
 	player.set("active_set_effects", {"auto_poison": true, "auto_poison_damage_ratio": 0.5, "auto_poison_duration": 10.0, "auto_poison_tick_interval": 1.0})
-	player.call("_perform_attack", 50.0, 100.0, Color.WHITE, 0.1, "auto")
+	player.call("_damage_attack_target", poison_target, 100.0, "auto")
 	var poison_effects: Dictionary = poison_target.get("damage_over_time_effects")
 	var poison_effect: Dictionary = poison_effects["poison"]
 	assert(float(poison_effect.get("damage_per_tick", 0.0)) == 5.0, "50% bonus damage over 10 one-second ticks must deal 5% attack damage per tick")
@@ -100,7 +101,7 @@ func _run_test() -> void:
 	frost_target.global_position = player.global_position
 	await process_frame
 	player.set("active_set_effects", {"auto_frost": true, "auto_frost_slow_multiplier": 0.65, "auto_frost_duration": 2.0})
-	player.call("_perform_attack", 50.0, 8.0, Color.WHITE, 0.1, "auto")
+	player.call("_damage_attack_target", frost_target, 8.0, "auto")
 	assert(float(frost_target.get("received_slow_multiplier")) == 0.65, "Ice Guard auto attack must slow instead of stunning")
 	assert(float(frost_target.get("received_slow_time")) == 2.0, "Ice Guard frost slow must last exactly 2 seconds")
 	frost_target.queue_free()
@@ -135,7 +136,7 @@ func _run_test() -> void:
 	burning_target.global_position = player.global_position
 	await process_frame
 	player.set("active_set_effects", {"auto_fire": true, "auto_fire_damage_ratio": 0.2, "auto_fire_duration": 20.0, "auto_fire_tick_interval": 1.0})
-	player.call("_perform_attack", 50.0, 100.0, Color.WHITE, 0.1, "auto")
+	player.call("_damage_attack_target", burning_target, 100.0, "auto")
 	var burning_effects: Dictionary = burning_target.get("damage_over_time_effects")
 	var burning_effect: Dictionary = burning_effects["fire"]
 	assert(float(burning_effect.get("damage_per_tick", 0.0)) == 1.0, "20% bonus damage over 20 one-second ticks must deal 1% attack damage per tick")

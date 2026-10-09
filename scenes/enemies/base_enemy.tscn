@@ -26,6 +26,7 @@ corner_radius_bottom_right = 2
 corner_radius_bottom_left = 2
 
 [node name="BaseEnemy" type="CharacterBody2D" groups=["enemies"]]
+z_index = 1
 collision_layer = 4
 collision_mask = 6
 script = ExtResource("1_script")

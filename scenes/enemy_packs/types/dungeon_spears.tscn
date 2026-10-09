@@ -1,8 +1,8 @@
 [gd_scene load_steps=4 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/enemy_packs/enemy_pack.tscn" id="1_base"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/types/skeleton_guard.tscn" id="2_enemy"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/types/skeleton_spearman.tscn" id="3_enemy"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/types/skeleton_guard/skeleton_guard.tscn" id="2_enemy"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/types/skeleton_spearman/skeleton_spearman.tscn" id="3_enemy"]
 
 [node name="DungeonSpears" instance=ExtResource("1_base")]
 pack_id = "dungeon_spears"

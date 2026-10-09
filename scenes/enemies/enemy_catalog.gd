@@ -7,17 +7,18 @@ static var _enemy_scenes: Dictionary = {}
 static func get_enemy_scenes() -> Dictionary:
 	if not _enemy_scenes.is_empty():
 		return _enemy_scenes
-	_enemy_scenes["zombie"] = load("res://scenes/enemies/zombie.tscn") as PackedScene
-	for file_name: String in DirAccess.get_files_at("res://scenes/enemies/types"):
-		if not file_name.ends_with(".tscn"):
+	_enemy_scenes["orc"] = load("res://scenes/enemies/types/orc/orc.tscn") as PackedScene
+	for folder_name: String in DirAccess.get_directories_at("res://scenes/enemies/types"):
+		if folder_name == "orc":
 			continue
-		var scene := load("res://scenes/enemies/types/%s" % file_name) as PackedScene
+		var scene_path := "res://scenes/enemies/types/%s/%s.tscn" % [folder_name, folder_name]
+		var scene := load(scene_path) as PackedScene
 		if scene == null:
 			continue
 		var enemy := scene.instantiate()
 		var enemy_id := String(enemy.get("enemy_id"))
 		enemy.free()
-		assert(not enemy_id.is_empty(), "Enemy scene must declare enemy_id: %s" % file_name)
+		assert(not enemy_id.is_empty(), "Enemy scene must declare enemy_id: %s" % scene_path)
 		assert(not _enemy_scenes.has(enemy_id), "Duplicate enemy scene id: %s" % enemy_id)
 		_enemy_scenes[enemy_id] = scene
 	return _enemy_scenes

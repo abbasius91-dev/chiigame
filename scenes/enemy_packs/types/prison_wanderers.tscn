@@ -1,27 +1,27 @@
 [gd_scene load_steps=3 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/enemy_packs/enemy_pack.tscn" id="1_base"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/zombie.tscn" id="2_enemy"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/types/orc/orc.tscn" id="2_enemy"]
 
 [node name="PrisonWanderers" instance=ExtResource("1_base")]
 pack_id = "prison_wanderers"
 display_name = "Тюремные бродяги"
 difficulty_stars = 1
 
-[node name="Zombie01" parent="." instance=ExtResource("2_enemy")]
+[node name="Orc01" parent="." instance=ExtResource("2_enemy")]
 position = Vector2(0, 144)
 
-[node name="Zombie02" parent="." instance=ExtResource("2_enemy")]
+[node name="Orc02" parent="." instance=ExtResource("2_enemy")]
 position = Vector2(192, 240)
 
-[node name="Zombie03" parent="." instance=ExtResource("2_enemy")]
+[node name="Orc03" parent="." instance=ExtResource("2_enemy")]
 position = Vector2(384, 336)
 
-[node name="Zombie04" parent="." instance=ExtResource("2_enemy")]
+[node name="Orc04" parent="." instance=ExtResource("2_enemy")]
 position = Vector2(480, 432)
 
-[node name="Zombie05" parent="." instance=ExtResource("2_enemy")]
+[node name="Orc05" parent="." instance=ExtResource("2_enemy")]
 position = Vector2(-144, 264)
 
-[node name="Zombie06" parent="." instance=ExtResource("2_enemy")]
+[node name="Orc06" parent="." instance=ExtResource("2_enemy")]
 position = Vector2(240, 456)

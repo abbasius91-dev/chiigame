@@ -5,19 +5,16 @@ signal room_cleared
 signal enemy_defeated
 signal exit_entered(door_offer: Dictionary)
 
-const MIN_INITIAL_ENEMY_DISTANCE := 440.0
-
 @export_category("Room Geometry")
 @export var room_width := 18
 @export var room_height := 14
-@export var tile_width := 96.0
-@export var tile_height := 48.0
-@export var wall_height := 72.0
-@export var player_spawn_position := Vector2(96, 360)
-@export_category("Room Colors")
-@export var floor_color_a := Color(0.19, 0.20, 0.22)
-@export var floor_color_b := Color(0.15, 0.16, 0.18)
-@export var grid_color := Color(0.31, 0.32, 0.33, 0.55)
+@export var tile_width := 64.0
+@export var tile_height := 64.0
+@export var player_spawn_position := Vector2.ZERO
+@export_category("Enemy Formations")
+@export var first_ring_radius := 260.0
+@export var ring_spacing := 82.0
+@export var formation_spacing := 72.0
 
 var remaining_enemies := 0
 var enemy_pack_id := ""
@@ -31,63 +28,32 @@ func _ready() -> void:
 	_register_exits()
 
 
-func _draw() -> void:
-	_draw_floor()
-	_draw_walls()
-
-
 func grid_to_screen(cell: Vector2) -> Vector2:
 	return Vector2(
-		(cell.x - cell.y) * tile_width * 0.5,
-		(cell.x + cell.y) * tile_height * 0.5
+		(cell.x + 0.5) * tile_width - room_width * tile_width * 0.5,
+		(cell.y + 0.5) * tile_height - room_height * tile_height * 0.5
 	)
 
 
 func get_room_corners() -> PackedVector2Array:
-	var top := grid_to_screen(Vector2(0, 0)) + Vector2(0, -tile_height * 0.5)
-	var right := grid_to_screen(Vector2(room_width - 1, 0)) + Vector2(tile_width * 0.5, 0)
-	var bottom := grid_to_screen(Vector2(room_width - 1, room_height - 1)) + Vector2(0, tile_height * 0.5)
-	var left := grid_to_screen(Vector2(0, room_height - 1)) + Vector2(-tile_width * 0.5, 0)
-	return PackedVector2Array([top, right, bottom, left])
-
-
-func _draw_floor() -> void:
-	for row in range(room_height):
-		for column in range(room_width):
-			var center := grid_to_screen(Vector2(column, row))
-			var corners := PackedVector2Array([
-				center + Vector2(0, -tile_height * 0.5),
-				center + Vector2(tile_width * 0.5, 0),
-				center + Vector2(0, tile_height * 0.5),
-				center + Vector2(-tile_width * 0.5, 0),
-			])
-			var tile_color := floor_color_a if (column + row) % 2 == 0 else floor_color_b
-			draw_colored_polygon(corners, tile_color)
-			var outline := corners.duplicate()
-			outline.append(corners[0])
-			draw_polyline(outline, grid_color, 1.0)
-
-
-func _draw_walls() -> void:
-	var corners := get_room_corners()
-	var top := corners[0]
-	var right := corners[1]
-	var bottom := corners[2]
-	var left := corners[3]
-	var raised := Vector2(0, -wall_height)
-
-	draw_colored_polygon(PackedVector2Array([left, top, top + raised, left + raised]), Color(0.12, 0.13, 0.15))
-	draw_colored_polygon(PackedVector2Array([top, right, right + raised, top + raised]), Color(0.16, 0.17, 0.19))
-	draw_polyline(PackedVector2Array([left + raised, top + raised, right + raised]), Color(0.38, 0.35, 0.3), 3.0)
-	draw_polyline(PackedVector2Array([left, bottom, right]), Color(0.34, 0.30, 0.24), 5.0)
+	var half_size := Vector2(room_width * tile_width, room_height * tile_height) * 0.5
+	return PackedVector2Array([
+		Vector2(-half_size.x, -half_size.y),
+		Vector2(half_size.x, -half_size.y),
+		Vector2(half_size.x, half_size.y),
+		Vector2(-half_size.x, half_size.y),
+	])
 
 
 func _create_room_boundaries() -> void:
+	# Authored multi-room locations supply their own outline in the scene.
+	if $Boundaries.get_child_count() > 0:
+		return
 	var corners := get_room_corners()
-	_create_boundary(corners[3], corners[0])
 	_create_boundary(corners[0], corners[1])
 	_create_boundary(corners[1], corners[2])
 	_create_boundary(corners[2], corners[3])
+	_create_boundary(corners[3], corners[0])
 
 
 func _create_boundary(start: Vector2, end: Vector2) -> void:
@@ -101,8 +67,12 @@ func _create_boundary(start: Vector2, end: Vector2) -> void:
 
 func _register_existing_enemies() -> void:
 	for enemy: Node in get_tree().get_nodes_in_group("enemies"):
-		if $Enemies.is_ancestor_of(enemy):
+		if _owns_enemy(enemy):
 			register_enemy(enemy)
+
+
+func _owns_enemy(enemy: Node) -> bool:
+	return enemy.get_parent() == self or $Enemies.is_ancestor_of(enemy) or $RoomEnemies.is_ancestor_of(enemy)
 
 
 func register_enemy(enemy: Node) -> void:
@@ -113,6 +83,7 @@ func register_enemy(enemy: Node) -> void:
 	if not enemy.is_connected("died", death_callback):
 		enemy.connect("died", death_callback)
 	remaining_enemies += 1
+	call_deferred("_refresh_formation_slots")
 
 
 func install_enemy_pack(
@@ -138,17 +109,90 @@ func _spread_initial_enemies(pack: Node) -> void:
 	for enemy: Node in get_tree().get_nodes_in_group("enemies"):
 		if pack.is_ancestor_of(enemy) and enemy is Node2D:
 			enemies.append(enemy as Node2D)
-	var safe_positions: Array[Vector2] = []
-	for row in range(1, room_height - 1):
-		for column in range(1, room_width - 1):
-			var candidate := grid_to_screen(Vector2(column, row))
-			var offset := candidate - player_spawn_position
-			var isometric_distance := Vector2(offset.x, offset.y * 2.0).length()
-			if isometric_distance >= MIN_INITIAL_ENEMY_DISTANCE:
-				safe_positions.append(candidate)
-	safe_positions.shuffle()
+	var spawn_points: Array[Node2D] = []
+	for point: Node in get_tree().get_nodes_in_group("enemy_spawn_points"):
+		if is_ancestor_of(point) and point is Node2D and point.has_method("get_spawn_position"):
+			spawn_points.append(point as Node2D)
+	if not spawn_points.is_empty():
+		enemies.shuffle()
+		spawn_points.shuffle()
+		var enemy_index := 0
+		for point_index in range(spawn_points.size()):
+			var count := enemies.size() / spawn_points.size()
+			if point_index < enemies.size() % spawn_points.size():
+				count += 1
+			for slot in range(count):
+				var enemy := enemies[enemy_index]
+				var spawn_position: Vector2 = spawn_points[point_index].call("get_spawn_position", slot, count)
+				enemy.global_position = _keep_spawn_inside_room(spawn_position, spawn_points[point_index].global_position)
+				if enemy.has_method("set_formation_slot"):
+					enemy.call("set_formation_slot", enemy_index, enemies.size())
+				enemy_index += 1
+		return
+	var safe_positions := _build_ring_formation(enemies.size())
 	for index in range(mini(enemies.size(), safe_positions.size())):
 		enemies[index].position = safe_positions[index]
+		if enemies[index].has_method("set_formation_slot"):
+			enemies[index].call("set_formation_slot", index, enemies.size())
+
+
+func _keep_spawn_inside_room(preferred: Vector2, anchor: Vector2) -> Vector2:
+	if _is_spawn_inside_room(preferred):
+		return preferred
+	# Tighten formations at a wall without changing the authored marker.
+	for step in range(1, 9):
+		var candidate := preferred.lerp(anchor, float(step) / 8.0)
+		if _is_spawn_inside_room(candidate):
+			return candidate
+	# Also handle a marker placed directly on a wall.
+	for ring in range(1, 11):
+		for slot in range(16):
+			var candidate := anchor + Vector2.from_angle(TAU * slot / 16.0) * (ring * 16.0)
+			if _is_spawn_inside_room(candidate):
+				return candidate
+	push_warning("Enemy spawn point is outside the room: %s" % anchor)
+	return anchor
+
+
+func _is_spawn_inside_room(world_position: Vector2) -> bool:
+	var polygon := get_room_corners()
+	var local_position := to_local(world_position)
+	var outline := $Boundaries.get_node_or_null("LocationOutline") as CollisionPolygon2D
+	if outline != null:
+		polygon = outline.polygon
+		local_position = outline.to_local(world_position)
+	if not Geometry2D.is_point_in_polygon(local_position, polygon):
+		return false
+	for index in range(polygon.size()):
+		var closest := Geometry2D.get_closest_point_to_segment(local_position, polygon[index], polygon[(index + 1) % polygon.size()])
+		if local_position.distance_to(closest) < 32.0:
+			return false
+	return true
+
+
+func _build_ring_formation(enemy_count: int) -> Array[Vector2]:
+	var positions: Array[Vector2] = []
+	var ring_index := 0
+	while positions.size() < enemy_count:
+		var radius := first_ring_radius + ring_spacing * ring_index
+		var capacity := maxi(6, floori(TAU * radius / formation_spacing))
+		var count_on_ring := mini(capacity, enemy_count - positions.size())
+		var phase := -PI * 0.5 + (PI / float(maxi(1, count_on_ring)) if ring_index % 2 == 1 else 0.0)
+		for slot in range(count_on_ring):
+			var angle := phase + TAU * float(slot) / float(count_on_ring)
+			positions.append(player_spawn_position + Vector2.from_angle(angle) * radius)
+		ring_index += 1
+	return positions
+
+
+func _refresh_formation_slots() -> void:
+	var enemies: Array[Node] = []
+	for enemy: Node in get_tree().get_nodes_in_group("enemies"):
+		if _owns_enemy(enemy) and not bool(enemy.get("is_dead")):
+			enemies.append(enemy)
+	for index in range(enemies.size()):
+		if enemies[index].has_method("set_formation_slot"):
+			enemies[index].call("set_formation_slot", index, enemies.size())
 
 
 func _apply_enemy_progression(enemy: Node) -> void:
@@ -167,6 +211,7 @@ func _apply_enemy_progression(enemy: Node) -> void:
 
 func _on_enemy_died(_enemy: Node2D) -> void:
 	remaining_enemies = maxi(0, remaining_enemies - 1)
+	call_deferred("_refresh_formation_slots")
 	enemy_defeated.emit()
 	if remaining_enemies == 0:
 		unlock_exits()
@@ -174,15 +219,23 @@ func _on_enemy_died(_enemy: Node2D) -> void:
 
 
 func unlock_exits() -> void:
-	for room_exit: Node in $Exits.get_children():
+	for room_exit: Node in get_room_exits():
 		if room_exit.has_method("set_open"):
 			room_exit.call("set_open", true)
 
 
 func _register_exits() -> void:
-	for room_exit: Node in $Exits.get_children():
+	for room_exit: Node in get_room_exits():
 		if room_exit.has_signal("exit_entered"):
 			room_exit.connect("exit_entered", _on_exit_entered)
+
+
+func get_room_exits() -> Array[Node]:
+	var exits: Array[Node] = []
+	for node: Node in get_tree().get_nodes_in_group("room_exits"):
+		if is_ancestor_of(node):
+			exits.append(node)
+	return exits
 
 
 func _on_exit_entered(door_offer: Dictionary) -> void:

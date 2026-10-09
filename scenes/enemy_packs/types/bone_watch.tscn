@@ -1,9 +1,9 @@
 [gd_scene load_steps=5 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/enemy_packs/enemy_pack.tscn" id="1_base"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/types/skeleton_guard.tscn" id="2_enemy"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/types/skeleton_spearman.tscn" id="3_enemy"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/types/skeleton_archer.tscn" id="4_enemy"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/types/skeleton_guard/skeleton_guard.tscn" id="2_enemy"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/types/skeleton_spearman/skeleton_spearman.tscn" id="3_enemy"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/types/skeleton_archer/skeleton_archer.tscn" id="4_enemy"]
 
 [node name="BoneWatch" instance=ExtResource("1_base")]
 pack_id = "bone_watch"

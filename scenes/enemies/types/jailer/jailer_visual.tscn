@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="SpriteFrames" path="res://assets/characters/enemies/jailer/frames_v1.tres" id="1_frames"]
+
+[node name="JailerVisual" type="Node2D"]
+texture_filter = 1
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+scale = Vector2(0.5, 0.5)
+sprite_frames = ExtResource("1_frames")
+animation = &"idle"
+autoplay = "idle"
+offset = Vector2(0, -57)

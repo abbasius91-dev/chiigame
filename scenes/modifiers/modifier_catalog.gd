@@ -10,15 +10,14 @@ static var _modifier_info: Dictionary = {}
 static func get_modifier_scenes() -> Dictionary:
 	if not _modifier_scenes.is_empty():
 		return _modifier_scenes
-	for file_name: String in DirAccess.get_files_at("res://scenes/modifiers/types"):
-		if not file_name.ends_with(".tscn"):
-			continue
-		var scene := load("res://scenes/modifiers/types/%s" % file_name) as PackedScene
+	for folder_name: String in DirAccess.get_directories_at("res://scenes/modifiers/types"):
+		var scene_path := "res://scenes/modifiers/types/%s/%s.tscn" % [folder_name, folder_name]
+		var scene := load(scene_path) as PackedScene
 		if scene == null:
 			continue
 		var modifier := scene.instantiate()
 		var modifier_id := String(modifier.get("modifier_id"))
-		assert(not modifier_id.is_empty(), "Modifier scene must declare modifier_id: %s" % file_name)
+		assert(not modifier_id.is_empty(), "Modifier scene must declare modifier_id: %s" % scene_path)
 		assert(not _modifier_scenes.has(modifier_id), "Duplicate modifier id: %s" % modifier_id)
 		_modifier_scenes[modifier_id] = scene
 		_modifier_info[modifier_id] = {
@@ -42,4 +41,3 @@ static func get_eligible_modifier_ids(maximum_rarity: String) -> Array[String]:
 		if RARITY_IDS.find(minimum) <= maximum_index:
 			result.append(modifier_id)
 	return result
-

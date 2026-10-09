@@ -1,0 +1,184 @@
+[gd_scene load_steps=40 format=3]
+
+[ext_resource type="Script" path="res://scenes/player/soldier_visual.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/characters/player/soldier/Soldier_Idle.png" id="Idle"]
+[ext_resource type="Texture2D" path="res://assets/characters/player/soldier/Soldier_Walk.png" id="Walk"]
+[ext_resource type="Texture2D" path="res://assets/characters/player/soldier/Soldier_Death.png" id="Death"]
+
+[ext_resource type="Texture2D" path="res://assets/characters/player/soldier/Soldier_Attack01.png" id="Sword"]
+[ext_resource type="Texture2D" path="res://assets/characters/player/soldier/Soldier_Attack03.png" id="Bow"]
+
+[sub_resource type="AtlasTexture" id="Sword0"]
+atlas = ExtResource("Sword")
+region = Rect2(0, 0, 100, 100)
+
+[sub_resource type="AtlasTexture" id="Sword1"]
+atlas = ExtResource("Sword")
+region = Rect2(100, 0, 100, 100)
+
+[sub_resource type="AtlasTexture" id="Sword2"]
+atlas = ExtResource("Sword")
+region = Rect2(200, 0, 100, 100)
+
+[sub_resource type="AtlasTexture" id="Sword3"]
+atlas = ExtResource("Sword")
+region = Rect2(300, 0, 100, 100)
+
+[sub_resource type="AtlasTexture" id="Sword4"]
+atlas = ExtResource("Sword")
+region = Rect2(400, 0, 100, 100)
+
+[sub_resource type="AtlasTexture" id="Sword5"]
+atlas = ExtResource("Sword")
+region = Rect2(500, 0, 100, 100)
+
+[sub_resource type="AtlasTexture" id="Bow0"]
+atlas = ExtResource("Bow")
+region = Rect2(0, 0, 100, 100)
+
+[sub_resource type="AtlasTexture" id="Bow1"]
+atlas = ExtResource("Bow")
+region = Rect2(100, 0, 100, 100)
+
+[sub_resource type="AtlasTexture" id="Bow2"]
+atlas = ExtResource("Bow")
+region = Rect2(200, 0, 100, 100)
+
+[sub_resource type="AtlasTexture" id="Bow3"]
+atlas = ExtResource("Bow")
+region = Rect2(300, 0, 100, 100)
+
+[sub_resource type="AtlasTexture" id="Bow4"]
+atlas = ExtResource("Bow")
+region = Rect2(400, 0, 100, 100)
+
+[sub_resource type="AtlasTexture" id="Bow5"]
+atlas = ExtResource("Bow")
+region = Rect2(500, 0, 100, 100)
+
+[sub_resource type="AtlasTexture" id="Bow6"]
+atlas = ExtResource("Bow")
+region = Rect2(600, 0, 100, 100)
+
+[sub_resource type="AtlasTexture" id="Bow7"]
+atlas = ExtResource("Bow")
+region = Rect2(700, 0, 100, 100)
+
+[sub_resource type="AtlasTexture" id="Bow8"]
+atlas = ExtResource("Bow")
+region = Rect2(800, 0, 100, 100)
+
+[sub_resource type="AtlasTexture" id="Idle0"]
+atlas = ExtResource("Idle")
+region = Rect2(0, 0, 100, 100)
+
+[sub_resource type="AtlasTexture" id="Idle1"]
+atlas = ExtResource("Idle")
+region = Rect2(100, 0, 100, 100)
+
+[sub_resource type="AtlasTexture" id="Idle2"]
+atlas = ExtResource("Idle")
+region = Rect2(200, 0, 100, 100)
+
+[sub_resource type="AtlasTexture" id="Idle3"]
+atlas = ExtResource("Idle")
+region = Rect2(300, 0, 100, 100)
+
+[sub_resource type="AtlasTexture" id="Idle4"]
+atlas = ExtResource("Idle")
+region = Rect2(400, 0, 100, 100)
+
+[sub_resource type="AtlasTexture" id="Idle5"]
+atlas = ExtResource("Idle")
+region = Rect2(500, 0, 100, 100)
+
+[sub_resource type="AtlasTexture" id="Walk0"]
+atlas = ExtResource("Walk")
+region = Rect2(0, 0, 100, 100)
+
+[sub_resource type="AtlasTexture" id="Walk1"]
+atlas = ExtResource("Walk")
+region = Rect2(100, 0, 100, 100)
+
+[sub_resource type="AtlasTexture" id="Walk2"]
+atlas = ExtResource("Walk")
+region = Rect2(200, 0, 100, 100)
+
+[sub_resource type="AtlasTexture" id="Walk3"]
+atlas = ExtResource("Walk")
+region = Rect2(300, 0, 100, 100)
+
+[sub_resource type="AtlasTexture" id="Walk4"]
+atlas = ExtResource("Walk")
+region = Rect2(400, 0, 100, 100)
+
+[sub_resource type="AtlasTexture" id="Walk5"]
+atlas = ExtResource("Walk")
+region = Rect2(500, 0, 100, 100)
+
+[sub_resource type="AtlasTexture" id="Walk6"]
+atlas = ExtResource("Walk")
+region = Rect2(600, 0, 100, 100)
+
+[sub_resource type="AtlasTexture" id="Walk7"]
+atlas = ExtResource("Walk")
+region = Rect2(700, 0, 100, 100)
+
+[sub_resource type="AtlasTexture" id="Death0"]
+atlas = ExtResource("Death")
+region = Rect2(0, 0, 100, 100)
+
+[sub_resource type="AtlasTexture" id="Death1"]
+atlas = ExtResource("Death")
+region = Rect2(100, 0, 100, 100)
+
+[sub_resource type="AtlasTexture" id="Death2"]
+atlas = ExtResource("Death")
+region = Rect2(200, 0, 100, 100)
+
+[sub_resource type="AtlasTexture" id="Death3"]
+atlas = ExtResource("Death")
+region = Rect2(300, 0, 100, 100)
+
+[sub_resource type="SpriteFrames" id="Frames"]
+animations = [
+{"frames": [{"duration": 1.0, "texture": SubResource("Sword0")},{"duration": 1.0, "texture": SubResource("Sword1")},{"duration": 1.0, "texture": SubResource("Sword2")},{"duration": 1.0, "texture": SubResource("Sword3")},{"duration": 1.0, "texture": SubResource("Sword4")},{"duration": 1.0, "texture": SubResource("Sword5")}], "loop": false, "name": &"sword", "speed": 14},
+{"frames": [{"duration": 1.0, "texture": SubResource("Bow0")},{"duration": 1.0, "texture": SubResource("Bow1")},{"duration": 1.0, "texture": SubResource("Bow2")},{"duration": 1.0, "texture": SubResource("Bow3")},{"duration": 1.0, "texture": SubResource("Bow4")},{"duration": 1.0, "texture": SubResource("Bow5")},{"duration": 1.0, "texture": SubResource("Bow6")},{"duration": 1.0, "texture": SubResource("Bow7")},{"duration": 1.0, "texture": SubResource("Bow8")}], "loop": false, "name": &"bow", "speed": 12},
+
+{"frames": [
+{"duration": 1.0, "texture": SubResource("Idle0")},
+{"duration": 1.0, "texture": SubResource("Idle1")},
+{"duration": 1.0, "texture": SubResource("Idle2")},
+{"duration": 1.0, "texture": SubResource("Idle3")},
+{"duration": 1.0, "texture": SubResource("Idle4")},
+{"duration": 1.0, "texture": SubResource("Idle5")}
+], "loop": true, "name": &"idle", "speed": 8.0},
+{"frames": [
+{"duration": 1.0, "texture": SubResource("Walk0")},
+{"duration": 1.0, "texture": SubResource("Walk1")},
+{"duration": 1.0, "texture": SubResource("Walk2")},
+{"duration": 1.0, "texture": SubResource("Walk3")},
+{"duration": 1.0, "texture": SubResource("Walk4")},
+{"duration": 1.0, "texture": SubResource("Walk5")},
+{"duration": 1.0, "texture": SubResource("Walk6")},
+{"duration": 1.0, "texture": SubResource("Walk7")}
+], "loop": true, "name": &"walk", "speed": 12.0},
+{"frames": [
+{"duration": 1.0, "texture": SubResource("Death0")},
+{"duration": 1.0, "texture": SubResource("Death1")},
+{"duration": 1.0, "texture": SubResource("Death2")},
+{"duration": 1.0, "texture": SubResource("Death3")}
+], "loop": false, "name": &"death", "speed": 8.0}
+]
+
+[node name="CharacterSprite" type="Node2D"]
+texture_filter = 1
+script = ExtResource("1_script")
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+position = Vector2(0, 5)
+scale = Vector2(3, 3)
+sprite_frames = SubResource("Frames")
+animation = &"idle"
+autoplay = "idle"
+offset = Vector2(0, -6)

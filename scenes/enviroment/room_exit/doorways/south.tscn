@@ -1,0 +1,12 @@
+[gd_scene format=4]
+
+[ext_resource type="TileSet" path="res://assets/tilesets/dungeon/v2_sample/stone_sample.tres" id="1_oef8h"]
+
+[node name="SouthDoorway" type="Node2D" unique_id=292616203]
+
+[node name="DoorTiles" type="TileMapLayer" parent="." unique_id=1330060255]
+texture_filter = 1
+position = Vector2(-128, 0)
+scale = Vector2(0.41025642, 0.41025642)
+tile_map_data = PackedByteArray("AAAAAAAAAAABAAEAACABAAAAAgABAAYAAAACAAAAAgACAAYAAAADAAAAAAACAAEAACAAAAEAAAABAAAAACABAAEAAgABAAcAAAACAAEAAgACAAcAAAADAAEAAAACAAAAACA=")
+tile_set = ExtResource("1_oef8h")

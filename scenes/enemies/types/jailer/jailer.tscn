@@ -1,0 +1,26 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/catalog_enemy.tscn" id="1_base"]
+[ext_resource type="Script" path="res://scenes/enemies/types/jailer/jailer.gd" id="2_script"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/types/jailer/jailer_visual.tscn" id="3_visual"]
+
+[node name="Jailer" instance=ExtResource("1_base")]
+script = ExtResource("2_script")
+enemy_id = "jailer"
+enemy_display_name = "Тюремщик"
+max_health = 160.0
+attack_damage = 4.0
+move_speed = 48.0
+attack_radius = 240.0
+behavior = "jailer"
+scale = Vector2(1.25, 1.25)
+
+[node name="JailerVisual" parent="." instance=ExtResource("3_visual")]
+
+[node name="HealthBar" parent="." index="1"]
+offset_top = -65.0
+offset_bottom = -58.0
+
+[node name="NameLabel" parent="." index="2"]
+offset_top = -86.0
+offset_bottom = -66.0

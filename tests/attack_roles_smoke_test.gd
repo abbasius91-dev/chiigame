@@ -17,11 +17,12 @@ func _run_test() -> void:
 	assert(String(equipment["active_attack"]).is_empty(), "The active attack slot must start empty")
 	assert(not bool(player.call("_active_attack_uses_projectile")), "An empty active attack slot must use contact mode")
 
-	player.set("auto_attack_cooldown_left", 0.0)
-	player.set("auto_attack_windup_left", 0.0)
+	var sword: Node2D = player.get_node("OrbitingSword")
+	var orbit_before := float(sword.get("orbit_angle"))
 	await physics_frame
-	assert(float(player.get("auto_attack_cooldown_left")) > 0.0, "The main attack must start automatically when its cooldown is ready")
-	assert(float(player.get("auto_attack_windup_left")) > 0.0, "The auto attack must use its windup")
+	await physics_frame
+	assert(not is_equal_approx(float(sword.get("orbit_angle")), orbit_before), "Sword must orbit automatically")
+	assert(is_equal_approx(sword.position.length(), float(player.get("auto_attack_radius"))), "Sword orbit must use autoattack radius")
 
 	Input.action_press("move_right")
 	await physics_frame
@@ -37,7 +38,7 @@ func _run_test() -> void:
 	assert(is_equal_approx(float(player.get("auto_attack_windup_left")), auto_windup_before_input), "The active attack button must not restart the auto attack")
 	assert(is_equal_approx(float(player.get("auto_attack_visual_time")), auto_visual_time_before_input), "The active attack must not replace the auto attack windup indicator")
 	assert(is_equal_approx(float(player.get("auto_attack_visual_radius")), auto_visual_radius_before_input), "The active attack must preserve the auto attack radius indicator")
-	assert(float(player.get("active_attack_visual_time")) > 0.0, "The active attack must have an independent visual timer")
+	assert(bool(player.get_node("MeleeSword").get("attacking")), "The active attack must start its independent sword swing")
 
 	player.call("add_inventory_item", "frost_bow")
 	assert(player.call("equip_from_backpack", 0))

@@ -1,15 +1,15 @@
 class_name CatalogEnemy
-extends "res://scenes/enemies/zombie.gd"
+extends "res://scenes/enemies/types/orc/orc.gd"
 
-const ZOMBIE_SCENE := preload("res://scenes/enemies/zombie.tscn")
-const PROJECTILE_SCENE := preload("res://scenes/enemies/enemy_projectile.tscn")
-const POISON_CLOUD_SCENE := preload("res://scenes/enemies/poison_cloud.tscn")
+const ORC_SCENE := preload("res://scenes/enemies/types/orc/orc.tscn")
+const PROJECTILE_SCENE := preload("res://scenes/enemies/effects/enemy_projectile.tscn")
+const POISON_CLOUD_SCENE := preload("res://scenes/enemies/effects/poison_cloud.tscn")
 
-@export var enemy_id := "zombie"
+@export var enemy_id := "orc"
 @export var behavior := "melee"
 @export var damage_taken_multiplier := 1.0
 var special_cooldown_left := 0.0
-var summoned_zombies: Array[Node2D] = []
+var summoned_orcs: Array[Node2D] = []
 var hound_dash_left := 0.0
 var executioner_windup_left := 0.0
 
@@ -36,6 +36,8 @@ func _configure_behavior() -> void:
 
 func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
+	if knockback_active:
+		return
 	if behavior in ["ranged", "necromancer", "jailer"]:
 		_process_special_ranged(delta)
 		return
@@ -44,7 +46,7 @@ func _physics_process(delta: float) -> void:
 		return
 	if behavior == "hound":
 		hound_dash_left = maxf(0.0, hound_dash_left - delta)
-		if hound_dash_left <= 0.0 and is_instance_valid(player) and isometric_distance_to_player() < detection_radius:
+		if hound_dash_left <= 0.0 and is_instance_valid(player) and distance_to_player() < detection_radius:
 			hound_dash_left = 3.0
 			velocity = global_position.direction_to(player.global_position) * move_speed * received_slow_multiplier * 2.4
 			move_and_collide(velocity * minf(delta * 4.0, 0.18))
@@ -58,7 +60,7 @@ func uses_default_movement() -> bool:
 func _process_executioner(delta: float) -> void:
 	if is_dead or not is_instance_valid(player):
 		return
-	var distance := isometric_distance_to_player()
+	var distance := distance_to_player()
 	if executioner_windup_left > 0.0:
 		executioner_windup_left = maxf(0.0, executioner_windup_left - delta)
 		velocity = Vector2.ZERO
@@ -71,8 +73,8 @@ func _process_executioner(delta: float) -> void:
 	if distance > detection_radius:
 		_roam(delta)
 	elif distance > attack_radius:
-		velocity = global_position.direction_to(player.global_position) * move_speed * received_slow_multiplier
-		move_and_collide(velocity * delta)
+		velocity = global_position.direction_to(get_formation_target(attack_radius * 0.72)) * move_speed * received_slow_multiplier
+		move_and_slide()
 	elif attack_cooldown_left <= 0.0:
 		attack_cooldown_left = attack_cooldown
 		executioner_windup_left = 0.9
@@ -102,19 +104,19 @@ func _process_special_ranged(delta: float) -> void:
 	special_cooldown_left = maxf(0.0, special_cooldown_left - delta)
 	if is_dead or not is_instance_valid(player):
 		return
-	var distance := isometric_distance_to_player()
+	var distance := distance_to_player()
 	if distance > detection_radius:
 		_roam(delta)
 		return
 	velocity = Vector2.ZERO
 	if distance > attack_radius * 0.75:
-		velocity = global_position.direction_to(player.global_position) * move_speed * received_slow_multiplier
-		move_and_collide(velocity * delta)
+		velocity = global_position.direction_to(get_formation_target(attack_radius * 0.7)) * move_speed * received_slow_multiplier
+		move_and_slide()
 	if behavior == "necromancer":
 		_cleanup_summons()
-		if special_cooldown_left <= 0.0 and summoned_zombies.size() < 4:
+		if special_cooldown_left <= 0.0 and summoned_orcs.size() < 4:
 			special_cooldown_left = 5.0
-			_summon_zombie()
+			_summon_orc()
 	if attack_cooldown_left <= 0.0 and distance <= attack_radius:
 		attack_cooldown_left = attack_cooldown
 		_shoot_projectile(behavior == "jailer")
@@ -128,22 +130,22 @@ func _shoot_projectile(is_net: bool) -> void:
 	projectile.call("launch", player, 0.0 if is_net else attack_damage, is_net)
 
 
-func _summon_zombie() -> void:
-	var zombie := ZOMBIE_SCENE.instantiate() as Node2D
-	get_parent().add_child(zombie)
-	zombie.global_position = global_position + Vector2(randf_range(-45.0, 45.0), randf_range(-24.0, 24.0))
-	summoned_zombies.append(zombie)
+func _summon_orc() -> void:
+	var orc := ORC_SCENE.instantiate() as Node2D
+	get_parent().add_child(orc)
+	orc.global_position = global_position + Vector2(randf_range(-45.0, 45.0), randf_range(-24.0, 24.0))
+	summoned_orcs.append(orc)
 	var room := _find_room()
 	if room != null and room.has_method("register_enemy"):
-		room.call("register_enemy", zombie)
+		room.call("register_enemy", orc)
 
 
 func _cleanup_summons() -> void:
 	var alive: Array[Node2D] = []
-	for zombie: Node2D in summoned_zombies:
-		if is_instance_valid(zombie) and not bool(zombie.get("is_dead")):
-			alive.append(zombie)
-	summoned_zombies = alive
+	for orc: Node2D in summoned_orcs:
+		if is_instance_valid(orc) and not bool(orc.get("is_dead")):
+			alive.append(orc)
+	summoned_orcs = alive
 
 
 func _find_room() -> Node:
@@ -179,5 +181,5 @@ func _on_special_death() -> void:
 		var host: Node = get_tree().current_scene if get_tree().current_scene != null else get_tree().root
 		host.call_deferred("add_child", cloud)
 	elif behavior == "exploder" and is_instance_valid(player):
-		if isometric_distance_to_player() <= 90.0:
+		if distance_to_player() <= 90.0:
 			player.call("take_damage", 12.0)

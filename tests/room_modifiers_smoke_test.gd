@@ -18,7 +18,7 @@ func _run_test() -> void:
 
 	game.set("pending_door_offer", {
 		"destination_room_id": "dark-dangeon",
-		"enemy_pack_id": "zombie_pack_10",
+		"enemy_pack_id": "orc_pack_10",
 		"modifier_ids": ["fire_enemies", "poison_room"],
 		"difficulty_stars": 3,
 		"rarity_id": "purple",

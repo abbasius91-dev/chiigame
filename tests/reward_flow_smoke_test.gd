@@ -66,6 +66,22 @@ func _run_test() -> void:
 		assert(reward_id in remaining_rewards, "Repeatable consumables must remain in their pool")
 	else:
 		assert(not reward_id in remaining_rewards, "Chosen equipment must be removed from its pool")
+	var room: Node = game.get("active_room")
+	assert(int(room.get("remaining_enemies")) == 0)
+	for exit_node: Node in room.get_node("Exits").get_children():
+		assert(bool(exit_node.get("is_open")), "All exits must open after the entire pack dies")
+	var room_exit := room.get_node("Exits/NorthExit")
+	room_exit.call("_on_body_entered", game.get_node("Player"))
+	room_exit.call("_try_enter")
+	await process_frame
+	assert(game.get_node("RoomTransition/Overlay").visible)
+	game.get_node("RoomTransition/Overlay/Center/Content/Layout/Buttons/Continue").pressed.emit()
+	await process_frame
+	await process_frame
+	assert(int(game.get("current_room_number")) == 2, "Reward selection must allow entering the next room")
+	assert(not paused)
+	assert(get_nodes_in_group("enemies").size() > 0)
+	print("REWARD_FLOW_TESTS_OK: entire pack cleared, reward received, exits open, next room entered")
 	quit(0)
 
 

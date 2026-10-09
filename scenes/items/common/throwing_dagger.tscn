@@ -5,8 +5,8 @@
 [node name="ThrowingDagger" instance=ExtResource("1_base")]
 item_id = "throwing_dagger"
 upgrade_bonuses = {"active_attack_projectile_damage": 4.0, "active_attack_projectile_range": 20.0}
-display_name = "Метательный кинжал"
-short_name = "МЕТАТЕЛЬНЫЙ\nКИНЖАЛ"
+display_name = "Ветхий лук"
+short_name = "ВЕТХИЙ\nЛУК"
 description = "Переводит активную атаку в режим снаряда. +4 к урону и +20 к дальности снаряда."
 rarity_id = "common"
 equipment_slot = "active_attack"

@@ -1,23 +1,11 @@
-[gd_scene load_steps=21 format=3 uid="uid://gotkxub2phky"]
+[gd_scene load_steps=9 format=3 uid="uid://gotkxub2phky"]
 
 [ext_resource type="Script" uid="uid://dfoqe4jkoxs5d" path="res://scenes/player/player.gd" id="1_script"]
 [ext_resource type="Script" path="res://scenes/combat/damage_feedback.gd" id="2_feedback"]
-[ext_resource type="Texture2D" path="res://assets/characters/player/run_southeast/run_se_00.png" id="3_run_0"]
-[ext_resource type="Texture2D" path="res://assets/characters/player/run_southeast/run_se_01.png" id="4_run_1"]
-[ext_resource type="Texture2D" path="res://assets/characters/player/run_southeast/run_se_02.png" id="5_run_2"]
-[ext_resource type="Texture2D" path="res://assets/characters/player/run_southeast/run_se_03.png" id="6_run_3"]
-[ext_resource type="Texture2D" path="res://assets/characters/player/run_southeast/run_se_04.png" id="7_run_4"]
-[ext_resource type="Texture2D" path="res://assets/characters/player/run_southeast/run_se_05.png" id="8_run_5"]
-[ext_resource type="Texture2D" path="res://assets/characters/player/run_southeast/run_se_06.png" id="9_run_6"]
-[ext_resource type="Texture2D" path="res://assets/characters/player/run_southeast/run_se_07.png" id="10_run_7"]
-[ext_resource type="Texture2D" path="res://assets/characters/player/idle_southeast/idle_se_00.png" id="11_idle_0"]
-[ext_resource type="Texture2D" path="res://assets/characters/player/idle_southeast/idle_se_01.png" id="12_idle_1"]
-[ext_resource type="Texture2D" path="res://assets/characters/player/idle_southeast/idle_se_02.png" id="13_idle_2"]
-[ext_resource type="Texture2D" path="res://assets/characters/player/idle_southeast/idle_se_03.png" id="14_idle_3"]
-[ext_resource type="Texture2D" path="res://assets/characters/player/idle_southeast/idle_se_04.png" id="15_idle_4"]
-[ext_resource type="Texture2D" path="res://assets/characters/player/idle_southeast/idle_se_05.png" id="16_idle_5"]
-[ext_resource type="Texture2D" path="res://assets/characters/player/idle_southeast/idle_se_06.png" id="17_idle_6"]
-[ext_resource type="Texture2D" path="res://assets/characters/player/idle_southeast/idle_se_07.png" id="18_idle_7"]
+[ext_resource type="PackedScene" path="res://scenes/player/soldier_visual.tscn" id="3_circle_visual"]
+[ext_resource type="Script" path="res://scenes/combat/orbiting_sword.gd" id="4_sword"]
+[ext_resource type="Script" path="res://scenes/combat/melee_sword.gd" id="5_melee"]
+[ext_resource type="Texture2D" path="res://assets/effects/prison_net.svg" id="6_net"]
 
 [sub_resource type="CanvasItemMaterial" id="PlayerUnshadedMaterial"]
 light_mode = 1
@@ -25,69 +13,9 @@ light_mode = 1
 [sub_resource type="CircleShape2D" id="PlayerCollision"]
 radius = 13.0
 
-[sub_resource type="SpriteFrames" id="PlayerSpriteFrames"]
-animations = [{
-"frames": [{
-"duration": 1.0,
-"texture": ExtResource("11_idle_0")
-}, {
-"duration": 1.0,
-"texture": ExtResource("12_idle_1")
-}, {
-"duration": 1.0,
-"texture": ExtResource("13_idle_2")
-}, {
-"duration": 1.0,
-"texture": ExtResource("14_idle_3")
-}, {
-"duration": 1.0,
-"texture": ExtResource("15_idle_4")
-}, {
-"duration": 1.0,
-"texture": ExtResource("16_idle_5")
-}, {
-"duration": 1.0,
-"texture": ExtResource("17_idle_6")
-}, {
-"duration": 1.0,
-"texture": ExtResource("18_idle_7")
-}],
-"loop": true,
-"name": &"idle",
-"speed": 5.0
-}, {
-"frames": [{
-"duration": 1.0,
-"texture": ExtResource("3_run_0")
-}, {
-"duration": 1.0,
-"texture": ExtResource("4_run_1")
-}, {
-"duration": 1.0,
-"texture": ExtResource("5_run_2")
-}, {
-"duration": 1.0,
-"texture": ExtResource("6_run_3")
-}, {
-"duration": 1.0,
-"texture": ExtResource("7_run_4")
-}, {
-"duration": 1.0,
-"texture": ExtResource("8_run_5")
-}, {
-"duration": 1.0,
-"texture": ExtResource("9_run_6")
-}, {
-"duration": 1.0,
-"texture": ExtResource("10_run_7")
-}],
-"loop": true,
-"name": &"run",
-"speed": 10.0
-}]
-
 [node name="Player" type="CharacterBody2D" unique_id=34488087 groups=["player"]]
 material = SubResource("PlayerUnshadedMaterial")
+z_index = 2
 collision_mask = 2
 script = ExtResource("1_script")
 
@@ -95,13 +23,20 @@ script = ExtResource("1_script")
 position = Vector2(0, 5)
 shape = SubResource("PlayerCollision")
 
-[node name="CharacterSprite" type="AnimatedSprite2D" parent="."]
-position = Vector2(0, -30)
-scale = Vector2(0.55, 0.55)
-sprite_frames = SubResource("PlayerSpriteFrames")
-animation = &"idle"
-autoplay = "idle"
-frame_progress = 0.35
+[node name="CharacterSprite" parent="." instance=ExtResource("3_circle_visual")]
+
+[node name="NetOverlay" type="Sprite2D" parent="."]
+visible = false
+z_index = 1
+position = Vector2(0, -12)
+texture_filter = 1
+texture = ExtResource("6_net")
+
+[node name="OrbitingSword" type="Node2D" parent="."]
+script = ExtResource("4_sword")
+
+[node name="MeleeSword" type="Node2D" parent="."]
+script = ExtResource("5_melee")
 
 [node name="VisionLight" type="PointLight2D" parent="." unique_id=1302043335]
 color = Color(1, 0.78, 0.48, 1)
@@ -111,7 +46,7 @@ range_z_max = 4096
 texture_scale = 3.8
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1254752458]
-zoom = Vector2(1.725, 1.725)
+zoom = Vector2(1.45, 1.45)
 position_smoothing_enabled = true
 position_smoothing_speed = 7.0
 drag_horizontal_enabled = true

@@ -1,0 +1,146 @@
+[gd_scene load_steps=29 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/base_enemy.tscn" id="1_base"]
+[ext_resource type="Script" path="res://scenes/enemies/types/orc/orc.gd" id="2_script"]
+
+[ext_resource type="Texture2D" path="res://assets/characters/enemies/orc/Orc.png" id="3_texture"]
+
+[sub_resource type="AtlasTexture" id="idle0"]
+atlas = ExtResource("3_texture")
+region = Rect2(0, 0, 100, 100)
+
+[sub_resource type="AtlasTexture" id="idle1"]
+atlas = ExtResource("3_texture")
+region = Rect2(100, 0, 100, 100)
+
+[sub_resource type="AtlasTexture" id="idle2"]
+atlas = ExtResource("3_texture")
+region = Rect2(200, 0, 100, 100)
+
+[sub_resource type="AtlasTexture" id="idle3"]
+atlas = ExtResource("3_texture")
+region = Rect2(300, 0, 100, 100)
+
+[sub_resource type="AtlasTexture" id="idle4"]
+atlas = ExtResource("3_texture")
+region = Rect2(400, 0, 100, 100)
+
+[sub_resource type="AtlasTexture" id="idle5"]
+atlas = ExtResource("3_texture")
+region = Rect2(500, 0, 100, 100)
+
+[sub_resource type="AtlasTexture" id="walk0"]
+atlas = ExtResource("3_texture")
+region = Rect2(0, 100, 100, 100)
+
+[sub_resource type="AtlasTexture" id="walk1"]
+atlas = ExtResource("3_texture")
+region = Rect2(100, 100, 100, 100)
+
+[sub_resource type="AtlasTexture" id="walk2"]
+atlas = ExtResource("3_texture")
+region = Rect2(200, 100, 100, 100)
+
+[sub_resource type="AtlasTexture" id="walk3"]
+atlas = ExtResource("3_texture")
+region = Rect2(300, 100, 100, 100)
+
+[sub_resource type="AtlasTexture" id="walk4"]
+atlas = ExtResource("3_texture")
+region = Rect2(400, 100, 100, 100)
+
+[sub_resource type="AtlasTexture" id="walk5"]
+atlas = ExtResource("3_texture")
+region = Rect2(500, 100, 100, 100)
+
+[sub_resource type="AtlasTexture" id="walk6"]
+atlas = ExtResource("3_texture")
+region = Rect2(600, 100, 100, 100)
+
+[sub_resource type="AtlasTexture" id="walk7"]
+atlas = ExtResource("3_texture")
+region = Rect2(700, 100, 100, 100)
+
+[sub_resource type="AtlasTexture" id="attack0"]
+atlas = ExtResource("3_texture")
+region = Rect2(0, 200, 100, 100)
+
+[sub_resource type="AtlasTexture" id="attack1"]
+atlas = ExtResource("3_texture")
+region = Rect2(100, 200, 100, 100)
+
+[sub_resource type="AtlasTexture" id="attack2"]
+atlas = ExtResource("3_texture")
+region = Rect2(200, 200, 100, 100)
+
+[sub_resource type="AtlasTexture" id="attack3"]
+atlas = ExtResource("3_texture")
+region = Rect2(300, 200, 100, 100)
+
+[sub_resource type="AtlasTexture" id="attack4"]
+atlas = ExtResource("3_texture")
+region = Rect2(400, 200, 100, 100)
+
+[sub_resource type="AtlasTexture" id="attack5"]
+atlas = ExtResource("3_texture")
+region = Rect2(500, 200, 100, 100)
+
+[sub_resource type="AtlasTexture" id="death0"]
+atlas = ExtResource("3_texture")
+region = Rect2(0, 500, 100, 100)
+
+[sub_resource type="AtlasTexture" id="death1"]
+atlas = ExtResource("3_texture")
+region = Rect2(100, 500, 100, 100)
+
+[sub_resource type="AtlasTexture" id="death2"]
+atlas = ExtResource("3_texture")
+region = Rect2(200, 500, 100, 100)
+
+[sub_resource type="AtlasTexture" id="death3"]
+atlas = ExtResource("3_texture")
+region = Rect2(300, 500, 100, 100)
+
+[sub_resource type="SpriteFrames" id="OrcFrames"]
+animations = [
+{"frames": [{"duration": 1.0, "texture": SubResource("death0")},{"duration": 1.0, "texture": SubResource("death1")},{"duration": 1.0, "texture": SubResource("death2")},{"duration": 1.0, "texture": SubResource("death3")}], "loop": false, "name": &"death", "speed": 8.0},
+{"frames": [
+{"duration": 1.0, "texture": SubResource("idle0")},
+{"duration": 1.0, "texture": SubResource("idle1")},
+{"duration": 1.0, "texture": SubResource("idle2")},
+{"duration": 1.0, "texture": SubResource("idle3")},
+{"duration": 1.0, "texture": SubResource("idle4")},
+{"duration": 1.0, "texture": SubResource("idle5")}
+], "loop": true, "name": &"idle", "speed": 10.0},
+{"frames": [
+{"duration": 1.0, "texture": SubResource("walk0")},
+{"duration": 1.0, "texture": SubResource("walk1")},
+{"duration": 1.0, "texture": SubResource("walk2")},
+{"duration": 1.0, "texture": SubResource("walk3")},
+{"duration": 1.0, "texture": SubResource("walk4")},
+{"duration": 1.0, "texture": SubResource("walk5")},
+{"duration": 1.0, "texture": SubResource("walk6")},
+{"duration": 1.0, "texture": SubResource("walk7")}
+], "loop": true, "name": &"walk", "speed": 10.0},
+{"frames": [
+{"duration": 1.0, "texture": SubResource("attack0")},
+{"duration": 1.0, "texture": SubResource("attack1")},
+{"duration": 1.0, "texture": SubResource("attack2")},
+{"duration": 1.0, "texture": SubResource("attack3")},
+{"duration": 1.0, "texture": SubResource("attack4")},
+{"duration": 1.0, "texture": SubResource("attack5")}
+], "loop": false, "name": &"attack", "speed": 10.0}
+]
+
+[node name="Orc" instance=ExtResource("1_base")]
+enemy_display_name = "Орк"
+script = ExtResource("2_script")
+
+[node name="OrcSprite" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
+position = Vector2(0, 4)
+scale = Vector2(3, 3)
+sprite_frames = SubResource("OrcFrames")
+animation = &"idle"
+autoplay = "idle"
+offset = Vector2(0, -6)

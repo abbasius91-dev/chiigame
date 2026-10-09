@@ -7,6 +7,7 @@ signal inventory_changed
 signal active_effects_changed(active_effects: Dictionary)
 
 const DAGGER_SCENE := preload("res://scenes/combat/dagger.tscn")
+const ARROW_SCENE := preload("res://scenes/combat/arrow.tscn")
 const ItemDb := preload("res://scenes/items/item_database.gd")
 
 @export var move_speed := 220.0
@@ -30,7 +31,8 @@ const ItemDb := preload("res://scenes/items/item_database.gd")
 @export var active_attack_projectile_range := 200.0
 @export var active_attack_projectile_cooldown := 2.0
 
-var facing := Vector2(1.0, 0.5)
+var facing := Vector2.RIGHT
+var visual_actual_speed := 0.0
 var dash_direction := Vector2.ZERO
 var dash_time_left := 0.0
 var dash_cooldown_left := 0.0
@@ -47,6 +49,7 @@ var active_attack_visual_radius := 0.0
 var active_attack_visual_color := Color.WHITE
 var current_health := 0.0
 var selected_target: Node2D
+var pending_arrow_targets: Array[Node2D] = []
 var is_dead := false
 var backpack: Array[Dictionary] = []
 var equipment: Dictionary = {
@@ -103,10 +106,12 @@ var sharp_wall_damage := 0.0
 
 @onready var vision_light: PointLight2D = $VisionLight
 @onready var damage_feedback: DamageFeedback = $DamageFeedback
-@onready var character_sprite: AnimatedSprite2D = $CharacterSprite
+@onready var character_sprite: Node2D = $CharacterSprite
+@onready var net_overlay: Sprite2D = $NetOverlay
 
 
 func _ready() -> void:
+	character_sprite.connect(&"bow_released", _release_arrows)
 	_initialize_backpack_slots()
 	base_max_health = max_health
 	base_active_attack_damage = active_attack_damage
@@ -124,7 +129,7 @@ func _ready() -> void:
 	base_auto_attack_windup = auto_attack_windup
 	base_vision_scale = vision_light.texture_scale
 	current_health = max_health
-	vision_light.texture = _create_isometric_vision_texture()
+	vision_light.texture = _create_radial_vision_texture()
 	health_changed.emit(current_health, max_health)
 
 
@@ -132,10 +137,15 @@ func _physics_process(delta: float) -> void:
 	_update_cooldowns(delta)
 	_update_damage_over_time(delta)
 	_update_combat_health_regeneration(delta)
+	var was_locked := movement_lock_time > 0.0
+	var was_slowed := slow_time > 0.0
 	movement_lock_time = maxf(0.0, movement_lock_time - delta)
 	slow_time = maxf(0.0, slow_time - delta)
 	if slow_time <= 0.0:
 		slow_multiplier = 1.0
+	if was_locked != (movement_lock_time > 0.0) or was_slowed != (slow_time > 0.0):
+		net_overlay.visible = movement_lock_time > 0.0
+		active_effects_changed.emit(get_active_effects())
 	_update_selected_target()
 
 	if Input.is_action_just_pressed("switch_target"):
@@ -143,6 +153,8 @@ func _physics_process(delta: float) -> void:
 
 	if is_dead:
 		velocity = Vector2.ZERO
+		visual_actual_speed = 0.0
+		_update_visual_state()
 		return
 
 	if dash_time_left > 0.0:
@@ -150,6 +162,7 @@ func _physics_process(delta: float) -> void:
 		velocity = dash_direction * dash_speed
 		var dash_start := global_position
 		var dash_collision := move_and_collide(velocity * delta)
+		visual_actual_speed = global_position.distance_to(dash_start) / maxf(delta, 0.000001)
 		_damage_enemies_crossed_by_dash(dash_start, global_position)
 		if dash_collision != null and sharp_wall_damage > 0.0:
 			take_environment_damage(sharp_wall_damage)
@@ -157,76 +170,44 @@ func _physics_process(delta: float) -> void:
 		_update_visual_state()
 		return
 
-	if auto_attack_cooldown_left <= 0.0 and auto_attack_windup_left <= 0.0:
-		_start_auto_attack()
-
-	if auto_attack_windup_left > 0.0:
-		auto_attack_windup_left -= delta
-		if auto_attack_windup_left <= 0.0:
-			auto_attack_counter += 1
-			var auto_damage := auto_attack_damage + (20.0 if bool(active_set_effects.get("third_auto_bonus", false)) and auto_attack_counter % 3 == 0 else 0.0)
-			_perform_attack(auto_attack_radius, auto_damage, Color(1.0, 0.32, 0.16, 0.8), 0.28, "auto")
-
 	var input_vector := Input.get_vector(
 		"move_left",
 		"move_right",
 		"move_up",
 		"move_down"
 	)
-	var iso_direction := Vector2(
-		input_vector.x - input_vector.y,
-		(input_vector.x + input_vector.y) * 0.5
-	)
-
+	if input_vector.length_squared() > 0.0:
+		facing = input_vector.normalized()
 	if movement_lock_time > 0.0:
 		velocity = Vector2.ZERO
-	elif iso_direction.length_squared() > 0.0:
-		facing = iso_direction.normalized()
+	elif input_vector.length_squared() > 0.0:
 		velocity = facing * move_speed * slow_multiplier
 	else:
 		velocity = Vector2.ZERO
 
 	if Input.is_action_just_pressed("dash"):
 		_start_dash()
+		if dash_time_left > 0.0:
+			velocity = dash_direction * dash_speed
 	elif Input.is_action_just_pressed("active_attack"):
 		_use_active_attack()
 
-	# A blocked move stops completely instead of being projected along the wall.
-	move_and_collide(velocity * delta)
+	var movement_start := global_position
+	move_and_slide()
+	visual_actual_speed = global_position.distance_to(movement_start) / maxf(delta, 0.000001)
 	_update_visual_state()
 
 
 func _update_visual_state() -> void:
-	z_index = int(global_position.y)
-	# Until dedicated vertical sprites are ready, the same animation serves both
-	# horizontal directions. Negative X scale mirrors it for left-facing motion.
-	var horizontal_scale := -0.55 if facing.x < 0.0 else 0.55
-	character_sprite.flip_h = false
-	character_sprite.modulate = Color(0.45, 0.45, 0.48, 1.0) if is_dead else Color.WHITE
-	character_sprite.position = Vector2(0.0, -30.0)
-	character_sprite.scale = Vector2(horizontal_scale, 0.55)
-	if is_dead:
-		character_sprite.pause()
-		character_sprite.frame = 0
-	elif velocity.length_squared() <= 1.0:
-		var idle_wave := sin(float(Time.get_ticks_msec()) * 0.001 * TAU * 0.8)
-		character_sprite.position.y -= idle_wave * 0.25
-		character_sprite.scale.y += idle_wave * 0.003
-		character_sprite.speed_scale = 1.0
-		if character_sprite.animation != &"idle" or not character_sprite.is_playing():
-			character_sprite.play(&"idle")
-	else:
-		character_sprite.speed_scale = 1.65 if dash_time_left > 0.0 else 1.0
-		if character_sprite.animation != &"run" or not character_sprite.is_playing():
-			character_sprite.play(&"run")
+	character_sprite.call(&"set_motion", facing, visual_actual_speed, dash_time_left > 0.0, is_dead)
 	queue_redraw()
 
 
 func _draw() -> void:
 	if active_attack_visual_time > 0.0:
-		_draw_isometric_attack_range(active_attack_visual_radius, active_attack_visual_color)
+		_draw_attack_range(active_attack_visual_radius, active_attack_visual_color)
 	if auto_attack_visual_time > 0.0:
-		_draw_isometric_attack_range(auto_attack_visual_radius, auto_attack_visual_color)
+		_draw_attack_range(auto_attack_visual_radius, auto_attack_visual_color)
 
 
 func _draw_ellipse(center: Vector2, radius: Vector2, color: Color) -> void:
@@ -237,15 +218,11 @@ func _draw_ellipse(center: Vector2, radius: Vector2, color: Color) -> void:
 	draw_colored_polygon(points, color)
 
 
-func _draw_isometric_attack_range(radius: float, color: Color) -> void:
-	var points := PackedVector2Array()
-	for index in range(49):
-		var angle := TAU * float(index) / 48.0
-		points.append(Vector2(cos(angle) * radius, sin(angle) * radius * 0.5))
-	draw_polyline(points, color, 4.0, true)
+func _draw_attack_range(radius: float, color: Color) -> void:
+	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 64, color, 4.0, true)
 
 
-func _create_isometric_vision_texture() -> ImageTexture:
+func _create_radial_vision_texture() -> ImageTexture:
 	const TEXTURE_SIZE := 256
 	var image := Image.create(TEXTURE_SIZE, TEXTURE_SIZE, false, Image.FORMAT_RGBA8)
 	var center := Vector2(TEXTURE_SIZE * 0.5, TEXTURE_SIZE * 0.5)
@@ -254,9 +231,7 @@ func _create_isometric_vision_texture() -> ImageTexture:
 	for y in range(TEXTURE_SIZE):
 		for x in range(TEXTURE_SIZE):
 			var offset := Vector2(x, y) - center
-			# A circle on an isometric floor is projected as a 2:1 ellipse.
-			var isometric_offset := Vector2(offset.x, offset.y * 2.0)
-			var distance_ratio := isometric_offset.length() / radius
+			var distance_ratio := offset.length() / radius
 			var intensity := 1.0 - smoothstep(0.12, 1.0, distance_ratio)
 			image.set_pixel(x, y, Color(intensity, intensity, intensity, intensity))
 
@@ -273,8 +248,9 @@ func _update_cooldowns(delta: float) -> void:
 
 
 func _start_dash() -> void:
-	if dash_disabled or dash_cooldown_left > 0.0 or movement_lock_time > 0.0:
+	if is_dead or dash_disabled or dash_cooldown_left > 0.0:
 		return
+	clear_control_effects()
 	dash_direction = facing.normalized()
 	dash_hit_enemy_ids.clear()
 	dash_time_left = dash_duration
@@ -284,8 +260,6 @@ func _start_dash() -> void:
 func _damage_enemies_crossed_by_dash(from_position: Vector2, to_position: Vector2) -> void:
 	if not bool(active_set_effects.get("dash_damage_active", false)):
 		return
-	var iso_from := Vector2(from_position.x, from_position.y * 2.0)
-	var iso_to := Vector2(to_position.x, to_position.y * 2.0)
 	for enemy: Node in get_tree().get_nodes_in_group("enemies"):
 		if not enemy is Node2D or not enemy.has_method("take_damage"):
 			continue
@@ -293,10 +267,9 @@ func _damage_enemies_crossed_by_dash(from_position: Vector2, to_position: Vector
 		if dash_hit_enemy_ids.has(enemy_id):
 			continue
 		var enemy_position := (enemy as Node2D).global_position
-		var iso_enemy := Vector2(enemy_position.x, enemy_position.y * 2.0)
-		var closest_point := Geometry2D.get_closest_point_to_segment(iso_enemy, iso_from, iso_to)
+		var closest_point := Geometry2D.get_closest_point_to_segment(enemy_position, from_position, to_position)
 		# Player and enemy collision radii are 13 and 15 pixels respectively.
-		if iso_enemy.distance_to(closest_point) > 28.0:
+		if enemy_position.distance_to(closest_point) > 28.0:
 			continue
 		dash_hit_enemy_ids[enemy_id] = true
 		var dash_damage := active_attack_projectile_damage if _active_attack_uses_projectile() else active_attack_damage
@@ -311,17 +284,9 @@ func _start_active_attack() -> void:
 		return
 	active_attack_cooldown_left = active_attack_cooldown
 	active_attack_counter += 1
-	_perform_attack(active_attack_radius, active_attack_damage, Color(0.4, 0.85, 1.0, 0.8), 0.1)
-
-
-func _start_auto_attack() -> void:
-	if auto_attack_cooldown_left > 0.0 or auto_attack_windup_left > 0.0:
-		return
-	auto_attack_cooldown_left = auto_attack_cooldown
-	auto_attack_windup_left = auto_attack_windup
-	auto_attack_visual_radius = auto_attack_radius
-	auto_attack_visual_color = Color(1.0, 0.65, 0.18, 0.45)
-	auto_attack_visual_time = auto_attack_windup
+	pending_arrow_targets.clear()
+	character_sprite.call(&"play_attack", false, facing)
+	$MeleeSword.start(facing, active_attack_radius, active_attack_damage)
 
 
 func _active_attack_uses_projectile() -> bool:
@@ -337,44 +302,51 @@ func _use_active_attack() -> void:
 
 
 func _perform_attack(radius: float, damage: float, color: Color, visual_duration: float, attack_kind := "active") -> void:
+	# Autoattack damage is exclusively driven by OrbitingSword contact.
 	if attack_kind == "auto":
-		auto_attack_visual_radius = radius
-		auto_attack_visual_color = color
-		auto_attack_visual_time = visual_duration
-	else:
-		active_attack_visual_radius = radius
-		active_attack_visual_color = color
-		active_attack_visual_time = visual_duration
+		return
+	active_attack_visual_radius = radius
+	active_attack_visual_color = color
+	active_attack_visual_time = visual_duration
 	for enemy: Node in get_tree().get_nodes_in_group("enemies"):
-		if not enemy is Node2D:
-			continue
-		var enemy_2d := enemy as Node2D
-		if _attack_overlaps_enemy(enemy_2d, radius) and enemy.has_method("take_damage"):
-			if enemy.has_method("take_damage_from"):
-				enemy.call("take_damage_from", damage, global_position)
-			else:
-				enemy.call("take_damage", damage)
-			if attack_kind == "auto" and enemy.has_method("apply_damage_over_time"):
-				if bool(active_set_effects.get("auto_fire", false)):
-					var fire_duration := float(active_set_effects.get("auto_fire_duration", 20.0))
-					var fire_tick_interval := float(active_set_effects.get("auto_fire_tick_interval", 1.0))
-					var fire_tick_count := maxf(1.0, fire_duration / fire_tick_interval)
-					var fire_total_damage := damage * float(active_set_effects.get("auto_fire_damage_ratio", 0.2))
-					enemy.call("apply_damage_over_time", "fire", fire_total_damage / fire_tick_count, fire_duration, fire_tick_interval)
-				elif auto_fire_active:
-					enemy.call("apply_damage_over_time", "fire", 2.0, 3.0, 1.0)
-			if attack_kind == "auto" and bool(active_set_effects.get("auto_poison", false)) and enemy.has_method("apply_damage_over_time"):
-				var poison_duration := float(active_set_effects.get("auto_poison_duration", 10.0))
-				var poison_tick_interval := float(active_set_effects.get("auto_poison_tick_interval", 1.0))
-				var poison_tick_count := maxf(1.0, poison_duration / poison_tick_interval)
-				var poison_total_damage := damage * float(active_set_effects.get("auto_poison_damage_ratio", 0.5))
-				enemy.call("apply_damage_over_time", "poison", poison_total_damage / poison_tick_count, poison_duration, poison_tick_interval)
-			if attack_kind == "auto" and bool(active_set_effects.get("auto_frost", false)) and enemy.has_method("apply_slow"):
-				enemy.call(
-					"apply_slow",
-					float(active_set_effects.get("auto_frost_slow_multiplier", 0.65)),
-					float(active_set_effects.get("auto_frost_duration", 2.0))
-				)
+		if enemy is Node2D and enemy.has_method("take_damage") and _attack_overlaps_enemy(enemy, radius):
+			_damage_attack_target(enemy, damage, attack_kind)
+
+
+func _hit_with_orbiting_sword(enemy: Node2D) -> void:
+	auto_attack_counter += 1
+	var damage := auto_attack_damage
+	if bool(active_set_effects.get("third_auto_bonus", false)) and auto_attack_counter % 3 == 0:
+		damage += 20.0
+	_damage_attack_target(enemy, damage, "auto")
+
+
+func _damage_attack_target(enemy: Node, damage: float, attack_kind: String) -> void:
+	if enemy.has_method("take_damage_from"):
+		enemy.call("take_damage_from", damage, global_position)
+	else:
+		enemy.call("take_damage", damage)
+	if attack_kind == "auto" and enemy.has_method("apply_damage_over_time"):
+		if bool(active_set_effects.get("auto_fire", false)):
+			var fire_duration := float(active_set_effects.get("auto_fire_duration", 20.0))
+			var fire_tick_interval := float(active_set_effects.get("auto_fire_tick_interval", 1.0))
+			var fire_tick_count := maxf(1.0, fire_duration / fire_tick_interval)
+			var fire_total_damage := damage * float(active_set_effects.get("auto_fire_damage_ratio", 0.2))
+			enemy.call("apply_damage_over_time", "fire", fire_total_damage / fire_tick_count, fire_duration, fire_tick_interval)
+		elif auto_fire_active:
+			enemy.call("apply_damage_over_time", "fire", 2.0, 3.0, 1.0)
+	if attack_kind == "auto" and bool(active_set_effects.get("auto_poison", false)) and enemy.has_method("apply_damage_over_time"):
+		var poison_duration := float(active_set_effects.get("auto_poison_duration", 10.0))
+		var poison_tick_interval := float(active_set_effects.get("auto_poison_tick_interval", 1.0))
+		var poison_tick_count := maxf(1.0, poison_duration / poison_tick_interval)
+		var poison_total_damage := damage * float(active_set_effects.get("auto_poison_damage_ratio", 0.5))
+		enemy.call("apply_damage_over_time", "poison", poison_total_damage / poison_tick_count, poison_duration, poison_tick_interval)
+	if attack_kind == "auto" and bool(active_set_effects.get("auto_frost", false)) and enemy.has_method("apply_slow"):
+		enemy.call(
+			"apply_slow",
+			float(active_set_effects.get("auto_frost_slow_multiplier", 0.65)),
+			float(active_set_effects.get("auto_frost_duration", 2.0))
+		)
 
 
 func _throw_dagger() -> void:
@@ -383,17 +355,27 @@ func _throw_dagger() -> void:
 	if not is_instance_valid(selected_target):
 		return
 	active_attack_projectile_cooldown_left = active_attack_projectile_cooldown
-	_launch_projectile(selected_target)
+	pending_arrow_targets.assign([selected_target])
 	if bool(active_set_effects.get("secondary_projectile", false)):
 		var secondary_target := _get_secondary_projectile_target(selected_target)
 		if is_instance_valid(secondary_target):
-			_launch_projectile(secondary_target, Vector2(-8, 0))
+			pending_arrow_targets.append(secondary_target)
 	if double_dagger_active:
-		_launch_projectile(selected_target, Vector2(8, 0))
+		pending_arrow_targets.append(selected_target)
+	character_sprite.call(&"play_attack", true, global_position.direction_to(selected_target.global_position))
+
+
+func _release_arrows() -> void:
+	if not is_dead:
+		for index in range(pending_arrow_targets.size()):
+			var arrow_target := pending_arrow_targets[index]
+			if is_instance_valid(arrow_target) and not bool(arrow_target.get("is_dead")):
+				_launch_projectile(arrow_target, Vector2(float(index) * 8.0, 0))
+	pending_arrow_targets.clear()
 
 
 func _launch_projectile(projectile_target: Node2D, spawn_offset := Vector2.ZERO) -> void:
-	var dagger := DAGGER_SCENE.instantiate() as Node2D
+	var dagger := ARROW_SCENE.instantiate() as Node2D
 	get_tree().current_scene.add_child(dagger)
 	dagger.global_position = global_position + spawn_offset
 	dagger.set("damage", active_attack_projectile_damage)
@@ -412,7 +394,7 @@ func _get_secondary_projectile_target(primary_target: Node2D) -> Node2D:
 		func(a: Node2D, b: Node2D) -> bool:
 			var a_offset := a.global_position - primary_target.global_position
 			var b_offset := b.global_position - primary_target.global_position
-			return Vector2(a_offset.x, a_offset.y * 2.0).length_squared() < Vector2(b_offset.x, b_offset.y * 2.0).length_squared()
+			return a_offset.length_squared() < b_offset.length_squared()
 	)
 	return candidates[0]
 
@@ -428,12 +410,12 @@ func _get_enemies_in_attack_range() -> Array[Node2D]:
 		if not enemy is Node2D:
 			continue
 		var enemy_2d := enemy as Node2D
-		var distance := _isometric_distance_to(enemy_2d.global_position)
+		var distance := _distance_to(enemy_2d.global_position)
 		if distance <= active_attack_projectile_range + target_range_bonus:
 			enemies_in_range.append(enemy_2d)
 	enemies_in_range.sort_custom(
 		func(a: Node2D, b: Node2D) -> bool:
-			return _isometric_distance_to(a.global_position) < _isometric_distance_to(b.global_position)
+			return _distance_to(a.global_position) < _distance_to(b.global_position)
 	)
 	return enemies_in_range
 
@@ -482,20 +464,13 @@ func _on_selected_target_died(dead_target: Node2D) -> void:
 	call_deferred("_update_selected_target")
 
 
-func _isometric_distance_to(world_position: Vector2) -> float:
-	var offset := world_position - global_position
-	return Vector2(offset.x, offset.y * 2.0).length()
+func _distance_to(world_position: Vector2) -> float:
+	return global_position.distance_to(world_position)
 
 
 func _attack_overlaps_enemy(enemy: Node2D, radius: float) -> bool:
-	var offset := enemy.global_position - global_position
 	var hit_radius := _enemy_hit_radius(enemy)
-	var horizontal_radius := radius + hit_radius
-	var vertical_radius := radius * 0.5 + hit_radius
-	if horizontal_radius <= 0.0 or vertical_radius <= 0.0:
-		return false
-	var normalized_offset := Vector2(offset.x / horizontal_radius, offset.y / vertical_radius)
-	return normalized_offset.length_squared() <= 1.0
+	return global_position.distance_to(enemy.global_position) <= radius + hit_radius
 
 
 func _enemy_hit_radius(enemy: Node2D) -> float:
@@ -535,7 +510,7 @@ func take_environment_damage(amount: float) -> void:
 		died.emit()
 
 
-func receive_enemy_attack(base_damage: float, attack_effects: Array[Dictionary], attacker: Node = null) -> void:
+func receive_enemy_attack(base_damage: float, attack_effects: Array, attacker: Node = null) -> void:
 	if is_dead or dash_time_left > 0.0:
 		return
 	take_damage(base_damage)
@@ -572,13 +547,32 @@ func receive_enemy_attack(base_damage: float, attack_effects: Array[Dictionary],
 
 
 func apply_slow(multiplier: float, duration: float) -> void:
+	if is_dead or dash_time_left > 0.0 or duration <= 0.0:
+		return
 	slow_multiplier = minf(slow_multiplier, clampf(multiplier, 0.1, 1.0))
 	slow_time = maxf(slow_time, duration)
+	active_effects_changed.emit(get_active_effects())
 
 
 func apply_movement_lock(duration: float) -> void:
+	if is_dead or dash_time_left > 0.0 or duration <= 0.0:
+		return
 	movement_lock_time = maxf(movement_lock_time, duration)
-	dash_time_left = 0.0
+	net_overlay.visible = true
+	velocity = Vector2.ZERO
+	active_effects_changed.emit(get_active_effects())
+	queue_redraw()
+
+
+func clear_control_effects() -> void:
+	var had_control := movement_lock_time > 0.0 or slow_time > 0.0
+	movement_lock_time = 0.0
+	net_overlay.visible = false
+	slow_time = 0.0
+	slow_multiplier = 1.0
+	if had_control:
+		active_effects_changed.emit(get_active_effects())
+		queue_redraw()
 
 
 func apply_damage_over_time(
@@ -973,7 +967,7 @@ func use_consumable_from_backpack(index: int) -> bool:
 	backpack[index] = {}
 	active_consumable_effects[item_id] = true
 	inventory_changed.emit()
-	active_effects_changed.emit(active_consumable_effects.duplicate(true))
+	active_effects_changed.emit(get_active_effects())
 	return true
 
 
@@ -996,11 +990,20 @@ func clear_room_consumable_effects() -> void:
 	auto_fire_active = false
 	pending_next_kill_heal = 0.0
 	_refresh_equipment_bonuses()
-	active_effects_changed.emit({})
+	active_effects_changed.emit(get_active_effects())
 
 
 func get_active_consumable_effects() -> Dictionary:
 	return active_consumable_effects.duplicate(true)
+
+
+func get_active_effects() -> Dictionary:
+	var effects := get_active_consumable_effects()
+	if movement_lock_time > 0.0:
+		effects["immobilized"] = true
+	if slow_time > 0.0:
+		effects["slowed"] = true
+	return effects
 
 
 func notify_enemy_defeated() -> void:

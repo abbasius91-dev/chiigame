@@ -1,8 +1,8 @@
 class_name EnemyPackCatalog
 extends RefCounted
 
-const START_PACK_ID := "zombie_pack_10"
-const START_PACK_SCENE := preload("res://scenes/rooms/layouts/zombie_pack_10.tscn")
+const START_PACK_ID := "orc_pack_10"
+const START_PACK_SCENE := preload("res://scenes/rooms/layouts/orc_pack_10.tscn")
 
 static var _pack_scenes: Dictionary = {}
 static var _pack_info: Dictionary = {}
@@ -12,7 +12,7 @@ static func get_pack_scenes() -> Dictionary:
 	if not _pack_scenes.is_empty():
 		return _pack_scenes
 	_pack_scenes[START_PACK_ID] = START_PACK_SCENE
-	_pack_info[START_PACK_ID] = {"name": "10 зомби", "difficulty": 1}
+	_pack_info[START_PACK_ID] = {"name": "10 орков", "difficulty": 1}
 	for file_name: String in DirAccess.get_files_at("res://scenes/enemy_packs/types"):
 		if not file_name.ends_with(".tscn"):
 			continue

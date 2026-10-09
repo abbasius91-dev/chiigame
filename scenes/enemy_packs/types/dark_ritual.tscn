@@ -1,9 +1,9 @@
 [gd_scene load_steps=5 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/enemy_packs/enemy_pack.tscn" id="1_base"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/types/necromancer.tscn" id="2_enemy"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/types/dark_mage.tscn" id="3_enemy"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/types/skeleton_guard.tscn" id="4_enemy"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/types/necromancer/necromancer.tscn" id="2_enemy"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/types/dark_mage/dark_mage.tscn" id="3_enemy"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/types/skeleton_guard/skeleton_guard.tscn" id="4_enemy"]
 
 [node name="DarkRitual" instance=ExtResource("1_base")]
 pack_id = "dark_ritual"

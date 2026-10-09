@@ -1,10 +1,10 @@
 [gd_scene load_steps=6 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/enemy_packs/enemy_pack.tscn" id="1_base"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/types/armored_guard.tscn" id="2_enemy"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/types/shield_bearer.tscn" id="3_enemy"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/types/torchbearer.tscn" id="4_enemy"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/types/jailer.tscn" id="5_enemy"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/types/armored_guard/armored_guard.tscn" id="2_enemy"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/types/shield_bearer/shield_bearer.tscn" id="3_enemy"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/types/torchbearer/torchbearer.tscn" id="4_enemy"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/types/jailer/jailer.tscn" id="5_enemy"]
 
 [node name="LastGuard" instance=ExtResource("1_base")]
 pack_id = "last_guard"

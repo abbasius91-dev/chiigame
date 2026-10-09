@@ -5,6 +5,7 @@ extends Area2D
 @export var damage := 18.0
 @export var hit_distance := 18.0
 @export var lifetime := 2.0
+@export var projectile_texture: Texture2D
 
 var target: Node2D
 var source_position := Vector2.ZERO
@@ -19,6 +20,7 @@ func launch(new_target: Node2D) -> void:
 	target = new_target
 	source_position = global_position
 	flight_direction = global_position.direction_to(target.global_position)
+	rotation = flight_direction.angle()
 
 
 func _physics_process(delta: float) -> void:
@@ -66,6 +68,9 @@ func _hit_enemy(enemy: Node) -> void:
 
 
 func _draw() -> void:
+	if projectile_texture != null:
+		draw_texture_rect(projectile_texture, Rect2(-32, -32, 64, 64), false)
+		return
 	draw_colored_polygon(
 		PackedVector2Array([
 			Vector2(14, 0),

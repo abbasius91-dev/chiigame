@@ -1,0 +1,13 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/types/orc/orc.tscn" id="1_base"]
+[ext_resource type="Script" path="res://scenes/enemies/catalog_enemy.gd" id="2_script"]
+
+[node name="FatOrc" instance=ExtResource("1_base")]
+script = ExtResource("2_script")
+enemy_id = "fat_orc"
+enemy_display_name = "Толстый орк"
+max_health = 100.0
+attack_damage = 3.0
+move_speed = 42.0
+scale = Vector2(1.5, 1.5)
