@@ -8,12 +8,13 @@ signal item_drop_requested(source_kind: String, source_key: Variant, target_kind
 signal purchase_requested(item_id: String)
 signal cheat_offer_changed(door_offer: Dictionary)
 
+const ItemIcons := preload("res://scenes/ui/item_icons.gd")
 const ItemDb := preload("res://scenes/items/item_database.gd")
 const DragSlot := preload("res://scenes/ui/inventory_drag_slot.gd")
 const EnemyPackDb := preload("res://scenes/enemy_packs/enemy_pack_catalog.gd")
 const ModifierDb := preload("res://scenes/modifiers/modifier_catalog.gd")
 const EQUIPMENT_SLOTS: Array[String] = [
-	"head", "necklace", "auto_attack", "chest", "off_hand", "active_attack", "hands", "legs", "ring_left", "ring_right"
+	"head", "necklace", "auto_attack", "chest", "active_attack", "hands", "legs", "ring_left", "ring_right"
 ]
 const RARITY_NAMES := {"gray": "СЕРАЯ", "blue": "СИНЯЯ", "purple": "ФИОЛЕТОВАЯ", "gold": "ЗОЛОТАЯ"}
 const DOOR_RARITY_IDS: Array[String] = ["gray", "blue", "purple", "gold"]
@@ -27,6 +28,19 @@ const ITEM_RARITY_COLORS := {
 const TOOLTIP_GRAY := Color(0.7, 0.71, 0.72)
 const TOOLTIP_GREEN := Color(0.35, 0.9, 0.42)
 
+const GLYPHS := preload("res://assets/ui/transition/glyphs.png")
+const SLOT_ICONS := {
+	"head": 0, "chest": 1, "legs": 2, "hands": 3,
+	"auto_attack": 5, "active_attack": 18, "ring": 7, "ring_left": 7, "ring_right": 7, "necklace": 8,
+}
+const SLOT_RECTS := {
+	"auto_attack": Rect2(9, 10, 79, 133), "active_attack": Rect2(328, 10, 79, 133),
+	"necklace": Rect2(264, 43, 50, 62),
+	"head": Rect2(174, 7, 68, 57), "chest": Rect2(165, 70, 86, 83),
+	"hands": Rect2(16, 152, 70, 63), "legs": Rect2(330, 152, 70, 63),
+	"ring_left": Rect2(119, 165, 52, 52), "ring_right": Rect2(245, 165, 52, 52),
+}
+
 var destination_room_id := ""
 var current_inventory_state: Dictionary = {}
 var current_character_stats: Dictionary = {}
@@ -35,25 +49,35 @@ var cheat_pack_ids: Array[String] = []
 var cheat_modifier_ids: Array[String] = []
 
 @onready var overlay: Control = $Overlay
-@onready var enemies_value: Label = $Overlay/Center/Content/Layout/TopInfo/Stats/EnemiesValue
-@onready var rooms_value: Label = $Overlay/Center/Content/Layout/TopInfo/Stats/RoomsValue
-@onready var door_choice: Label = $Overlay/Center/Content/Layout/DoorChoice
-@onready var character_stats_grid: GridContainer = $Overlay/Center/Content/Layout/MainColumns/Details/CharacterStats
-@onready var equipment_grid: GridContainer = $Overlay/Center/Content/Layout/MainColumns/InventoryPanel/EquipmentGrid
-@onready var backpack_grid: GridContainer = $Overlay/Center/Content/Layout/MainColumns/InventoryPanel/BackpackGrid
-@onready var item_description: Label = $Overlay/Center/Content/Layout/MainColumns/InventoryPanel/ItemDescription
-@onready var consumable_target: Button = $Overlay/Center/Content/Layout/MainColumns/Details/ConsumableTarget
-@onready var gold_value: Label = $Overlay/Center/Content/Layout/MainColumns/ShopPanel/GoldValue
-@onready var sell_target: Button = $Overlay/Center/Content/Layout/MainColumns/ShopPanel/SellTarget
-@onready var cheat_room_rarity: OptionButton = $Overlay/Center/Content/Layout/CheatPanel/Controls/RoomRarity
-@onready var cheat_enemy_pack: OptionButton = $Overlay/Center/Content/Layout/CheatPanel/Controls/EnemyPack
-@onready var cheat_modifiers: MenuButton = $Overlay/Center/Content/Layout/CheatPanel/Controls/Modifiers
-@onready var cheat_loot_rarity: OptionButton = $Overlay/Center/Content/Layout/CheatPanel/Controls/LootRarity
+@onready var enemies_value: Label = %EnemiesValue
+@onready var rooms_value: Label = %RoomsValue
+@onready var door_choice: RichTextLabel = %DoorChoice
+@onready var character_stats_grid: GridContainer = %CharacterStats
+@onready var equipment_grid: Control = %EquipmentGrid
+@onready var backpack_grid: GridContainer = %BackpackGrid
+@onready var item_description: Label = %ItemDescription
+@onready var consumable_target: Button = %ConsumableTarget
+@onready var gold_value: Label = %GoldValue
+@onready var sell_target: Button = %SellTarget
+@onready var cheat_room_rarity: OptionButton = %RoomRarity
+@onready var cheat_enemy_pack: OptionButton = %EnemyPack
+@onready var cheat_modifiers: MenuButton = %Modifiers
+@onready var cheat_loot_rarity: OptionButton = %LootRarity
 
 
 func _ready() -> void:
 	_setup_cheat_controls()
+	%Settings.toggled.connect(_toggle_settings)
+	%SellTarget.tooltip_text = "Перетащите предмет сюда, чтобы продать"
+	%BuyTools.tooltip_text = "Купить инструменты для улучшения снаряжения"
+	%BuyTools.text = "Инструменты · %d" % ItemDb.UPGRADE_TOOLS_PRICE
 	overlay.hide()
+
+
+func _toggle_settings(enabled: bool) -> void:
+	%RoomInfo.visible = not enabled
+	%CheatPanel.visible = enabled
+	%Settings.text = "К описанию комнаты" if enabled else "Читы · Настройка комнаты"
 
 
 func _setup_cheat_controls() -> void:
@@ -96,6 +120,8 @@ func show_transition(
 			String(current_door_offer.get("rarity_id", "gray")), "common"
 		)
 	destination_room_id = String(door_offer.get("destination_room_id", ""))
+	%Settings.button_pressed = false
+	$Overlay/Center.scroll_vertical = 0
 	enemies_value.text = str(enemies_killed)
 	rooms_value.text = str(rooms_cleared)
 	_sync_cheat_controls()
@@ -166,16 +192,27 @@ func _emit_cheat_offer() -> void:
 func _update_door_choice(door_offer: Dictionary) -> void:
 	var rarity_id := String(door_offer.get("rarity_id", "gray"))
 	var enemy_pack_id := String(door_offer.get("enemy_pack_id", ""))
-	var enemy_pack_name := String(EnemyPackDb.get_pack_info(enemy_pack_id).get("name", enemy_pack_id))
+	var enemy_pack_name := EnemyPackDb.get_pack_display_name(enemy_pack_id, int(door_offer.get("enemy_pack_count", 1)))
 	var stars := "★".repeat(int(door_offer.get("difficulty_stars", 1)))
-	var modifier_names: Array[String] = []
+	var entries: Array[String] = []
 	var raw_modifier_ids: Array = door_offer.get("modifier_ids", [])
 	for modifier_id: String in raw_modifier_ids:
-		modifier_names.append(String(ModifierDb.get_modifier_info(modifier_id).get("name", modifier_id)))
-	var modifier_text := "без модификаторов" if modifier_names.is_empty() else ", ".join(modifier_names)
-	door_choice.text = "%s  %s  •  %s  •  %s" % [
-		String(RARITY_NAMES.get(rarity_id, rarity_id.to_upper())), stars, enemy_pack_name, modifier_text,
-	]
+		var info := ModifierDb.get_modifier_info(modifier_id)
+		var entry := String(info.get("name", modifier_id))
+		var description := String(info.get("description", ""))
+		if not description.is_empty():
+			entry += "\n[font_size=14][color=#c8bca9]%s[/color][/font_size]" % description
+		entries.append(entry)
+	%PackName.text = enemy_pack_name
+	%Stars.text = stars
+	%Rarity.text = RARITY_NAMES.get(rarity_id, rarity_id)
+	var colors := {"blue": Color("78b7ff"), "purple": Color("c499ff"), "gold": Color("ffcf61")}
+	%Rarity.add_theme_color_override("font_color", colors.get(rarity_id, Color("d3d4db")))
+	var loot := String(door_offer.get("loot_rarity_id", "common"))
+	%Loot.text = LOOT_RARITY_NAMES.get(loot, loot)
+	%Loot.add_theme_color_override("font_color", ITEM_RARITY_COLORS.get(loot, Color.WHITE).lightened(0.32))
+	door_choice.text = "Без модификаторов" if entries.is_empty() else "\n\n".join(entries)
+	(door_choice.get_parent() as ScrollContainer).scroll_vertical = 0
 
 
 func update_inventory(inventory_state: Dictionary) -> void:
@@ -191,47 +228,177 @@ func update_inventory(inventory_state: Dictionary) -> void:
 		var button := _create_item_button(item_instance, String(ItemDb.SLOT_NAMES.get(slot, slot)), "equipment", slot)
 		equipment_grid.add_child(button)
 
+	var occupied := 0
 	for index in range(capacity):
 		var item_instance: Variant = backpack[index] if index < backpack.size() else ""
-		var button := _create_item_button(item_instance, "ПУСТО", "backpack", index)
+		if not _item_instance_id(item_instance).is_empty():
+			occupied += 1
+		var button := _create_item_button(item_instance, "", "backpack", index)
 		backpack_grid.add_child(button)
 	consumable_target.set("item_instance", "")
 	consumable_target.call("setup", self, "stats", "character", "")
-	gold_value.text = "%d монет" % int(inventory_state.get("gold", 0))
+	%BackpackTitle.text = "РЮКЗАК    %d / %d" % [occupied, capacity]
+	var price: float = inventory_state.get("expansion_price", ItemDb.BACKPACK_EXPANSION_BASE_PRICE)
+	%ExpandBackpack.text = "Увеличить инвентарь (+%d) · %.0f зол." % [ItemDb.BACKPACK_EXPANSION_SLOTS, price]
+	gold_value.text = "Золото    %d" % int(inventory_state.get("gold", 0))
 	sell_target.set("item_instance", "")
 	sell_target.call("setup", self, "sell", "shop", "")
-	item_description.text = "Перетащите предмет на совместимый слот. Инструменты — на экипировку, зелье — на показатели."
+	item_description.text = "Щелчок по предмету — надеть, снять или применить.\nДля продажи перетащите его на кнопку."
 
 
-func _create_item_button(
-	item_instance: Variant,
-	empty_text: String,
-	slot_kind: String,
-	slot_key: Variant
-) -> Button:
-	var button := DragSlot.new() as Button
-	button.call("setup", self, slot_kind, slot_key, item_instance)
-	button.custom_minimum_size = Vector2(92, 62)
-	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	button.add_theme_font_size_override("font_size", 11)
+func _glyph(index: int) -> AtlasTexture:
+	var texture := AtlasTexture.new()
+	texture.atlas = GLYPHS
+	texture.region = Rect2(index % 6 * 16, index / 6 * 16, 16, 16)
+	texture.filter_clip = true
+	return texture
+
+
+func _create_item_button(item_instance: Variant, empty_text: String, slot_kind: String, slot_key: Variant) -> Button:
+	var button := DragSlot.new()
+	button.setup(self, slot_kind, slot_key, item_instance)
 	var item_id := _item_instance_id(item_instance)
-	if item_id.is_empty():
-		button.text = empty_text
-		button.modulate = Color(0.55, 0.57, 0.58, 0.7)
+	var equipped := slot_kind == "equipment"
+	var side := 32
+	if equipped:
+		var rect: Rect2 = SLOT_RECTS[slot_key]
+		button.name = String(slot_key)
+		button.position = rect.position + Vector2(2, 0)
+		button.size = rect.size
+		side = 64 if rect.size.x >= 78 else (48 if rect.size.x >= 60 else 32)
+		button.tooltip_text = "Активная атака · Лук, оружие ближнего боя или щит" if slot_key == "active_attack" else empty_text
 	else:
+		button.custom_minimum_size = Vector2(41, 41)
+	var icon_id: int = SLOT_ICONS.get(slot_key, -1)
+	if not item_id.is_empty():
 		var item := ItemDb.get_item(item_id)
-		var rarity_color: Color = ITEM_RARITY_COLORS.get(String(item.get("rarity", "common")), ITEM_RARITY_COLORS["common"])
-		var upgrade_level := _item_upgrade_level(item_instance)
-		var upgrade_text := "\n%s" % "★".repeat(upgrade_level) if upgrade_level > 0 else ""
-		button.text = String(item.get("short_name", item_id)) + upgrade_text
-		button.tooltip_text = "%s\n%s" % [item.get("name", item_id), item.get("description", "")]
-		button.add_theme_color_override("font_color", rarity_color.lightened(0.25))
-		button.add_theme_stylebox_override("normal", _create_item_slot_style(rarity_color, 0.1, 2))
-		button.add_theme_stylebox_override("hover", _create_item_slot_style(rarity_color, 0.2, 3))
+		button.tooltip_text = String(item.get("name", item_id))
+		if item_id == "soul_stone" and item_instance.has("souls"):
+			button.tooltip_text = ItemDb.SOUL_NAMES[item_instance.souls[0].set_id]
+		button.pressed.connect(_use_slot.bind(slot_kind, slot_key, item))
+	var show_choices: bool = equipped and slot_key == "active_attack" and item_id.is_empty()
+	if show_choices:
+		side = 48
+	if not item_id.is_empty() or icon_id >= 0:
+		var glyph := TextureRect.new()
+		glyph.name = "Glyph"
+		glyph.texture = _glyph(icon_id) if item_id.is_empty() else ItemIcons.get_icon(item_id)
+		glyph.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		glyph.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		glyph.custom_minimum_size = Vector2(side, side)
+		glyph.size = glyph.custom_minimum_size
+		glyph.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_KEEP_SIZE)
+		if item_id.is_empty():
+			glyph.modulate = Color(0.72, 0.72, 0.76, 0.69)
+		button.add_child(glyph)
+		if show_choices:
+			glyph.set_anchors_preset(Control.PRESET_TOP_LEFT)
+			glyph.position = Vector2(15, 6)
+			var dagger := glyph.duplicate() as TextureRect
+			dagger.name = "Dagger"
+			dagger.texture = _glyph(6)
+			button.add_child(dagger)
+			dagger.position = Vector2(15, 79)
+			var alternative := Label.new()
+			alternative.text = "или"
+			alternative.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			alternative.add_theme_font_size_override("font_size", 12)
+			alternative.modulate = Color("ab987e")
+			button.add_child(alternative)
+			alternative.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			alternative.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			alternative.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	if item_instance is Dictionary and item_instance.has("souls"):
+		var mark := Label.new()
+		mark.text = "◆"
+		mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		mark.add_theme_color_override("font_color", Color("df99ff"))
+		mark.add_theme_constant_override("outline_size", 4)
+		button.add_child(mark)
+	var level := _item_upgrade_level(item_instance)
+	if level > 0:
+		var badge := Label.new()
+		badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		badge.text = "+%d" % level
+		badge.add_theme_font_size_override("font_size", 13)
+		badge.add_theme_color_override("font_color", Color("ffd47e"))
+		badge.add_theme_constant_override("outline_size", 5)
+		badge.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+		button.add_child(badge)
+	set_slot_drop_highlight(button, false)
 	return button
 
 
-func create_item_tooltip(item_id: String) -> Control:
+func _use_slot(kind: String, key: Variant, item: Dictionary) -> void:
+	var bag: Array = current_inventory_state.get("backpack", [])
+	if kind == "equipment":
+		for i in bag.size():
+			if _item_instance_id(bag[i]).is_empty():
+				item_drop_requested.emit(kind, key, "backpack", i)
+				return
+		show_inventory_message("В рюкзаке нет места")
+	elif item.get("type") == "consumable":
+		var data := {"source_kind": kind, "source_key": key, "item_instance": bag[key]}
+		if can_accept_item_drop(data, "stats", "character"):
+			handle_item_drop(data, "stats", "character")
+		else:
+			show_inventory_message("Сейчас этот предмет применить нельзя")
+	elif item.get("id") == "soul_stone":
+		if bag[key].has("souls"):
+			show_inventory_message("Перетащите камень на снаряжение без камня")
+		else:
+			_offer_absorption(key)
+	elif item.get("id") == "upgrade_tools":
+		show_inventory_message("Перетащите инструменты на надетый предмет")
+	else:
+		var slot := String(item.get("slot", ""))
+		if slot == "ring":
+			var worn: Dictionary = current_inventory_state.get("equipment", {})
+			slot = "ring_left" if _item_instance_id(worn.get("ring_left", "")).is_empty() else "ring_right"
+		item_drop_requested.emit(kind, key, "equipment", slot)
+
+
+func _offer_absorption(index: int) -> void:
+	var worn: Dictionary = current_inventory_state.equipment
+	var groups := ItemDb.absorbable_sets(worn)
+	if groups.is_empty():
+		show_inventory_message("Нужен полный надетый сет со всеми частями +5")
+		return
+	var dialog := ConfirmationDialog.new()
+	dialog.title = "Поглотить сет?"
+	dialog.ok_button_text = "Поглотить"
+	dialog.cancel_button_text = "Отмена"
+	dialog.process_mode = Node.PROCESS_MODE_ALWAYS
+	var content := VBoxContainer.new()
+	var choice := OptionButton.new()
+	var details := Label.new()
+	content.add_child(choice)
+	content.add_child(details)
+	dialog.add_child(content)
+	add_child(dialog)
+	var ids := groups.keys()
+	for id: String in ids:
+		choice.add_item(ItemDb.SET_NAMES[id])
+	var preview := func(selected: int) -> void:
+		var id: String = ids[selected]
+		var lines := PackedStringArray(["Эти вещи исчезнут безвозвратно:"])
+		for slot: String in groups[id]:
+			lines.append("• " + ItemDb.get_item(worn[slot].id).name + " +5")
+		lines.append("\nВсе бонусы перейдут в «%s»." % ItemDb.SOUL_NAMES[id])
+		details.text = "\n".join(lines)
+	choice.item_selected.connect(preview)
+	preview.call(0)
+	dialog.confirmed.connect(func() -> void:
+		item_drop_requested.emit("backpack", index, "absorb", ids[choice.selected])
+	)
+	dialog.visibility_changed.connect(func() -> void:
+		if not dialog.visible:
+			dialog.queue_free()
+	)
+	dialog.popup_centered()
+
+
+func create_item_tooltip(item_id: String, instance: Variant = "") -> Control:
 	var item := ItemDb.get_item(item_id)
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = Vector2(460, 0)
@@ -249,7 +416,20 @@ func create_item_tooltip(item_id: String) -> Control:
 	description.custom_minimum_size = Vector2(428, 0)
 	description.add_theme_font_size_override("normal_font_size", 16)
 	description.add_theme_font_size_override("bold_font_size", 18)
+	if item_id == "soul_stone" and instance is Dictionary and instance.has("souls"):
+		item.name = ItemDb.SOUL_NAMES[instance.souls[0].set_id]
+		item.description = "Перетащите на снаряжение. Камень исчезнет и передаст все бонусы. Один камень на предмет."
 	description.text = _build_item_tooltip_text(item)
+	if instance is Dictionary:
+		for soul: Dictionary in instance.get("souls", []):
+			var names := PackedStringArray()
+			for id: String in soul.ids:
+				names.append(ItemDb.get_item(id).name + " +5")
+			if item.name != ItemDb.SOUL_NAMES[soul.set_id]:
+				description.text += "\n[color=#df99ff]%s[/color]" % ItemDb.SOUL_NAMES[soul.set_id]
+			description.text += "\n%s\n%s" % [", ".join(names), ItemDb.get_set_bonus_text(soul.set_id)]
+	var price := ItemDb.get_sell_price(instance if instance is Dictionary else item_id)
+	description.text += "\n[color=#edc78c]Цена продажи  %d золота[/color]" % price
 	panel.add_child(description)
 	return panel
 
@@ -274,10 +454,11 @@ func _build_item_tooltip_text(item: Dictionary) -> String:
 			String(set_item.get("rarity", "common")), ITEM_RARITY_COLORS["common"]
 		).lightened(0.22).to_html(false))
 		lines.append("[color=#%s]%s[/color]" % [piece_color, String(set_item.get("name", set_item_id)).to_upper()])
-	var definition: Dictionary = ItemDb.SET_DEFINITIONS.get(set_id, {})
-	var full_count := int(definition.get("full_count", 0))
-	var bonus_color: String = green_hex if _count_equipped_set_items(set_id, equipped_ids) >= full_count else gray_hex
-	lines.append("[color=#%s]БОНУС ПОЛНОГО СЕТА: %s[/color]" % [bonus_color, ItemDb.get_set_bonus_text(set_id)])
+	var bonus_color: String = green_hex if set_id in current_character_stats.get("active_sets", []) else gray_hex
+	var bonus_text := ItemDb.get_set_bonus_text(set_id)
+	if not ItemDb.SET_DEFINITIONS.get(set_id, {}).has("hidden_description"):
+		bonus_text = "БОНУС ПОЛНОГО СЕТА: " + bonus_text
+	lines.append("[color=#%s]%s[/color]" % [bonus_color, bonus_text])
 	return "\n".join(lines)
 
 
@@ -291,14 +472,6 @@ func _get_equipped_item_ids() -> Array[String]:
 	return result
 
 
-func _count_equipped_set_items(set_id: String, equipped_ids: Array[String]) -> int:
-	var count := 0
-	for item_id: String in equipped_ids:
-		if String(ItemDb.get_item(item_id).get("set_id", "")) == set_id:
-			count += 1
-	return count
-
-
 func can_accept_item_drop(data: Dictionary, target_kind: String, target_key: Variant) -> bool:
 	var source_kind := String(data.get("source_kind", ""))
 	var source_key: Variant = data.get("source_key")
@@ -308,6 +481,14 @@ func can_accept_item_drop(data: Dictionary, target_kind: String, target_key: Var
 	if item.is_empty():
 		return false
 
+	if source_kind == "backpack" and item_id == "soul_stone" and item_instance.has("souls"):
+		if target_kind == "equipment":
+			return ItemDb.can_enchant(current_inventory_state.equipment.get(target_key))
+		if target_kind == "backpack":
+			var target: Dictionary = current_inventory_state.backpack[target_key]
+			if ItemDb.get_item(_item_instance_id(target)).get("type") == "equipment":
+				return ItemDb.can_enchant(target)
+
 	if target_kind == "equipment":
 		var target_slot := String(target_key)
 		if item_id == "upgrade_tools":
@@ -315,10 +496,7 @@ func can_accept_item_drop(data: Dictionary, target_kind: String, target_key: Var
 				return false
 			var equipped: Dictionary = current_inventory_state.get("equipment", {})
 			var equipped_item: Variant = equipped.get(target_slot, "")
-			return (
-				not _item_instance_id(equipped_item).is_empty()
-				and _item_upgrade_level(equipped_item) < ItemDb.MAX_UPGRADE_LEVEL
-			)
+			return ItemDb.can_upgrade(_item_instance_id(equipped_item), _item_upgrade_level(equipped_item))
 		if String(item.get("type", "")) != "equipment" or source_kind != "backpack":
 			return false
 		var intended_slot := String(item.get("slot", ""))
@@ -362,11 +540,16 @@ func set_slot_drop_highlight(slot: Button, enabled: bool) -> void:
 		return
 	var item_instance: Variant = slot.get("item_instance")
 	var item_id := _item_instance_id(item_instance)
-	var color: Color = Color(0.4, 0.42, 0.45) if item_id.is_empty() else ITEM_RARITY_COLORS.get(
-		String(ItemDb.get_item(item_id).get("rarity", "common")), ITEM_RARITY_COLORS["common"]
-	)
-	slot.add_theme_stylebox_override("normal", _create_item_slot_style(color, 0.1, 2))
-	slot.add_theme_stylebox_override("hover", _create_item_slot_style(color, 0.2, 3))
+	if slot == consumable_target or slot == sell_target:
+		slot.add_theme_stylebox_override("normal", %BuyTools.get_theme_stylebox("normal"))
+		slot.add_theme_stylebox_override("hover", %BuyTools.get_theme_stylebox("hover"))
+		return
+	var color := Color("9b815b") if slot.get("slot_kind") == "equipment" else Color("635545")
+	if not item_id.is_empty():
+		var rarity := String(ItemDb.get_item(item_id).get("rarity", "common"))
+		color = ITEM_RARITY_COLORS.get(rarity, ITEM_RARITY_COLORS["common"])
+	slot.add_theme_stylebox_override("normal", _create_item_slot_style(color, 0.15, 2))
+	slot.add_theme_stylebox_override("hover", _create_item_slot_style(color.lightened(0.35), 0.3, 2))
 
 
 func _create_item_slot_style(rarity_color: Color, background_strength: float, border_width: int) -> StyleBoxFlat:
@@ -379,13 +562,8 @@ func _create_item_slot_style(rarity_color: Color, background_strength: float, bo
 	)
 	style.border_color = rarity_color
 	style.set_border_width_all(border_width)
-	style.set_corner_radius_all(5)
+	style.set_content_margin_all(0)
 	return style
-
-
-func _show_item_description(item_id: String, action: String) -> void:
-	var item := ItemDb.get_item(item_id)
-	item_description.text = "%s — %s\n%s" % [item.get("name", item_id), item.get("description", ""), action]
 
 
 func show_inventory_message(message: String) -> void:
@@ -405,11 +583,16 @@ func _item_upgrade_level(item_instance: Variant) -> int:
 func update_character_stats(stats: Dictionary) -> void:
 	current_character_stats = stats.duplicate(true)
 	_clear_container(character_stats_grid)
-	_add_stat("Здоровье", "%d / %d" % [roundi(float(stats.get("current_health", 0.0))), roundi(float(stats.get("max_health", 0.0)))])
+	var hp := roundi(float(stats.get("current_health", 0.0)))
+	var maximum := roundi(float(stats.get("max_health", 0.0)))
+	%Health.max_value = maxi(1, maximum)
+	%Health.value = hp
+	%HealthValue.text = "%d / %d" % [hp, maximum]
 	_add_stat("Автоатака", _number(stats, "auto_attack_damage"))
 	_add_stat("Активная атака", _number(stats, "active_attack_damage"))
 	var active_mode := String(stats.get("active_attack_mode", "melee"))
-	_add_stat("Режим активной атаки", "Снаряд" if active_mode == "projectile" else "Контактный")
+	_add_stat("Тип атаки", "Снаряд" if active_mode == "projectile" else "Контактный")
+	character_stats_grid.add_theme_constant_override("v_separation", 5 if active_mode == "projectile" else 9)
 	if active_mode == "projectile":
 		_add_stat("Урон снаряда", _number(stats, "active_attack_projectile_damage"))
 		_add_stat("Дальность снаряда", _number(stats, "active_attack_projectile_range"))
@@ -418,7 +601,7 @@ func update_character_stats(stats: Dictionary) -> void:
 	_add_stat("Шанс уклонения", "%d%%" % roundi(float(stats.get("dodge_chance", 0.0)) * 100.0))
 	_add_stat("Сопротивление холоду", "%d%%" % roundi(float(stats.get("frost_resistance", 0.0)) * 100.0))
 	_add_stat("Сопротивление огню", "%d%%" % roundi(float(stats.get("fire_resistance", 0.0)) * 100.0))
-	_add_stat("Снижение входящего урона", "%d%%" % roundi(float(stats.get("incoming_damage_reduction", 0.0)) * 100.0))
+	_add_stat("Снижение урона", "%d%%" % roundi(float(stats.get("incoming_damage_reduction", 0.0)) * 100.0))
 	var active_sets: Array = stats.get("active_sets", [])
 	if not active_sets.is_empty():
 		var set_names: Array[String] = []
@@ -427,7 +610,7 @@ func update_character_stats(stats: Dictionary) -> void:
 		_add_stat("Активные сеты", ", ".join(set_names))
 
 
-func _clear_container(container: Container) -> void:
+func _clear_container(container: Control) -> void:
 	for child: Node in container.get_children():
 		container.remove_child(child)
 		child.queue_free()
@@ -435,11 +618,16 @@ func _clear_container(container: Container) -> void:
 
 func _add_stat(title: String, value: String) -> void:
 	var title_label := Label.new()
-	title_label.text = title + ":"
+	title_label.text = title
+	title_label.add_theme_font_size_override("font_size", 15)
 	title_label.add_theme_color_override("font_color", Color(0.72, 0.72, 0.69))
 	character_stats_grid.add_child(title_label)
 	var value_label := Label.new()
 	value_label.text = value
+	value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	value_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	value_label.add_theme_font_size_override("font_size", 15)
+	value_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	value_label.add_theme_color_override("font_color", Color(0.95, 0.82, 0.48))
 	character_stats_grid.add_child(value_label)
 
@@ -466,6 +654,10 @@ func _on_exit_to_menu_pressed() -> void:
 	overlay.hide()
 	get_tree().paused = false
 	exit_to_main_menu_requested.emit()
+
+
+func _on_expand_backpack_pressed() -> void:
+	purchase_requested.emit("backpack_expansion")
 
 
 func _on_buy_tools_pressed() -> void:

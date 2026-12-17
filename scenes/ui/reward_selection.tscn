@@ -6,7 +6,7 @@
 content_margin_left = 24.0
 content_margin_top = 24.0
 content_margin_right = 24.0
-content_margin_bottom = 24.0
+content_margin_bottom = 292.0
 bg_color = Color(0.11, 0.12, 0.14, 0.98)
 border_width_left = 3
 border_width_top = 3
@@ -19,6 +19,8 @@ corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
 
 [sub_resource type="StyleBoxFlat" id="CardPressed"]
+content_margin_top = 24.0
+content_margin_bottom = 292.0
 bg_color = Color(0.32, 0.25, 0.13, 1)
 border_width_left = 4
 border_width_top = 4
@@ -34,7 +36,7 @@ corner_radius_bottom_left = 10
 content_margin_left = 24.0
 content_margin_top = 24.0
 content_margin_right = 24.0
-content_margin_bottom = 24.0
+content_margin_bottom = 292.0
 bg_color = Color(0.22, 0.19, 0.13, 1)
 border_width_left = 4
 border_width_top = 4
@@ -80,7 +82,7 @@ grow_vertical = 2
 
 [node name="Content" type="VBoxContainer" parent="Overlay/Center" unique_id=1584228716]
 layout_mode = 2
-theme_override_constants/separation = 28
+theme_override_constants/separation = 14
 alignment = 1
 
 [node name="Title" type="Label" parent="Overlay/Center/Content" unique_id=1541647704]
@@ -98,12 +100,12 @@ text = "Выберите одну награду"
 horizontal_alignment = 1
 
 [node name="Cards" type="HBoxContainer" parent="Overlay/Center/Content" unique_id=1741188269]
-custom_minimum_size = Vector2(920, 0)
+custom_minimum_size = Vector2(1184, 0)
 layout_mode = 2
-theme_override_constants/separation = 32
+theme_override_constants/separation = 16
 
 [node name="FirstCard" type="Button" parent="Overlay/Center/Content/Cards" unique_id=1713508433]
-custom_minimum_size = Vector2(444, 400)
+custom_minimum_size = Vector2(384, 550)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.91, 0.89, 0.82, 1)
@@ -116,7 +118,7 @@ text = "НАГРАДА 1"
 autowrap_mode = 3
 
 [node name="SecondCard" type="Button" parent="Overlay/Center/Content/Cards" unique_id=1681870408]
-custom_minimum_size = Vector2(444, 400)
+custom_minimum_size = Vector2(384, 550)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.91, 0.89, 0.82, 1)
@@ -127,3 +129,14 @@ theme_override_styles/pressed = SubResource("CardPressed")
 theme_override_styles/hover = SubResource("CardHover")
 text = "НАГРАДА 2"
 autowrap_mode = 3
+
+[node name="GoldCard" type="Button" parent="Overlay/Center/Content/Cards"]
+custom_minimum_size = Vector2(384, 550)
+size_flags_horizontal = 3
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.83, 0.37, 1)
+theme_override_colors/font_hover_color = Color(1, 0.93, 0.65, 1)
+theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("CardNormal")
+theme_override_styles/pressed = SubResource("CardPressed")
+theme_override_styles/hover = SubResource("CardHover")

@@ -5,5 +5,6 @@
 [node name="ToughEnemies" instance=ExtResource("1_base")]
 modifier_id = "tough_enemies"
 display_name = "Крепкие враги"
+description = "Враги получают на 15% меньше урона."
 minimum_rarity = "quality"
 effect_type = "tough_enemies"

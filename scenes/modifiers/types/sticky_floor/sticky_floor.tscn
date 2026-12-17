@@ -4,6 +4,7 @@
 
 [node name="StickyFloor" instance=ExtResource("1_base")]
 modifier_id = "sticky_floor"
-display_name = "Липкий пол"
+display_name = "По колено в воде"
+description = "Герой не может совершать рывки."
 minimum_rarity = "rare"
 effect_type = "sticky_floor"

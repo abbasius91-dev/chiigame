@@ -336,7 +336,7 @@ story.append(p("deal_damage_to_player(attack_damage)", CODE))
 story.append(p("Этот вызов важен: через него проходят огненные, морозные и будущие эффекты. Прямой вызов player.take_damage() обойдёт систему модификаторов."))
 
 story.append(p("Создание пака врагов", H1))
-story.append(p("Пример: scenes/rooms/layouts/orc_pack_10.tscn"))
+story.append(p("Пример: scenes/rooms/layouts/orc_pack.tscn"))
 for n, text in enumerate([
     "Создать сцену с корневым Node2D.",
     "Добавить экземпляры нужных типов врагов.",

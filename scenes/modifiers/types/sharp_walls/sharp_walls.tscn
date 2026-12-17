@@ -5,5 +5,6 @@
 [node name="SharpWalls" instance=ExtResource("1_base")]
 modifier_id = "sharp_walls"
 display_name = "Острые стены"
+description = "Столкновение со стеной во время рывка наносит герою 5 урона."
 minimum_rarity = "rare"
 effect_type = "sharp_walls"

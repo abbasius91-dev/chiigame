@@ -9,6 +9,9 @@ signal active_effects_changed(active_effects: Dictionary)
 const DAGGER_SCENE := preload("res://scenes/combat/dagger.tscn")
 const ARROW_SCENE := preload("res://scenes/combat/arrow.tscn")
 const ItemDb := preload("res://scenes/items/item_database.gd")
+const COMPASS_DELAY := 20.0
+const ENEMY_COMPASS_RADIUS := 66.0
+const CHEST_COMPASS_RADIUS := 102.0
 
 @export var move_speed := 220.0
 @export_group("Health")
@@ -32,6 +35,7 @@ const ItemDb := preload("res://scenes/items/item_database.gd")
 @export var active_attack_projectile_cooldown := 2.0
 
 var facing := Vector2.RIGHT
+var time_without_damage := 0.0
 var visual_actual_speed := 0.0
 var dash_direction := Vector2.ZERO
 var dash_time_left := 0.0
@@ -53,13 +57,12 @@ var pending_arrow_targets: Array[Node2D] = []
 var is_dead := false
 var backpack: Array[Dictionary] = []
 var equipment: Dictionary = {
-	"head": "",
-	"chest": "",
-	"hands": "",
-	"legs": "",
-	"auto_attack": "",
-	"off_hand": "",
-	"active_attack": "",
+	"head": {"id": "worn_helmet", "upgrade": 0},
+	"chest": {"id": "worn_armor", "upgrade": 0},
+	"hands": {"id": "worn_gloves", "upgrade": 0},
+	"legs": {"id": "worn_boots", "upgrade": 0},
+	"auto_attack": {"id": "rusty_sword", "upgrade": 0},
+	"active_attack": {"id": "rusty_dagger", "upgrade": 0},
 	"ring_left": "",
 	"ring_right": "",
 	"necklace": "",
@@ -108,6 +111,8 @@ var sharp_wall_damage := 0.0
 @onready var damage_feedback: DamageFeedback = $DamageFeedback
 @onready var character_sprite: Node2D = $CharacterSprite
 @onready var net_overlay: Sprite2D = $NetOverlay
+@onready var chest_compass: Node2D = $ChestCompass
+@onready var enemy_compass: Node2D = $EnemyCompass
 
 
 func _ready() -> void:
@@ -130,12 +135,14 @@ func _ready() -> void:
 	base_vision_scale = vision_light.texture_scale
 	current_health = max_health
 	vision_light.texture = _create_radial_vision_texture()
-	health_changed.emit(current_health, max_health)
+	_refresh_equipment_bonuses()
 
 
 func _physics_process(delta: float) -> void:
 	_update_cooldowns(delta)
 	_update_damage_over_time(delta)
+	_update_enemy_compass(delta)
+	_update_chest_compass()
 	_update_combat_health_regeneration(delta)
 	var was_locked := movement_lock_time > 0.0
 	var was_slowed := slow_time > 0.0
@@ -404,6 +411,53 @@ func _active_projectile_effect() -> String:
 	return String(ItemDb.get_item(item_id).get("projectile_effect", ""))
 
 
+func reset_enemy_compass() -> void:
+	time_without_damage = 0.0
+	enemy_compass.hide()
+
+
+func _update_enemy_compass(delta: float) -> void:
+	if is_dead:
+		reset_enemy_compass()
+		return
+	time_without_damage = minf(COMPASS_DELAY, time_without_damage + delta)
+	if time_without_damage < COMPASS_DELAY:
+		return
+
+	_point_compass(enemy_compass, _nearest_target(&"enemies"), ENEMY_COMPASS_RADIUS)
+
+
+func _update_chest_compass() -> void:
+	var chest := _nearest_target(&"unopened_chests") if not is_dead else null
+	if chest is Area2D and chest.overlaps_body(self):
+		chest_compass.hide()
+		return
+	_point_compass(chest_compass, chest, CHEST_COMPASS_RADIUS)
+
+
+func _nearest_target(group: StringName) -> Node2D:
+	var nearest: Node2D
+	var closest_distance_squared := INF
+	for target in get_tree().get_nodes_in_group(group):
+		if not target is Node2D or target.is_queued_for_deletion():
+			continue
+		var distance_squared := global_position.distance_squared_to(target.global_position)
+		if distance_squared < closest_distance_squared:
+			closest_distance_squared = distance_squared
+			nearest = target
+	return nearest
+
+
+func _point_compass(compass: Node2D, target: Node2D, radius: float) -> void:
+	if target == null:
+		compass.hide()
+		return
+	var offset := target.global_position - global_position
+	compass.visible = not offset.is_zero_approx()
+	compass.position = (offset.normalized() * radius).round()
+	compass.rotation = offset.angle()
+
+
 func _get_enemies_in_attack_range() -> Array[Node2D]:
 	var enemies_in_range: Array[Node2D] = []
 	for enemy: Node in get_tree().get_nodes_in_group("enemies"):
@@ -486,26 +540,26 @@ func take_damage(amount: float) -> void:
 		return
 	if dodge_chance > 0.0 and randf() < dodge_chance:
 		return
-	var health_before := current_health
-	current_health = maxf(0.0, current_health - amount * (1.0 - incoming_damage_reduction))
-	damage_feedback.play(health_before - current_health)
-	health_changed.emit(current_health, max_health)
-	queue_redraw()
-	if current_health <= 0.0:
-		is_dead = true
-		_set_selected_target(null)
-		died.emit()
+	_apply_damage(amount)
 
 
 func take_environment_damage(amount: float) -> void:
 	if is_dead:
 		return
+	_apply_damage(amount)
+
+
+func _apply_damage(amount: float) -> void:
 	var health_before := current_health
 	current_health = maxf(0.0, current_health - amount * (1.0 - incoming_damage_reduction))
+	if current_health < health_before:
+		reset_enemy_compass()
 	damage_feedback.play(health_before - current_health)
 	health_changed.emit(current_health, max_health)
+	queue_redraw()
 	if current_health <= 0.0:
 		is_dead = true
+		chest_compass.hide()
 		_set_selected_target(null)
 		died.emit()
 
@@ -640,39 +694,9 @@ func equip_from_backpack_to_slot(index: int, target_slot: String) -> bool:
 		return false
 	if not can_equip_item_in_slot(item_id, target_slot):
 		return false
-	var slot := target_slot
-	var returned_items: Array[Dictionary] = []
-	var equipped_in_slot: Variant = equipment.get(slot, "")
-	if not _item_instance_id(equipped_in_slot).is_empty():
-		returned_items.append(equipped_in_slot)
-
-	if bool(item.get("two_handed", false)):
-		var off_hand_item: Variant = equipment.get("off_hand", "")
-		if not _item_instance_id(off_hand_item).is_empty():
-			returned_items.append(off_hand_item)
-	elif slot == "off_hand":
-		for attack_slot: String in ["auto_attack", "active_attack"]:
-			var attack_item_instance: Variant = equipment.get(attack_slot, "")
-			var attack_item := ItemDb.get_item(_item_instance_id(attack_item_instance))
-			if bool(attack_item.get("two_handed", false)):
-				returned_items.append(attack_item_instance)
-
-	var extra_returned_count := maxi(0, returned_items.size() - 1)
-	if _empty_backpack_slot_count() < extra_returned_count:
-		return false
-	if bool(item.get("two_handed", false)):
-		equipment["off_hand"] = ""
-	elif slot == "off_hand":
-		for attack_slot: String in ["auto_attack", "active_attack"]:
-			var attack_item := ItemDb.get_item(_item_instance_id(equipment.get(attack_slot, "")))
-			if bool(attack_item.get("two_handed", false)):
-				equipment[attack_slot] = ""
-
-	backpack[index] = returned_items.pop_front() if not returned_items.is_empty() else {}
-	equipment[slot] = item_instance
-	for returned_item: Dictionary in returned_items:
-		var empty_index := _find_empty_backpack_slot()
-		backpack[empty_index] = returned_item
+	var previous: Variant = equipment[target_slot]
+	backpack[index] = previous if previous is Dictionary else {}
+	equipment[target_slot] = item_instance
 	_refresh_equipment_bonuses()
 	inventory_changed.emit()
 	return true
@@ -708,11 +732,56 @@ func use_backpack_item(index: int) -> bool:
 	return use_consumable_from_backpack(index)
 
 
+func absorb_set(index: int, set_id: String) -> Array[String]:
+	var removed: Array[String] = []
+	if index < 0 or index >= backpack.size():
+		return removed
+	var stone := backpack[index]
+	if stone.get("id") != "soul_stone" or stone.has("souls"):
+		return removed
+	var slots: Array = ItemDb.absorbable_sets(equipment).get(set_id, [])
+	if slots.is_empty():
+		return removed
+	# Keep earlier enchantments flat when an enchanted piece is absorbed.
+	var souls := [{"set_id": set_id, "ids": removed}]
+	for slot: String in slots:
+		var piece: Dictionary = equipment[slot]
+		removed.append(piece.id)
+		souls.append_array(piece.get("souls", []))
+		equipment[slot] = ""
+	stone["souls"] = souls
+	_refresh_equipment_bonuses()
+	inventory_changed.emit()
+	return removed.duplicate()
+
+
+func apply_soul_stone(index: int, kind: String, key: Variant) -> bool:
+	if index < 0 or index >= backpack.size():
+		return false
+	var stone := backpack[index]
+	if stone.get("id") != "soul_stone" or not stone.has("souls"):
+		return false
+	var target: Variant
+	if kind == "equipment":
+		target = equipment.get(key)
+	elif kind == "backpack" and key is int and key >= 0 and key < backpack.size():
+		target = backpack[key]
+	if not ItemDb.can_enchant(target):
+		return false
+	target["souls"] = stone.souls
+	backpack[index] = {}
+	if kind == "equipment":
+		_refresh_equipment_bonuses()
+	inventory_changed.emit()
+	return true
+
+
 func _refresh_equipment_bonuses() -> void:
 	var health_bonus := 0.0
 	var active_bonus := 0.0
 	var active_projectile_bonus := 0.0
 	var auto_bonus := 0.0
+	var weapon_id := ""
 	var move_bonus := 0.0
 	var dash_speed_bonus := 0.0
 	var range_bonus := 0.0
@@ -733,14 +802,30 @@ func _refresh_equipment_bonuses() -> void:
 	var set_counts: Dictionary = {}
 	equipment_resistances.clear()
 	var on_kill_heal := 0.0
-	for item_instance: Variant in equipment.values():
+	# Apply each soul's piece stats and full bonus separately from worn set progress.
+	var sources := equipment.values()
+	var worn_slots := equipment.keys()
+	var worn_count := worn_slots.size()
+	var soul_sets: Array[String] = []
+	for host: Variant in equipment.values():
+		if host is Dictionary:
+			for soul: Dictionary in host.get("souls", []):
+				soul_sets.append(soul.set_id)
+				for id: String in soul.ids:
+					sources.append({"id": id, "upgrade": ItemDb.MAX_UPGRADE_LEVEL})
+	for i in sources.size():
+		var item_instance: Variant = sources[i]
 		var item_id := _item_instance_id(item_instance)
 		var item := ItemDb.get_item(item_id)
 		if item.is_empty():
 			continue
+		if i < worn_count and worn_slots[i] == "auto_attack" and item.get("can_auto_attack", false):
+			weapon_id = item_id
 		var upgrade_level := float(_item_upgrade_level(item_instance))
 		var upgrade_bonuses: Dictionary = item.get("upgrade_bonuses", {})
-		health_bonus += ItemDb.EQUIPPED_ITEM_HEALTH_BONUS + float(item.get("max_health", 0.0)) + float(upgrade_bonuses.get("max_health", 0.0)) * upgrade_level
+		if item.get("set_id") != "worn":
+			health_bonus += ItemDb.EQUIPPED_ITEM_HEALTH_BONUS
+		health_bonus += float(item.get("max_health", 0.0)) + float(upgrade_bonuses.get("max_health", 0.0)) * upgrade_level
 		active_bonus += float(item.get("active_attack_damage", 0.0)) + float(upgrade_bonuses.get("active_attack_damage", 0.0)) * upgrade_level
 		active_projectile_bonus += float(item.get("active_attack_projectile_damage", 0.0)) + float(upgrade_bonuses.get("active_attack_projectile_damage", 0.0)) * upgrade_level
 		auto_bonus += float(item.get("auto_attack_damage", 0.0)) + float(upgrade_bonuses.get("auto_attack_damage", 0.0)) * upgrade_level
@@ -766,7 +851,7 @@ func _refresh_equipment_bonuses() -> void:
 			if not resistance in equipment_resistances:
 				equipment_resistances.append(resistance)
 		var set_id := String(item.get("set_id", ""))
-		if not set_id.is_empty():
+		if i < worn_count and not set_id.is_empty() and upgrade_level >= ItemDb.SET_DEFINITIONS.get(set_id, {}).get("min_upgrade", 0):
 			set_counts[set_id] = int(set_counts.get(set_id, 0)) + 1
 	active_set_effects = {"on_kill_heal": on_kill_heal, "healing_bonus": equipment_healing_bonus}
 	dodge_chance = clampf(equipment_dodge_chance, 0.0, 1.0)
@@ -775,11 +860,15 @@ func _refresh_equipment_bonuses() -> void:
 	incoming_damage_reduction = clampf(equipment_incoming_damage_reduction, 0.0, 0.9)
 	active_set_ids.clear()
 	target_range_bonus = 0.0
-	for set_id: String in set_counts:
+	var sets := set_counts.keys()
+	sets.append_array(soul_sets)
+	for i in sets.size():
+		var set_id: String = sets[i]
 		var definition: Dictionary = ItemDb.SET_DEFINITIONS.get(set_id, {})
-		var piece_count := int(set_counts[set_id])
-		if piece_count >= int(definition.get("full_count", 999)):
-			active_set_ids.append(set_id)
+		var piece_count := int(set_counts[set_id] if i < set_counts.size() else definition.full_count)
+		if piece_count >= int(definition.get("full_count", 999)) and not definition["tiers"].is_empty():
+			if set_id not in active_set_ids:
+				active_set_ids.append(set_id)
 		var tiers: Dictionary = definition.get("tiers", {})
 		for threshold: Variant in tiers:
 			if piece_count < int(threshold):
@@ -814,7 +903,8 @@ func _refresh_equipment_bonuses() -> void:
 	max_health = base_max_health + health_bonus
 	active_attack_damage = base_active_attack_damage + active_bonus
 	active_attack_projectile_damage = base_active_attack_projectile_damage + active_projectile_bonus
-	auto_attack_damage = base_auto_attack_damage + auto_bonus
+	auto_attack_damage = base_auto_attack_damage + auto_bonus if not weapon_id.is_empty() else 0.0
+	$OrbitingSword.set_weapon(weapon_id)
 	move_speed = base_move_speed + move_bonus
 	dash_speed = base_dash_speed + dash_speed_bonus
 	dash_cooldown = maxf(0.15, base_dash_cooldown - dash_cooldown_reduction)
@@ -880,6 +970,9 @@ func move_backpack_item(source_index: int, target_index: int) -> bool:
 	if _item_instance_id(source_item).is_empty():
 		return false
 	var target_item := backpack[target_index]
+	if source_item.get("id") == "soul_stone" and source_item.has("souls"):
+		if ItemDb.get_item(_item_instance_id(target_item)).get("type") == "equipment":
+			return apply_soul_stone(source_index, "backpack", target_index)
 	backpack[target_index] = source_item
 	backpack[source_index] = target_item
 	inventory_changed.emit()
@@ -911,6 +1004,24 @@ func sell_equipped_item(slot: String) -> Dictionary:
 	_refresh_equipment_bonuses()
 	inventory_changed.emit()
 	return {"item_id": item_id, "price": price}
+
+
+func get_backpack_expansion_price() -> float:
+	var extra_slots := maxi(0, backpack.size() - ItemDb.BACKPACK_CAPACITY)
+	var expansions := extra_slots / ItemDb.BACKPACK_EXPANSION_SLOTS
+	return ItemDb.BACKPACK_EXPANSION_BASE_PRICE * pow(2.0, expansions)
+
+
+func buy_backpack_expansion() -> bool:
+	var price := get_backpack_expansion_price()
+	# Check before converting to int so a price above the gold range cannot wrap.
+	if price > gold or gold < int(price):
+		return false
+	gold -= int(price)
+	for _slot in ItemDb.BACKPACK_EXPANSION_SLOTS:
+		backpack.append({})
+	inventory_changed.emit()
+	return true
 
 
 func buy_upgrade_tools() -> bool:
@@ -1023,8 +1134,6 @@ func _find_backpack_item(item_id: String) -> int:
 func _initialize_backpack_slots() -> void:
 	while backpack.size() < ItemDb.BACKPACK_CAPACITY:
 		backpack.append({})
-	if backpack.size() > ItemDb.BACKPACK_CAPACITY:
-		backpack.resize(ItemDb.BACKPACK_CAPACITY)
 
 
 func _find_empty_backpack_slot() -> int:
@@ -1034,25 +1143,14 @@ func _find_empty_backpack_slot() -> int:
 	return -1
 
 
-func _empty_backpack_slot_count() -> int:
-	var count := 0
-	for item_instance: Dictionary in backpack:
-		if _item_instance_id(item_instance).is_empty():
-			count += 1
-	return count
-
-
 func upgrade_equipped_item(slot: String, tools_index: int) -> bool:
 	if tools_index < 0 or tools_index >= backpack.size():
 		return false
 	if _item_instance_id(backpack[tools_index]) != "upgrade_tools":
 		return false
 	var item_instance: Variant = equipment.get(slot, "")
-	var item_id := _item_instance_id(item_instance)
-	if item_id.is_empty() or String(ItemDb.get_item(item_id).get("type", "")) != "equipment":
-		return false
 	var upgrade_level := _item_upgrade_level(item_instance)
-	if upgrade_level >= ItemDb.MAX_UPGRADE_LEVEL:
+	if not ItemDb.can_upgrade(_item_instance_id(item_instance), upgrade_level):
 		return false
 	item_instance["upgrade"] = upgrade_level + 1
 	equipment[slot] = item_instance
@@ -1076,7 +1174,8 @@ func get_inventory_state() -> Dictionary:
 	return {
 		"backpack": backpack.duplicate(true),
 		"equipment": equipment.duplicate(true),
-		"capacity": ItemDb.BACKPACK_CAPACITY,
+		"capacity": backpack.size(),
+		"expansion_price": get_backpack_expansion_price(),
 		"active_effects": active_consumable_effects.duplicate(true),
 		"gold": gold,
 	}

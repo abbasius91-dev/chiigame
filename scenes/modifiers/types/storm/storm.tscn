@@ -5,5 +5,6 @@
 [node name="Storm" instance=ExtResource("1_base")]
 modifier_id = "storm"
 display_name = "Гроза"
+description = "Каждые 5–9 секунд свет гаснет на секунду. Затем вспышка на 2 секунды открывает всех врагов."
 minimum_rarity = "quality"
 effect_type = "storm"

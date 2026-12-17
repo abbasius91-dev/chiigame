@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/enemies/catalog_enemy.tscn" id="1_base"]
+[ext_resource type="SpriteFrames" path="res://assets/characters/enemies/prison_rat/frames.tres" id="2_frames"]
 
 [node name="PrisonRat" instance=ExtResource("1_base")]
 enemy_id = "prison_rat"
@@ -10,3 +11,11 @@ attack_damage = 1.0
 move_speed = 115.0
 attack_cooldown = 0.65
 scale = Vector2(0.7, 0.7)
+
+[node name="OrcSprite" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
+scale = Vector2(2.8571429, 2.8571429)
+sprite_frames = ExtResource("2_frames")
+animation = &"idle"
+autoplay = "idle"
+offset = Vector2(0, -1)

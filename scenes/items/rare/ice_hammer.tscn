@@ -9,6 +9,7 @@ display_name = "Ледяной молот"
 short_name = "МОЛОТ ЛЬДА"
 rarity_id = "rare"
 equipment_slot = "auto_attack"
+can_auto_attack = true
 two_handed = true
 auto_attack_damage_bonus = 5.0
 set_id = "ice_guard"

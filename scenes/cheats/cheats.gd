@@ -55,11 +55,7 @@ func _clear_active_room() -> bool:
 	if not is_instance_valid(active_room):
 		status_label.text = "Активная комната не найдена"
 		return false
-	var enemies_root := active_room.get_node_or_null("Enemies")
-	if enemies_root == null:
-		status_label.text = "Контейнер врагов не найден"
-		return false
 	for enemy: Node in get_tree().get_nodes_in_group("enemies"):
-		if enemies_root.is_ancestor_of(enemy) and enemy.has_method("take_damage"):
+		if active_room.is_ancestor_of(enemy) and enemy.has_method("take_damage"):
 			enemy.call("take_damage", maxf(1.0, float(enemy.get("max_health"))) * 1000.0)
 	return true

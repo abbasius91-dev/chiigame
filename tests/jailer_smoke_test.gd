@@ -33,6 +33,7 @@ func _run() -> void:
 	assert(_net_count(room) == 1)
 	for child in room.get_children():
 		if child is Area2D and child.get("is_net") == true:
+			assert(child.global_position.is_equal_approx(sprite.to_global(Vector2(11, -7))))
 			assert(child.target == player and child.damage == 0.0)
 			child.queue_free()
 	var pack_scene: PackedScene = load("res://scenes/enemy_packs/types/bone_watch.tscn")

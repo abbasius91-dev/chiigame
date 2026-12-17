@@ -1,7 +1,7 @@
 extends Node2D
 ## Continuous orbit; swept blade contact prevents misses during fast movement.
 
-const SWORD_TEXTURE := preload("res://assets/weapons/heavy_sword_v1.png")
+const ItemIcons := preload("res://scenes/ui/item_icons.gd")
 const SWORD_LENGTH := 76.0
 const BLADE_HALF_WIDTH := 4.0
 
@@ -11,6 +11,7 @@ var elapsed := 0.0
 var hit_ready_at: Dictionary = {}
 var previous_center := Vector2.ZERO
 var previous_radius := 0.0
+var weapon_id := ""
 var initialized := false
 var sprite: Sprite2D
 var wielder: Player
@@ -19,13 +20,12 @@ var wielder: Player
 func _ready() -> void:
 	wielder = get_parent() as Player
 	sprite = Sprite2D.new()
-	sprite.texture = SWORD_TEXTURE
-	sprite.region_enabled = true
-	sprite.region_rect = SWORD_TEXTURE.get_image().get_used_rect()
-	var size_factor := SWORD_LENGTH / sprite.region_rect.size.x
-	sprite.scale = Vector2.ONE * size_factor
+	# The atlas draws weapons from lower left to upper right. Align them with the hit segment.
+	sprite.rotation = PI / 4.0
+	sprite.scale = Vector2.ONE * 4
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_child(sprite)
+	hide()
 	z_index = 2
 	previous_center = wielder.global_position
 	previous_radius = wielder.auto_attack_radius
@@ -33,8 +33,19 @@ func _ready() -> void:
 	initialized = true
 
 
+func set_weapon(item_id: String) -> void:
+	if weapon_id == item_id:
+		return
+	if weapon_id.is_empty() or item_id.is_empty():
+		initialized = false
+		hit_ready_at.clear()
+	weapon_id = item_id
+	sprite.texture = null if weapon_id.is_empty() else ItemIcons.get_icon(weapon_id)
+	visible = not weapon_id.is_empty() and not wielder.is_dead
+
+
 func _physics_process(delta: float) -> void:
-	if wielder.is_dead:
+	if weapon_id.is_empty() or wielder.is_dead:
 		visible = false
 		return
 	visible = true
@@ -72,7 +83,7 @@ func _update_pose(center: Vector2, radius: float, orbit: float, spin: float) -> 
 
 
 func _damage_contacts(enemies: Array[Node]) -> void:
-	# The blade occupies the right-hand portion of the generated sword.
+	# Keep the grip outside the damaging part of the weapon.
 	var blade_start := to_global(Vector2(-SWORD_LENGTH * 0.2, 0))
 	var blade_end := to_global(Vector2(SWORD_LENGTH * 0.5, 0))
 	for enemy in enemies:

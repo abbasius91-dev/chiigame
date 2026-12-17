@@ -5,5 +5,6 @@
 [node name="EnemyDamage" instance=ExtResource("1_base")]
 modifier_id = "enemy_damage"
 display_name = "Усиленный урон"
+description = "Атаки врагов наносят на 20% больше урона."
 minimum_rarity = "rare"
 effect_type = "enemy_damage"

@@ -4,111 +4,111 @@
 
 [sub_resource type="AtlasTexture" id="death0"]
 atlas = ExtResource("1_atlas")
-region = Rect2(0, 627, 209, 209)
+region = Rect2(0, 96, 32, 32)
 
 [sub_resource type="AtlasTexture" id="death1"]
 atlas = ExtResource("1_atlas")
-region = Rect2(209, 627, 209, 209)
+region = Rect2(32, 96, 32, 32)
 
 [sub_resource type="AtlasTexture" id="death2"]
 atlas = ExtResource("1_atlas")
-region = Rect2(418, 627, 209, 209)
+region = Rect2(64, 96, 32, 32)
 
 [sub_resource type="AtlasTexture" id="death3"]
 atlas = ExtResource("1_atlas")
-region = Rect2(627, 627, 209, 209)
+region = Rect2(96, 96, 32, 32)
 
 [sub_resource type="AtlasTexture" id="idle0"]
 atlas = ExtResource("1_atlas")
-region = Rect2(0, 0, 209, 209)
+region = Rect2(0, 0, 32, 32)
 
 [sub_resource type="AtlasTexture" id="idle1"]
 atlas = ExtResource("1_atlas")
-region = Rect2(209, 0, 209, 209)
+region = Rect2(32, 0, 32, 32)
 
 [sub_resource type="AtlasTexture" id="idle2"]
 atlas = ExtResource("1_atlas")
-region = Rect2(418, 0, 209, 209)
+region = Rect2(64, 0, 32, 32)
 
 [sub_resource type="AtlasTexture" id="idle3"]
 atlas = ExtResource("1_atlas")
-region = Rect2(627, 0, 209, 209)
+region = Rect2(96, 0, 32, 32)
 
 [sub_resource type="AtlasTexture" id="idle4"]
 atlas = ExtResource("1_atlas")
-region = Rect2(836, 0, 209, 209)
+region = Rect2(128, 0, 32, 32)
 
 [sub_resource type="AtlasTexture" id="idle5"]
 atlas = ExtResource("1_atlas")
-region = Rect2(1045, 0, 209, 209)
+region = Rect2(160, 0, 32, 32)
 
 [sub_resource type="AtlasTexture" id="net_throw0"]
 atlas = ExtResource("1_atlas")
-region = Rect2(0, 418, 209, 209)
+region = Rect2(0, 64, 32, 32)
 
 [sub_resource type="AtlasTexture" id="net_throw1"]
 atlas = ExtResource("1_atlas")
-region = Rect2(209, 418, 209, 209)
+region = Rect2(32, 64, 32, 32)
 
 [sub_resource type="AtlasTexture" id="net_throw2"]
 atlas = ExtResource("1_atlas")
-region = Rect2(418, 418, 209, 209)
+region = Rect2(64, 64, 32, 32)
 
 [sub_resource type="AtlasTexture" id="net_throw3"]
 atlas = ExtResource("1_atlas")
-region = Rect2(627, 418, 209, 209)
+region = Rect2(96, 64, 32, 32)
 
 [sub_resource type="AtlasTexture" id="net_throw4"]
 atlas = ExtResource("1_atlas")
-region = Rect2(836, 418, 209, 209)
+region = Rect2(128, 64, 32, 32)
 
 [sub_resource type="AtlasTexture" id="net_throw5"]
 atlas = ExtResource("1_atlas")
-region = Rect2(1045, 418, 209, 209)
+region = Rect2(160, 64, 32, 32)
 
 [sub_resource type="AtlasTexture" id="net_throw6"]
 atlas = ExtResource("1_atlas")
-region = Rect2(1254, 418, 209, 209)
+region = Rect2(192, 64, 32, 32)
 
 [sub_resource type="AtlasTexture" id="net_throw7"]
 atlas = ExtResource("1_atlas")
-region = Rect2(1463, 418, 209, 209)
+region = Rect2(224, 64, 32, 32)
 
 [sub_resource type="AtlasTexture" id="net_throw8"]
 atlas = ExtResource("1_atlas")
-region = Rect2(1672, 418, 209, 209)
+region = Rect2(256, 64, 32, 32)
 
 [sub_resource type="AtlasTexture" id="walk0"]
 atlas = ExtResource("1_atlas")
-region = Rect2(0, 209, 209, 209)
+region = Rect2(0, 32, 32, 32)
 
 [sub_resource type="AtlasTexture" id="walk1"]
 atlas = ExtResource("1_atlas")
-region = Rect2(209, 209, 209, 209)
+region = Rect2(32, 32, 32, 32)
 
 [sub_resource type="AtlasTexture" id="walk2"]
 atlas = ExtResource("1_atlas")
-region = Rect2(418, 209, 209, 209)
+region = Rect2(64, 32, 32, 32)
 
 [sub_resource type="AtlasTexture" id="walk3"]
 atlas = ExtResource("1_atlas")
-region = Rect2(627, 209, 209, 209)
+region = Rect2(96, 32, 32, 32)
 
 [sub_resource type="AtlasTexture" id="walk4"]
 atlas = ExtResource("1_atlas")
-region = Rect2(836, 209, 209, 209)
+region = Rect2(128, 32, 32, 32)
 
 [sub_resource type="AtlasTexture" id="walk5"]
 atlas = ExtResource("1_atlas")
-region = Rect2(1045, 209, 209, 209)
+region = Rect2(160, 32, 32, 32)
 
 [sub_resource type="AtlasTexture" id="walk6"]
 atlas = ExtResource("1_atlas")
-region = Rect2(1254, 209, 209, 209)
+region = Rect2(192, 32, 32, 32)
 
 [sub_resource type="AtlasTexture" id="walk7"]
 atlas = ExtResource("1_atlas")
-region = Rect2(1463, 209, 209, 209)
+region = Rect2(224, 32, 32, 32)
 
 [resource]
 animations = [{
@@ -211,5 +211,5 @@ animations = [{
 }],
 "loop": 1,
 "name": &"walk",
-"speed": 12.0
+"speed": 7.0
 }]

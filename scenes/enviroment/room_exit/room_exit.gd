@@ -25,6 +25,7 @@ var difficulty_stars := 1
 var rarity_id := "gray"
 var modifier_ids: Array[String] = []
 var enemy_pack_id := ""
+var enemy_pack_count := 1
 var player_in_range := false
 
 const RARITY_COLORS := {
@@ -75,6 +76,7 @@ func _update_placement() -> void:
 	if absf(outward.y) >= absf(outward.x):
 		side = "south" if outward.y > 0 else "north"
 	if side == wall_side and has_node("Doorway"):
+		_align_doorway(room, $Doorway)
 		return
 	wall_side = side
 	is_top_wall = side in ["north", "south"]
@@ -87,9 +89,26 @@ func _update_placement() -> void:
 	visual.name = "Doorway"
 	visual.z_index = 1 if side == "north" else 3
 	add_child(visual)
+	_align_doorway(room, visual)
 	_refresh_interaction()
 	_refresh_description()
 	queue_redraw()
+
+
+func _align_doorway(room: Node, visual: Node2D) -> void:
+	if room == null:
+		return
+	var walls := room.get_node_or_null("DungeonStone/Walls") as TileMapLayer
+	if walls == null or walls.tile_set == null or not walls.tile_set.has_source(2):
+		return
+	var tiles := visual.get_node("DoorTiles") as TileMapLayer
+	if tiles.tile_set != walls.tile_set:
+		tiles.tile_set = walls.tile_set
+	tiles.scale = walls.scale
+	# Only the artwork follows the wall grid. The exit trigger stays where it was placed.
+	var anchor := walls.to_local(global_position)
+	var grid := Vector2(walls.tile_set.tile_size)
+	visual.global_position = walls.to_global(anchor.snapped(grid))
 
 
 func _refresh_description() -> void:
@@ -105,7 +124,7 @@ func _refresh_description() -> void:
 	var stars := ""
 	for _star in range(difficulty_stars):
 		stars += "★"
-	var pack_text := String(EnemyPackDb.get_pack_info(enemy_pack_id).get("name", enemy_pack_id)).to_upper()
+	var pack_text := EnemyPackDb.get_pack_display_name(enemy_pack_id, enemy_pack_count).to_upper()
 	var modifier_text := "ОБЫЧНЫЕ" if modifier_ids.is_empty() else _get_modifier_text()
 	description.text = pack_text + "\n" + modifier_text + "\n" + stars
 
@@ -114,10 +133,12 @@ func configure_offer(
 	new_enemy_pack_id: String,
 	new_modifier_ids: Array[String],
 	new_difficulty_stars: int,
-	new_rarity_id: String
+	new_rarity_id: String,
+	new_enemy_pack_count: int = 1
 ) -> void:
 	destination_room_id = new_destination_room_id
 	enemy_pack_id = new_enemy_pack_id
+	enemy_pack_count = new_enemy_pack_count
 	modifier_ids = new_modifier_ids.duplicate()
 	difficulty_stars = clampi(new_difficulty_stars, 1, 5)
 	rarity_id = new_rarity_id
@@ -183,6 +204,7 @@ func get_offer() -> Dictionary:
 	return {
 		"destination_room_id": destination_room_id,
 		"enemy_pack_id": enemy_pack_id,
+		"enemy_pack_count": enemy_pack_count,
 		"modifier_ids": modifier_ids.duplicate(),
 		"difficulty_stars": difficulty_stars,
 		"rarity_id": rarity_id,

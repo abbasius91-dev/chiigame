@@ -3,6 +3,7 @@ extends Node
 
 @export var modifier_id := ""
 @export var display_name := "Модификатор"
+@export_multiline var description := ""
 @export_enum("common", "quality", "rare", "epic") var minimum_rarity := "common"
 @export var effect_type := ""
 

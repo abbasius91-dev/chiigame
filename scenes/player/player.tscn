@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3 uid="uid://gotkxub2phky"]
+[gd_scene load_steps=10 format=3 uid="uid://gotkxub2phky"]
 
 [ext_resource type="Script" uid="uid://dfoqe4jkoxs5d" path="res://scenes/player/player.gd" id="1_script"]
 [ext_resource type="Script" path="res://scenes/combat/damage_feedback.gd" id="2_feedback"]
@@ -6,6 +6,8 @@
 [ext_resource type="Script" path="res://scenes/combat/orbiting_sword.gd" id="4_sword"]
 [ext_resource type="Script" path="res://scenes/combat/melee_sword.gd" id="5_melee"]
 [ext_resource type="Texture2D" path="res://assets/effects/prison_net.svg" id="6_net"]
+
+[ext_resource type="PackedScene" path="res://scenes/player/components/compass/compass.tscn" id="7_compass"]
 
 [sub_resource type="CanvasItemMaterial" id="PlayerUnshadedMaterial"]
 light_mode = 1
@@ -37,6 +39,12 @@ script = ExtResource("4_sword")
 
 [node name="MeleeSword" type="Node2D" parent="."]
 script = ExtResource("5_melee")
+
+[node name="EnemyCompass" parent="." instance=ExtResource("7_compass")]
+modulate = Color(1, 0.23, 0.18, 1)
+
+[node name="ChestCompass" parent="." instance=ExtResource("7_compass")]
+modulate = Color(1, 0.86, 0.12, 1)
 
 [node name="VisionLight" type="PointLight2D" parent="." unique_id=1302043335]
 color = Color(1, 0.78, 0.48, 1)

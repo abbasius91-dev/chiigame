@@ -64,6 +64,42 @@ theme_override_font_sizes/font_size = 28
 text = "ПАУЗА"
 horizontal_alignment = 1
 
+[node name="ControlTitle" type="Label" parent="Overlay/Center/Panel/Layout"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.78, 0.42, 1)
+text = "УПРАВЛЕНИЕ"
+
+[node name="ControlHint" type="HBoxContainer" parent="Overlay/Center/Panel/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 28
+
+[node name="Keys" type="Label" parent="Overlay/Center/Panel/Layout/ControlHint"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.78, 0.42, 1)
+text = "WASD / ↑↓←→
+L
+J
+O
+K
+Tab"
+
+[node name="Actions" type="Label" parent="Overlay/Center/Panel/Layout/ControlHint"]
+layout_mode = 2
+text = "Движение
+Рывок
+Активная атака
+Следующая цель
+Открыть сундук или дверь
+Удерживать для увеличения карты"
+
+[node name="AutoAttack" type="Label" parent="Overlay/Center/Panel/Layout"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.85, 0.76, 1)
+text = "Автоатака включена"
+
+[node name="Separator" type="HSeparator" parent="Overlay/Center/Panel/Layout"]
+layout_mode = 2
+
 [node name="CheatLabel" type="Label" parent="Overlay/Center/Panel/Layout"]
 layout_mode = 2
 text = "Выберите чит:"

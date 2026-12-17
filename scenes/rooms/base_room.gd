@@ -2,8 +2,12 @@ class_name BaseRoom
 extends Node2D
 
 signal room_cleared
+signal chest_opened(rarity_id: String)
 signal enemy_defeated
 signal exit_entered(door_offer: Dictionary)
+
+const CHEST_SCENE := preload("res://scenes/enviroment/chest/chest.tscn")
+const CHEST_CHANCE := 0.2
 
 @export_category("Room Geometry")
 @export var room_width := 18
@@ -12,10 +16,13 @@ signal exit_entered(door_offer: Dictionary)
 @export var tile_height := 64.0
 @export var player_spawn_position := Vector2.ZERO
 @export_category("Enemy Formations")
+## Copies of the selected pack, distributed together across all spawn points.
+@export_range(1, 4, 1, "or_greater") var enemy_pack_count := 1
 @export var first_ring_radius := 260.0
 @export var ring_spacing := 82.0
 @export var formation_spacing := 72.0
 
+var loot_rarity_id := "common"
 var remaining_enemies := 0
 var enemy_pack_id := ""
 var enemy_health_multiplier := 1.0
@@ -26,6 +33,21 @@ func _ready() -> void:
 	_create_room_boundaries()
 	_register_existing_enemies()
 	_register_exits()
+	_spawn_chests()
+
+
+func _spawn_chests() -> void:
+	for point in $ChestSpawnPoints.get_children():
+		if point is Marker2D and randf() < CHEST_CHANCE:
+			_spawn_chest(point.global_position)
+
+
+func _spawn_chest(world_position: Vector2) -> void:
+	var chest := CHEST_SCENE.instantiate()
+	chest.position = to_local(world_position)
+	chest.roll_rarity(loot_rarity_id)
+	chest.opened.connect(chest_opened.emit)
+	add_child(chest)
 
 
 func grid_to_screen(cell: Vector2) -> Vector2:
@@ -94,7 +116,14 @@ func install_enemy_pack(
 ) -> Node:
 	enemy_health_multiplier = maxf(1.0, health_multiplier)
 	enemy_damage_multiplier = maxf(1.0, damage_multiplier)
-	var pack := pack_scene.instantiate()
+	var pack: Node
+	if enemy_pack_count > 1:
+		pack = Node2D.new()
+		pack.name = "EnemyPacks"
+		for index in range(enemy_pack_count):
+			pack.add_child(pack_scene.instantiate(), true)
+	else:
+		pack = pack_scene.instantiate()
 	$Enemies.add_child(pack)
 	enemy_pack_id = pack_id
 	_spread_initial_enemies(pack)
@@ -209,7 +238,9 @@ func _apply_enemy_progression(enemy: Node) -> void:
 	enemy.set("attack_damage", float(enemy.get("attack_damage")) * enemy_damage_multiplier)
 
 
-func _on_enemy_died(_enemy: Node2D) -> void:
+func _on_enemy_died(enemy: Node2D) -> void:
+	if enemy is BaseEnemy and enemy.spawn_chest:
+		_spawn_chest.call_deferred(enemy.global_position)
 	remaining_enemies = maxi(0, remaining_enemies - 1)
 	call_deferred("_refresh_formation_slots")
 	enemy_defeated.emit()

@@ -3,6 +3,8 @@ extends CanvasLayer
 
 signal reward_selected(reward_id: String)
 
+const GOLD_REWARD_ID := "gold_reward"
+const ItemIcons := preload("res://scenes/ui/item_icons.gd")
 const ItemDb := preload("res://scenes/items/item_database.gd")
 const RARITY_NAMES := {
 	"common": "ОБЫЧНЫЙ",
@@ -17,6 +19,7 @@ const RARITY_COLORS := {
 	"epic": Color(0.95, 0.68, 0.16),
 }
 
+@onready var gold_card: Button = $Overlay/Center/Content/Cards/GoldCard
 @onready var overlay: Control = $Overlay
 @onready var first_card: Button = $Overlay/Center/Content/Cards/FirstCard
 @onready var second_card: Button = $Overlay/Center/Content/Cards/SecondCard
@@ -24,9 +27,30 @@ const RARITY_COLORS := {
 
 func _ready() -> void:
 	overlay.hide()
+	for card: Button in [first_card, second_card, gold_card]:
+		var art := TextureRect.new()
+		art.name = "Art"
+		art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		card.add_child(art)
+		art.set_anchors_preset(Control.PRESET_CENTER_TOP)
+		art.position = Vector2((card.size.x - 96) / 2, 24)
+		art.size = Vector2(96, 96)
+	_set_art(gold_card, GOLD_REWARD_ID)
+	gold_card.set_meta("reward_id", GOLD_REWARD_ID)
+	gold_card.pressed.connect(_on_card_pressed.bind(gold_card))
 
 
-func show_reward_choices(reward_ids: Array[String], inventory_state: Dictionary = {}) -> void:
+func _set_art(card: Button, reward_id: String) -> void:
+	var art: TextureRect = card.get_node("Art")
+	art.texture = ItemIcons.get_icon(reward_id)
+
+
+func show_reward_choices(
+	reward_ids: Array[String], gold_amount: int, inventory_state: Dictionary = {}, title := "КОМНАТА ОЧИЩЕНА"
+) -> void:
+	$Overlay/Center/Content/Title.text = title
+	gold_card.text = "%d ЗОЛОТЫХ" % gold_amount
 	assert(reward_ids.size() >= 2, "Two reward item ids are required")
 	_configure_card(first_card, reward_ids[0], inventory_state)
 	_configure_card(second_card, reward_ids[1], inventory_state)
@@ -39,6 +63,7 @@ func _configure_card(card: Button, reward_id: String, inventory_state: Dictionar
 	var rarity_id := String(item.get("rarity", "common"))
 	var rarity_color: Color = RARITY_COLORS.get(rarity_id, RARITY_COLORS["common"])
 	card.text = ""
+	_set_art(card, reward_id)
 	var description := _get_or_create_description(card)
 	description.text = _build_card_text(item, rarity_color, inventory_state)
 	card.add_theme_color_override("font_color", rarity_color.lightened(0.22))
@@ -58,15 +83,15 @@ func _get_or_create_description(card: Button) -> RichTextLabel:
 	var description := RichTextLabel.new()
 	description.name = "Description"
 	description.set_anchors_preset(Control.PRESET_FULL_RECT)
-	description.offset_left = 22.0
-	description.offset_top = 22.0
-	description.offset_right = -22.0
-	description.offset_bottom = -22.0
+	description.offset_left = 16.0
+	description.offset_top = 128.0
+	description.offset_right = -16.0
+	description.offset_bottom = -14.0
 	description.bbcode_enabled = true
-	description.fit_content = true
+	description.add_theme_constant_override("line_separation", 0)
 	description.scroll_active = false
 	description.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	description.add_theme_font_size_override("normal_font_size", 18)
+	description.add_theme_font_size_override("normal_font_size", 16)
 	description.add_theme_font_size_override("bold_font_size", 20)
 	card.add_child(description)
 	return description
@@ -83,7 +108,6 @@ func _build_card_text(item: Dictionary, rarity_color: Color, inventory_state: Di
 		lines.append("[color=#%s]%s[/color]" % [gray_hex, characteristic])
 	var set_id := String(item.get("set_id", ""))
 	if not set_id.is_empty():
-		lines.append("")
 		lines.append("[color=#%s]СЕТ: %s[/color]" % [gray_hex, String(ItemDb.SET_NAMES.get(set_id, set_id)).to_upper()])
 		var equipped_ids := _get_equipped_item_ids(inventory_state)
 		for set_item_id: String in ItemDb.get_set_item_ids(set_id):
@@ -137,6 +161,8 @@ func _create_card_style(rarity_color: Color, background_strength: float, border_
 
 
 func _on_card_pressed(card: Button) -> void:
+	if not overlay.visible:
+		return
 	var reward_id := String(card.get_meta("reward_id"))
 	overlay.hide()
 	reward_selected.emit(reward_id)

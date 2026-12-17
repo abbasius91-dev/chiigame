@@ -22,12 +22,10 @@ func setup(
 func _get_drag_data(_position: Vector2) -> Variant:
 	if slot_kind == "stats" or _item_id().is_empty():
 		return null
-	var preview := Label.new()
-	preview.text = text
-	preview.custom_minimum_size = Vector2(92, 62)
-	preview.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	preview.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	preview.modulate = Color(1.0, 1.0, 1.0, 0.9)
+	var preview := TextureRect.new()
+	preview.texture = get_node("Glyph").texture
+	preview.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	preview.custom_minimum_size = Vector2(48, 48)
 	set_drag_preview(preview)
 	return {
 		"source_kind": slot_kind,
@@ -58,7 +56,7 @@ func _notification(what: int) -> void:
 func _make_custom_tooltip(_for_text: String) -> Object:
 	if _item_id().is_empty() or not is_instance_valid(controller) or not controller.has_method("create_item_tooltip"):
 		return null
-	return controller.call("create_item_tooltip", _item_id())
+	return controller.call("create_item_tooltip", _item_id(), item_instance)
 
 
 func _item_id() -> String:

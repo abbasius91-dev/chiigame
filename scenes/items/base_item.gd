@@ -9,6 +9,8 @@ extends Node
 @export_enum("common", "quality", "rare", "epic") var rarity_id := "common"
 @export_group("Equipment")
 @export var equipment_slot := ""
+## Enables orbiting attacks only while equipped in the main weapon slot.
+@export var can_auto_attack := false
 @export_enum("melee", "projectile") var attack_mode := "melee"
 @export_enum("none", "frost") var projectile_effect_id := "none"
 @export var two_handed := false
@@ -56,6 +58,7 @@ func to_item_data() -> Dictionary:
 		"type": item_type,
 		"rarity": rarity_id,
 		"slot": equipment_slot,
+		"can_auto_attack": can_auto_attack,
 		"attack_mode": attack_mode,
 		"projectile_effect": projectile_effect_id,
 		"two_handed": two_handed,

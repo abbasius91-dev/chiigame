@@ -9,7 +9,7 @@ Floor and Walls are ordinary editable TileMapLayer nodes, not runtime drawing.
 This is an adjacency-preserving sample, not an interchangeable terrain set:
 each cell retains its original neighbor, so continuous grout lines are preserved.
 Do not randomly mix these cells or repeat the whole patch as a seamless texture.
-StartRoom now uses this atlas through the saved
+StartRoom uses dedicated prison_floor and prison_walls tilesets in its saved
 `scenes/rooms/types/start_room/start_room_layout.tscn` layout, with a west corridor
 and a second chamber in the same location. `Boundaries/LocationOutline` in
 StartRoom is a saved segment-mode CollisionPolygon2D around both rooms and corridor.
@@ -27,7 +27,7 @@ Runtime never regenerates the layout.
 TileSet source 1 is `inner_corners.png`, with four columns (upper left, upper
 right, lower left, lower right) and two rows per corner. Paint each column as a
 two-cell vertical pair on Walls. It uses the same 156px cell size as source 0.
-The four corridor returns in StartRoom already use these saved cells.
+StartRoom has its own corner graphics in ../prison_corners.png.
 `inner_corners_source.png` preserves the imagegen preview approved by the user;
 `tools/build_dungeon_inner_corners.gd` extracts and scales the corner regions
 with nearest-neighbor sampling and installs the atlas without replacing source 0.

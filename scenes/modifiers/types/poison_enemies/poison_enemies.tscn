@@ -5,5 +5,6 @@
 [node name="PoisonEnemies" instance=ExtResource("1_base")]
 modifier_id = "poison_enemies"
 display_name = "Ядовитые враги"
+description = "Атаки врагов отравляют героя на 3 секунды. Яд наносит 2 урона в секунду."
 minimum_rarity = "rare"
 effect_type = "poison_enemies"

@@ -5,5 +5,6 @@
 [node name="EnemyVampirism" instance=ExtResource("1_base")]
 modifier_id = "enemy_vampirism"
 display_name = "Вампиризм врагов"
+description = "При попадании враги восстанавливают здоровье в размере 20% от базового урона атаки."
 minimum_rarity = "epic"
 effect_type = "enemy_vampirism"

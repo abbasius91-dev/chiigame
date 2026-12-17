@@ -4,12 +4,19 @@ const MAIN_MENU_SCENE := "res://scenes/main_menu/main_menu.tscn"
 const ROOM_ORIGIN := Vector2(640, 350)
 const ROOM_SCENES := {
 	"dark-dangeon": preload("res://scenes/rooms/types/dark-dangeon/dark-dangeon.tscn"),
-	"dark-dangeon-2": preload("res://scenes/rooms/types/dark-dangeon-2/dark-dangeon-2.tscn"),
+	"kennel": preload("res://scenes/rooms/types/kennel/kennel.tscn"),
+	"fetid_sewers": preload("res://scenes/rooms/types/fetid_sewers/fetid_sewers.tscn"),
 }
-const ROOM_IDS: Array[String] = ["dark-dangeon", "dark-dangeon-2"]
+const ROOM_IDS: Array[String] = ["dark-dangeon", "kennel", "fetid_sewers"]
 const ItemDb := preload("res://scenes/items/item_database.gd")
 const EnemyPackDb := preload("res://scenes/enemy_packs/enemy_pack_catalog.gd")
 const ModifierDb := preload("res://scenes/modifiers/modifier_catalog.gd")
+const GOLD_BY_RARITY := {
+	"common": 20,
+	"quality": 50,
+	"rare": 100,
+	"epic": 200,
+}
 const DOOR_TO_ITEM_RARITY := {
 	"gray": "common",
 	"blue": "quality",
@@ -26,6 +33,7 @@ var current_room_number := 1
 var pending_door_offer: Dictionary = {}
 var random := RandomNumberGenerator.new()
 var item_reward_pools: Dictionary = {}
+var pending_gold_amount := 0
 var pending_reward_ids: Array[String] = []
 var current_room_loot_rarity_id := "common"
 
@@ -86,7 +94,9 @@ func _update_ability_cooldowns() -> void:
 
 
 func _connect_active_room() -> void:
+	$HUD/Minimap.set_room(active_room, player)
 	active_room.connect("room_cleared", _on_room_cleared)
+	active_room.connect("chest_opened", _show_reward.bind("СУНДУК ОТКРЫТ"))
 	active_room.connect("enemy_defeated", _on_enemy_defeated)
 	active_room.connect("exit_entered", _on_room_exit_entered)
 
@@ -124,8 +134,15 @@ func _on_enemy_defeated() -> void:
 func _on_room_cleared() -> void:
 	rooms_cleared += 1
 	player.clear_room_consumable_effects()
-	pending_reward_ids = _draw_reward_item_ids(current_room_loot_rarity_id, 2)
-	reward_selection.call("show_reward_choices", pending_reward_ids, player.get_inventory_state())
+	_show_reward(current_room_loot_rarity_id, "КОМНАТА ОЧИЩЕНА")
+
+
+func _show_reward(maximum_rarity_id: String, title: String) -> void:
+	pending_reward_ids = _draw_reward_item_ids(maximum_rarity_id, 2)
+	pending_gold_amount = GOLD_BY_RARITY.get(maximum_rarity_id, GOLD_BY_RARITY.common)
+	reward_selection.call(
+		"show_reward_choices", pending_reward_ids, pending_gold_amount, player.get_inventory_state(), title
+	)
 
 
 func _on_player_active_effects_changed(active_effects: Dictionary) -> void:
@@ -168,8 +185,11 @@ func _on_player_active_effects_changed(active_effects: Dictionary) -> void:
 
 
 func _on_reward_selected(reward_id: String) -> void:
-	if player.add_inventory_item(reward_id):
+	if reward_id == RewardSelection.GOLD_REWARD_ID:
+		player.gold += pending_gold_amount
+	elif player.add_inventory_item(reward_id):
 		_remove_equipment_reward(reward_id)
+	pending_gold_amount = 0
 	pending_reward_ids.clear()
 
 
@@ -232,10 +252,17 @@ func _on_item_drop_requested(
 	target_key: Variant
 ) -> void:
 	var changed := false
-	if source_kind == "backpack" and target_kind == "equipment":
+	if source_kind == "backpack" and target_kind == "absorb":
+		var removed := player.absorb_set(int(source_key), String(target_key))
+		for id: String in removed:
+			_restore_equipment_reward(id)
+		changed = not removed.is_empty()
+	elif source_kind == "backpack" and target_kind == "equipment":
 		var source_index := int(source_key)
 		var item_id := _backpack_item_id(source_index)
-		if item_id == "upgrade_tools":
+		if item_id == "soul_stone":
+			changed = player.apply_soul_stone(source_index, target_kind, target_key)
+		elif item_id == "upgrade_tools":
 			changed = player.upgrade_equipped_item(String(target_key), source_index)
 		else:
 			changed = player.equip_from_backpack_to_slot(source_index, String(target_key))
@@ -257,6 +284,11 @@ func _on_item_drop_requested(
 
 
 func _on_purchase_requested(item_id: String) -> void:
+	if item_id == "backpack_expansion":
+		var expanded := player.buy_backpack_expansion()
+		room_transition.call("update_inventory", player.get_inventory_state())
+		room_transition.call("show_inventory_message", "РЮКЗАК РАСШИРЕН" if expanded else "НЕДОСТАТОЧНО ЗОЛОТА")
+		return
 	var changed := item_id == "upgrade_tools" and player.buy_upgrade_tools()
 	room_transition.call("update_inventory", player.get_inventory_state())
 	room_transition.call("update_character_stats", player.get_character_stats())
@@ -265,7 +297,7 @@ func _on_purchase_requested(item_id: String) -> void:
 
 func _restore_equipment_reward(item_id: String) -> void:
 	var item := ItemDb.get_item(item_id)
-	if String(item.get("type", "")) != "equipment":
+	if item.get("set_id") == "worn" or String(item.get("type", "")) != "equipment":
 		return
 	var rarity_id := String(item.get("rarity", "common"))
 	var rarity_pool: Array[String] = item_reward_pools.get(rarity_id, [])
@@ -294,15 +326,16 @@ func _change_room(room_id: String) -> void:
 	active_room.queue_free()
 	var room_scene := ROOM_SCENES[room_id] as PackedScene
 	active_room = room_scene.instantiate() as Node2D
+	current_room_loot_rarity_id = String(pending_door_offer.get(
+		"loot_rarity_id",
+		DOOR_TO_ITEM_RARITY.get(String(pending_door_offer.get("rarity_id", "gray")), "common")
+	))
+	active_room.loot_rarity_id = current_room_loot_rarity_id
 	room_container.add_child(active_room)
 	active_room.position = ROOM_ORIGIN
 	_connect_active_room()
 	_install_enemy_pack(active_room, _get_pending_enemy_pack_id())
 	_apply_room_modifiers(active_room, _get_pending_modifier_ids())
-	current_room_loot_rarity_id = String(pending_door_offer.get(
-		"loot_rarity_id",
-		DOOR_TO_ITEM_RARITY.get(String(pending_door_offer.get("rarity_id", "gray")), "common")
-	))
 	_configure_active_room_routes()
 
 	var spawn_position: Vector2 = active_room.get("player_spawn_position")
@@ -316,8 +349,18 @@ func _update_room_counter() -> void:
 	room_counter_label.text = "КОМНАТА %d" % current_room_number
 
 
+func _get_room_pack_count(room_id: String) -> int:
+	# Read the root override without instantiating the destination and its contents.
+	var state := (ROOM_SCENES[room_id] as PackedScene).get_state()
+	for index in range(state.get_node_property_count(0)):
+		if state.get_node_property_name(0, index) == &"enemy_pack_count":
+			return maxi(1, int(state.get_node_property_value(0, index)))
+	return 1
+
+
 func _configure_active_room_routes() -> void:
 	var next_room_id := ROOM_IDS[random.randi_range(0, ROOM_IDS.size() - 1)]
+	var pack_count := _get_room_pack_count(next_room_id)
 	var exits: Array = active_room.call("get_room_exits")
 	var used_modifier_signatures: Array[String] = []
 	for exit_index in range(exits.size()):
@@ -334,7 +377,8 @@ func _configure_active_room_routes() -> void:
 			next_enemy_pack_id,
 			modifier_ids,
 			stars,
-			rarity_id
+			rarity_id,
+			pack_count
 		)
 
 

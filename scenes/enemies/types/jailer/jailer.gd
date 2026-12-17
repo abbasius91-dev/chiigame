@@ -17,8 +17,8 @@ func _physics_process(delta: float) -> void:
 	if is_dead or jailer_sprite.animation == &"net_throw" and jailer_sprite.is_playing():
 		return
 	var motion := global_position - before
-	if absf(motion.x) > 0.001:
-		jailer_visual.scale.x = -1.0 if motion.x < 0.0 else 1.0
+	if absf(velocity.x) > 1.0:
+		jailer_visual.scale.x = -1.0 if velocity.x < 0.0 else 1.0
 	var action: StringName = &"walk" if motion.length_squared() > 0.0001 else &"idle"
 	if jailer_sprite.animation != action or not jailer_sprite.is_playing():
 		jailer_sprite.play(action)
@@ -50,6 +50,11 @@ func _shoot_projectile(_is_net: bool) -> void:
 func _on_net_frame_changed() -> void:
 	if jailer_sprite.animation == &"net_throw" and jailer_sprite.frame == 6 and not is_dead and is_instance_valid(player):
 		super._shoot_projectile(true)
+
+
+func _projectile_origin() -> Vector2:
+	# Hand position relative to the sprite centre on the release frame.
+	return jailer_sprite.to_global(Vector2(11, -7))
 
 
 func _draw() -> void:

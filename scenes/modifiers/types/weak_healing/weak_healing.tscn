@@ -5,5 +5,6 @@
 [node name="WeakHealing" instance=ExtResource("1_base")]
 modifier_id = "weak_healing"
 display_name = "Слабое лечение"
+description = "Лечение восстанавливает вдвое меньше здоровья."
 minimum_rarity = "rare"
 effect_type = "weak_healing"

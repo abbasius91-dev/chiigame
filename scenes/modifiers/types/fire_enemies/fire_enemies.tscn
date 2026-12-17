@@ -5,5 +5,6 @@
 [node name="FireEnemies" instance=ExtResource("1_base")]
 modifier_id = "fire_enemies"
 display_name = "Огненные враги"
+description = "Атаки врагов поджигают героя на 3 секунды. Огонь наносит 2 урона в секунду."
 minimum_rarity = "rare"
 effect_type = "fire_enemies"

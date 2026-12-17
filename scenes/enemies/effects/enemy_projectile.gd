@@ -17,7 +17,11 @@ func launch(new_target: Node2D, new_damage: float, net_projectile: bool) -> void
 	damage = new_damage
 	is_net = net_projectile
 	direction = global_position.direction_to(target.global_position)
-	if projectile_texture != null:
+	if is_net:
+		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		scale = Vector2.ONE * 0.35
+		create_tween().tween_property(self, "scale", Vector2.ONE, 0.18)
+	elif projectile_texture != null:
 		rotation = direction.angle()
 		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	queue_redraw()

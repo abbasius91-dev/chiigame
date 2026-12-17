@@ -1,0 +1,11 @@
+[gd_scene load_steps=2 format=3]
+[ext_resource type="PackedScene" path="res://scenes/items/base_item.tscn" id="1_base"]
+[node name="RustySword" instance=ExtResource("1_base")]
+item_id = "rusty_sword"
+display_name = "Ржавый меч"
+short_name = "МЕЧ"
+equipment_slot = "auto_attack"
+can_auto_attack = true
+set_id = "worn"
+auto_attack_damage_bonus = 1.0
+upgrade_bonuses = {"auto_attack_damage": 1.0}

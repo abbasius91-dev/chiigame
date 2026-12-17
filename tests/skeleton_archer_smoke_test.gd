@@ -42,7 +42,11 @@ func _run() -> void:
 	assert(player.current_health == health_before - enemy.attack_damage)
 	visual.set_motion(Vector2.RIGHT, 0.0)
 	assert(sprite.animation == &"idle")
-	enemy.is_dead = true
+	enemy.take_damage(99999.0)
+	assert(sprite.animation == &"death")
+	for frame in sprite.sprite_frames.get_frame_count(&"death"):
+		var texture := sprite.sprite_frames.get_frame_texture(&"death", frame) as AtlasTexture
+		assert(texture.region.position != Vector2(300, 600), "Soldier frame in skeleton death")
 	enemy._release_arrow()
 	for child in world.get_children():
 		assert(not child is Area2D, "Dead archer must not shoot")

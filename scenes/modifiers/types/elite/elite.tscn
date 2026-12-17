@@ -5,5 +5,6 @@
 [node name="Elite" instance=ExtResource("1_base")]
 modifier_id = "elite"
 display_name = "Элита"
+description = "У врагов вдвое больше здоровья. Их атаки наносят на 50% больше урона."
 minimum_rarity = "epic"
 effect_type = "elite"

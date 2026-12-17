@@ -36,7 +36,7 @@ func _configure_behavior() -> void:
 
 func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
-	if knockback_active:
+	if is_dead or knockback_active:
 		return
 	if behavior in ["ranged", "necromancer", "jailer"]:
 		_process_special_ranged(delta)
@@ -46,7 +46,7 @@ func _physics_process(delta: float) -> void:
 		return
 	if behavior == "hound":
 		hound_dash_left = maxf(0.0, hound_dash_left - delta)
-		if hound_dash_left <= 0.0 and is_instance_valid(player) and distance_to_player() < detection_radius:
+		if hound_dash_left <= 0.0 and is_instance_valid(player) and attack_radius < distance_to_player() and distance_to_player() < detection_radius:
 			hound_dash_left = 3.0
 			velocity = global_position.direction_to(player.global_position) * move_speed * received_slow_multiplier * 2.4
 			move_and_collide(velocity * minf(delta * 4.0, 0.18))
@@ -122,11 +122,15 @@ func _process_special_ranged(delta: float) -> void:
 		_shoot_projectile(behavior == "jailer")
 
 
+func _projectile_origin() -> Vector2:
+	return global_position
+
+
 func _shoot_projectile(is_net: bool) -> void:
 	var projectile := PROJECTILE_SCENE.instantiate() as Node2D
 	var host: Node = get_tree().current_scene if get_tree().current_scene != null else get_tree().root
 	host.add_child(projectile)
-	projectile.global_position = global_position
+	projectile.global_position = _projectile_origin()
 	projectile.call("launch", player, 0.0 if is_net else attack_damage, is_net)
 
 
@@ -157,9 +161,9 @@ func _find_room() -> Node:
 	return null
 
 
-func take_damage(amount: float) -> void:
+func take_damage(amount: float, direct_hit := true) -> void:
 	var was_alive := not is_dead
-	super.take_damage(amount * damage_taken_multiplier)
+	super.take_damage(amount * damage_taken_multiplier, direct_hit)
 	if was_alive and is_dead:
 		_on_special_death()
 

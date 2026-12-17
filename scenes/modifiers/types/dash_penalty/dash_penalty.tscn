@@ -4,6 +4,7 @@
 
 [node name="DashPenalty" instance=ExtResource("1_base")]
 modifier_id = "dash_penalty"
-display_name = "Запрет рывка"
+display_name = "Липкий пол"
+description = "Рывок перезаряжается на 0,5 секунды дольше."
 minimum_rarity = "epic"
 effect_type = "dash_penalty"

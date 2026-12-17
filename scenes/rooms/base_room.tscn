@@ -23,3 +23,5 @@ collision_mask = 0
 [node name="Modifiers" type="Node" parent="."]
 
 [node name="RoomEnemies" type="Node2D" parent="."]
+
+[node name="ChestSpawnPoints" type="Node2D" parent="."]

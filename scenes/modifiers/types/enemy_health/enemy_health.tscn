@@ -5,5 +5,6 @@
 [node name="EnemyHealth" instance=ExtResource("1_base")]
 modifier_id = "enemy_health"
 display_name = "Усиленное здоровье"
+description = "У врагов на 25% больше здоровья."
 minimum_rarity = "quality"
 effect_type = "enemy_health"

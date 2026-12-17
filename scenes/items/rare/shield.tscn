@@ -7,5 +7,5 @@ display_name = "Щит стража"
 short_name = "ЩИТ\nСТРАЖА"
 description = "Уменьшает весь входящий урон на 2%. Ещё -2% за каждый уровень улучшения."
 rarity_id = "rare"
-equipment_slot = "off_hand"
+equipment_slot = "active_attack"
 incoming_damage_reduction = 0.02

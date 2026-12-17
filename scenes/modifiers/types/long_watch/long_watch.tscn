@@ -5,5 +5,6 @@
 [node name="LongWatch" instance=ExtResource("1_base")]
 modifier_id = "long_watch"
 display_name = "Дальний дозор"
+description = "Враги замечают героя на 25% дальше."
 minimum_rarity = "quality"
 effect_type = "long_watch"

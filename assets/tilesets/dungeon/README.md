@@ -1,17 +1,26 @@
 # Dungeon stone tileset
 
-The current StartRoom uses `v2_sample/stone_sample.tres` and its full-resolution
-texture. The older `dungeon.png` / `dungeon.tres` files below are the initial version.
+Open `scenes/rooms/types/start_room/start_room_layout.tscn` in Godot.
+Select Floor and fill any area with the first slab from `prison_floor.tres`.
+All four slabs have identical borders and can be mixed in any order.
+Each 16 px tile occupies 64 world units. Keep both layers at scale 4.
+
+On Walls, `prison_walls.tres` source 0 contains outer corners, horizontal
+wall pairs and a vertical section. Mirror pairs vertically for the south
+wall and horizontally for the east wall. Source 1 contains four corridor
+turns. Paint both cells of a column together. Source 2 contains doorways.
+RoomExit uses the room's wall tileset for DoorTiles and aligns the artwork
+with the tile grid. To refresh the prison thresholds after changing the first
+floor slab, run `godot --headless --script tools/build_prison_tiles.gd` and
+reimport the generated PNGs in Godot.
+If the footprint changes, edit `Boundaries/LocationOutline` in StartRoom too.
+
+## Original atlas
 
 Generated with the built-in imagegen tool using the approved room concept as a style reference.
 Source: `dungeon_source.png`; normalized atlas: `dungeon.png` (128x128, 4x4 cells of 32px).
 `dungeon.tres` is the reusable Godot TileSet. Floor cells occupy 64 world units;
 wall cells occupy 32 world units. Atlas rows: floor, wall cap with face, cap, face.
-The layout lives in `scenes/rooms/layouts/dungeon_stone.tscn` and is installed only in StartRoom.
-Floor and Walls are saved TileMapLayer nodes with serialized cells, visible and
-paintable in the editor. No runtime layout generator is attached. Open the layout
-scene to edit the shared layout, or edit its children in StartRoom for local overrides.
-
 Generation prompt:
 "Generate a production texture atlas based on the approved dungeon reference.
 Square image divided into exactly 4 columns and 4 rows of equal square tiles,

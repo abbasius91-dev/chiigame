@@ -50,10 +50,6 @@ region = Rect2(100, 600, 100, 100)
 atlas = ExtResource("1_qh1je")
 region = Rect2(200, 600, 100, 100)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_pq7f7"]
-atlas = ExtResource("1_qh1je")
-region = Rect2(300, 600, 100, 100)
-
 [sub_resource type="AtlasTexture" id="AtlasTexture_n52uy"]
 atlas = ExtResource("1_qh1je")
 region = Rect2(0, 0, 100, 100)
@@ -151,11 +147,8 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_x3e82")
 }, {
-"duration": 1.0,
+"duration": 2.0,
 "texture": SubResource("AtlasTexture_qiqj5")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_pq7f7")
 }],
 "loop": 0,
 "name": &"death",

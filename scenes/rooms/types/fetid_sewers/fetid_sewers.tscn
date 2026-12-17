@@ -1,0 +1,199 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/rooms/base_room.tscn" id="1_base_room"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/types/fetid_sewers/fetid_sewers_layout.tscn" id="layout"]
+[ext_resource type="PackedScene" path="res://scenes/enviroment/room_exit/room_exit.tscn" id="4_exit"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/components/enemy_spawn_point/enemy_spawn_point.tscn" id="spawn"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/types/rat_swarm/rat_swarm.tscn" id="swarm"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/types/prison_rat/prison_rat.tscn" id="prison"]
+[ext_resource type="PackedScene" path="res://scenes/props/torch.tscn" id="torch"]
+[ext_resource type="PackedScene" path="res://scenes/enviroment/dungeon_barrel/dungeon_barrel.tscn" id="barrel"]
+[ext_resource type="PackedScene" path="res://scenes/enviroment/dungeon_crate/dungeon_crate.tscn" id="crate"]
+
+[sub_resource type="Gradient" id="Glow"]
+colors = PackedColorArray(0.6, 1, 0.34, 1, 0.2, 0.6, 0.2, 0)
+
+[sub_resource type="GradientTexture2D" id="WaterLight"]
+gradient = SubResource("Glow")
+width = 128
+height = 128
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[node name="FetidSewers" instance=ExtResource("1_base_room")]
+editor_description = "Зловонные канализации"
+room_width = 22
+room_height = 16
+player_spawn_position = Vector2(-320, 384)
+
+[node name="Torch1" parent="Torches" instance=ExtResource("torch")]
+position = Vector2(-448, -538)
+base_energy = 1.9
+flicker_amount = 0.2
+
+[node name="Torch2" parent="Torches" instance=ExtResource("torch")]
+position = Vector2(448, -538)
+base_energy = 1.9
+flicker_amount = 0.2
+
+[node name="Torch3" parent="Torches" instance=ExtResource("torch")]
+position = Vector2(-678, 0)
+base_energy = 1.9
+flicker_amount = 0.2
+
+[node name="Torch4" parent="Torches" instance=ExtResource("torch")]
+position = Vector2(678, 0)
+base_energy = 1.9
+flicker_amount = 0.2
+
+[node name="Torch5" parent="Torches" instance=ExtResource("torch")]
+position = Vector2(-576, 474)
+base_energy = 1.9
+flicker_amount = 0.2
+
+[node name="Torch6" parent="Torches" instance=ExtResource("torch")]
+position = Vector2(576, 474)
+base_energy = 1.9
+flicker_amount = 0.2
+
+[node name="WaterGlow1" type="PointLight2D" parent="Torches"]
+position = Vector2(0, -424)
+texture = SubResource("WaterLight")
+texture_scale = 4.2
+energy = 1.25
+
+[node name="WaterGlow2" type="PointLight2D" parent="Torches"]
+position = Vector2(0, -128)
+texture = SubResource("WaterLight")
+texture_scale = 4.2
+energy = 1.25
+
+[node name="WaterGlow3" type="PointLight2D" parent="Torches"]
+position = Vector2(0, 128)
+texture = SubResource("WaterLight")
+texture_scale = 4.2
+energy = 1.25
+
+[node name="WaterGlow4" type="PointLight2D" parent="Torches"]
+position = Vector2(0, 428)
+texture = SubResource("WaterLight")
+texture_scale = 4.2
+energy = 1.25
+
+[node name="Spawn1" parent="SpawnPoints" instance=ExtResource("spawn")]
+position = Vector2(-512, -320)
+spawn_spacing = 72.0
+
+[node name="Spawn2" parent="SpawnPoints" instance=ExtResource("spawn")]
+position = Vector2(512, -320)
+spawn_spacing = 72.0
+
+[node name="Spawn3" parent="SpawnPoints" instance=ExtResource("spawn")]
+position = Vector2(-256, -128)
+spawn_spacing = 72.0
+
+[node name="Spawn4" parent="SpawnPoints" instance=ExtResource("spawn")]
+position = Vector2(256, -128)
+spawn_spacing = 72.0
+
+[node name="Spawn5" parent="SpawnPoints" instance=ExtResource("spawn")]
+position = Vector2(-448, 64)
+spawn_spacing = 72.0
+
+[node name="Spawn6" parent="SpawnPoints" instance=ExtResource("spawn")]
+position = Vector2(448, 64)
+spawn_spacing = 72.0
+
+[node name="Spawn7" parent="SpawnPoints" instance=ExtResource("spawn")]
+position = Vector2(0, -300)
+spawn_spacing = 56.0
+
+[node name="Spawn8" parent="SpawnPoints" instance=ExtResource("spawn")]
+position = Vector2(320, 320)
+spawn_spacing = 72.0
+
+[node name="WestExit" parent="Exits" instance=ExtResource("4_exit")]
+position = Vector2(-704, -192)
+
+[node name="EastExit" parent="Exits" instance=ExtResource("4_exit")]
+position = Vector2(704, -192)
+
+[node name="SwarmRat1" parent="RoomEnemies" instance=ExtResource("swarm")]
+position = Vector2(-176, -435)
+
+[node name="SwarmRat2" parent="RoomEnemies" instance=ExtResource("swarm")]
+position = Vector2(176, -435)
+
+[node name="SwarmRat3" parent="RoomEnemies" instance=ExtResource("swarm")]
+position = Vector2(-176, -196)
+
+[node name="SwarmRat4" parent="RoomEnemies" instance=ExtResource("swarm")]
+position = Vector2(176, -196)
+
+[node name="SwarmRat5" parent="RoomEnemies" instance=ExtResource("swarm")]
+position = Vector2(-176, 128)
+
+[node name="SwarmRat6" parent="RoomEnemies" instance=ExtResource("swarm")]
+position = Vector2(176, 128)
+
+[node name="SwarmRat7" parent="RoomEnemies" instance=ExtResource("swarm")]
+position = Vector2(480, 320)
+
+[node name="SwarmRat8" parent="RoomEnemies" instance=ExtResource("swarm")]
+position = Vector2(544, 358)
+
+[node name="PrisonRat1" parent="RoomEnemies" instance=ExtResource("prison")]
+position = Vector2(-576, -64)
+
+[node name="PrisonRat2" parent="RoomEnemies" instance=ExtResource("prison")]
+position = Vector2(576, -64)
+
+[node name="PrisonRat3" parent="RoomEnemies" instance=ExtResource("prison")]
+position = Vector2(-320, -384)
+
+[node name="PrisonRat4" parent="RoomEnemies" instance=ExtResource("prison")]
+position = Vector2(320, -384)
+
+[node name="PrisonRat5" parent="RoomEnemies" instance=ExtResource("prison")]
+position = Vector2(-512, 192)
+
+[node name="PrisonRat6" parent="RoomEnemies" instance=ExtResource("prison")]
+position = Vector2(192, 416)
+
+[node name="ChestSpawnPoint1" type="Marker2D" parent="ChestSpawnPoints"]
+position = Vector2(600, -416)
+
+[node name="ChestSpawnPoint2" type="Marker2D" parent="ChestSpawnPoints"]
+position = Vector2(-600, 288)
+
+[node name="DungeonStone" parent="." instance=ExtResource("layout")]
+
+[node name="Environment" type="Node2D" parent="."]
+
+[node name="Barrel1" parent="Environment" instance=ExtResource("barrel")]
+position = Vector2(-640, -448)
+
+[node name="Crate2" parent="Environment" instance=ExtResource("crate")]
+position = Vector2(-576, -448)
+
+[node name="Barrel3" parent="Environment" instance=ExtResource("barrel")]
+position = Vector2(-640, -384)
+
+[node name="Barrel4" parent="Environment" instance=ExtResource("barrel")]
+position = Vector2(640, 192)
+
+[node name="Barrel5" parent="Environment" instance=ExtResource("barrel")]
+position = Vector2(576, 211)
+
+[node name="Crate6" parent="Environment" instance=ExtResource("crate")]
+position = Vector2(640, 275)
+
+[node name="Crate7" parent="Environment" instance=ExtResource("crate")]
+position = Vector2(-640, 141)
+
+[node name="Barrel8" parent="Environment" instance=ExtResource("barrel")]
+position = Vector2(-576, 134)
+
+[node name="Barrel9" parent="Environment" instance=ExtResource("barrel")]
+position = Vector2(256, -448)

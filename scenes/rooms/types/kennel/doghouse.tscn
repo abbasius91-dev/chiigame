@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/tilesets/dungeon/kennel.png" id="house"]
+
+[sub_resource type="RectangleShape2D" id="Footprint"]
+size = Vector2(110, 60)
+
+[node name="Doghouse" type="StaticBody2D"]
+collision_layer = 2
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture_filter = 1
+texture = ExtResource("house")
+scale = Vector2(3, 3)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, 10)
+shape = SubResource("Footprint")

@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Texture2D" path="res://assets/environment/prison.png" id="1_props"]
+
 [sub_resource type="RectangleShape2D" id="BodyShape"]
 size = Vector2(100, 174)
 
@@ -7,161 +9,14 @@ size = Vector2(100, 174)
 [node name="TortureRack" type="Node2D"]
 texture_filter = 1
 
-[node name="Shadow0" type="Polygon2D" parent="."]
-polygon = PackedVector2Array(73, 12, 64, 64, 40, 102, 6, 116, -27, 102, -52, 64, -61, 12, -52, -40, -28, -78, 6, -92, 40, -78, 64, -40)
-color = Color(0.03, 0.04, 0.05, 0.4)
-
-[node name="Frame1" type="Polygon2D" parent="."]
-polygon = PackedVector2Array(-54, -96, 54, -96, 54, 96, -54, 96)
-color = Color(0.16, 0.11, 0.08, 1)
-
-[node name="Board2" type="Polygon2D" parent="."]
-polygon = PackedVector2Array(-44, -82, -31, -82, -31, 82, -44, 82)
-color = Color(0.30, 0.21, 0.13, 1)
-
-[node name="Grain3" type="Polygon2D" parent="."]
-polygon = PackedVector2Array(-42, -73, -40, -73, -40, 74, -42, 74)
-color = Color(0.45, 0.33, 0.21, 1)
-
-[node name="Board4" type="Polygon2D" parent="."]
-polygon = PackedVector2Array(-29, -82, -16, -82, -16, 82, -29, 82)
-color = Color(0.30, 0.21, 0.13, 1)
-
-[node name="Grain5" type="Polygon2D" parent="."]
-polygon = PackedVector2Array(-27, -73, -25, -73, -25, 74, -27, 74)
-color = Color(0.45, 0.33, 0.21, 1)
-
-[node name="Board6" type="Polygon2D" parent="."]
-polygon = PackedVector2Array(-14, -82, -1, -82, -1, 82, -14, 82)
-color = Color(0.30, 0.21, 0.13, 1)
-
-[node name="Grain7" type="Polygon2D" parent="."]
-polygon = PackedVector2Array(-12, -73, -10, -73, -10, 74, -12, 74)
-color = Color(0.45, 0.33, 0.21, 1)
-
-[node name="Board8" type="Polygon2D" parent="."]
-polygon = PackedVector2Array(1, -82, 14, -82, 14, 82, 1, 82)
-color = Color(0.30, 0.21, 0.13, 1)
-
-[node name="Grain9" type="Polygon2D" parent="."]
-polygon = PackedVector2Array(3, -73, 5, -73, 5, 74, 3, 74)
-color = Color(0.45, 0.33, 0.21, 1)
-
-[node name="Board10" type="Polygon2D" parent="."]
-polygon = PackedVector2Array(16, -82, 29, -82, 29, 82, 16, 82)
-color = Color(0.30, 0.21, 0.13, 1)
-
-[node name="Grain11" type="Polygon2D" parent="."]
-polygon = PackedVector2Array(18, -73, 20, -73, 20, 74, 18, 74)
-color = Color(0.45, 0.33, 0.21, 1)
-
-[node name="Board12" type="Polygon2D" parent="."]
-polygon = PackedVector2Array(31, -82, 44, -82, 44, 82, 31, 82)
-color = Color(0.30, 0.21, 0.13, 1)
-
-[node name="Grain13" type="Polygon2D" parent="."]
-polygon = PackedVector2Array(33, -73, 35, -73, 35, 74, 33, 74)
-color = Color(0.45, 0.33, 0.21, 1)
-
-[node name="Roller14" type="Polygon2D" parent="."]
-polygon = PackedVector2Array(-62, -85, 62, -85, 62, -70, -62, -70)
-color = Color(0.18, 0.23, 0.25, 1)
-
-[node name="RollerLight15" type="Polygon2D" parent="."]
-polygon = PackedVector2Array(-59, -83, 59, -83, 59, -80, -59, -80)
-color = Color(0.44, 0.50, 0.50, 1)
-
-[node name="Rope16" type="Polygon2D" parent="."]
-polygon = PackedVector2Array(-39, -87, -34, -87, -34, -65, -39, -65)
-color = Color(0.58, 0.48, 0.30, 1)
-
-[node name="Rope17" type="Polygon2D" parent="."]
-polygon = PackedVector2Array(33, -87, 38, -87, 38, -65, 33, -65)
-color = Color(0.58, 0.48, 0.30, 1)
-
-[node name="Roller18" type="Polygon2D" parent="."]
-polygon = PackedVector2Array(-62, 70, 62, 70, 62, 85, -62, 85)
-color = Color(0.18, 0.23, 0.25, 1)
-
-[node name="RollerLight19" type="Polygon2D" parent="."]
-polygon = PackedVector2Array(-59, 72, 59, 72, 59, 75, -59, 75)
-color = Color(0.44, 0.50, 0.50, 1)
-
-[node name="Rope20" type="Polygon2D" parent="."]
-polygon = PackedVector2Array(-39, 68, -34, 68, -34, 90, -39, 90)
-color = Color(0.58, 0.48, 0.30, 1)
-
-[node name="Rope21" type="Polygon2D" parent="."]
-polygon = PackedVector2Array(33, 68, 38, 68, 38, 90, 33, 90)
-color = Color(0.58, 0.48, 0.30, 1)
-
-[node name="Beam22" type="Polygon2D" parent="."]
-polygon = PackedVector2Array(-54, -96, -43, -96, -43, 96, -54, 96)
-color = Color(0.30, 0.21, 0.13, 1)
-
-[node name="BeamLight23" type="Polygon2D" parent="."]
-polygon = PackedVector2Array(-54, -96, -51, -96, -51, 96, -54, 96)
-color = Color(0.45, 0.33, 0.21, 1)
-
-[node name="Bolt24" type="Polygon2D" parent="."]
-polygon = PackedVector2Array(-51, -92, -47, -92, -47, -88, -51, -88)
-color = Color(0.44, 0.50, 0.50, 1)
-
-[node name="Bolt25" type="Polygon2D" parent="."]
-polygon = PackedVector2Array(-51, 84, -47, 84, -47, 88, -51, 88)
-color = Color(0.44, 0.50, 0.50, 1)
-
-[node name="Beam26" type="Polygon2D" parent="."]
-polygon = PackedVector2Array(43, -96, 54, -96, 54, 96, 43, 96)
-color = Color(0.30, 0.21, 0.13, 1)
-
-[node name="BeamLight27" type="Polygon2D" parent="."]
-polygon = PackedVector2Array(43, -96, 46, -96, 46, 96, 43, 96)
-color = Color(0.45, 0.33, 0.21, 1)
-
-[node name="Bolt28" type="Polygon2D" parent="."]
-polygon = PackedVector2Array(46, -92, 50, -92, 50, -88, 46, -88)
-color = Color(0.44, 0.50, 0.50, 1)
-
-[node name="Bolt29" type="Polygon2D" parent="."]
-polygon = PackedVector2Array(46, 84, 50, 84, 50, 88, 46, 88)
-color = Color(0.44, 0.50, 0.50, 1)
-
-[node name="CrankAxle30" type="Polygon2D" parent="."]
-polygon = PackedVector2Array(54, 74, 72, 74, 72, 80, 54, 80)
-color = Color(0.44, 0.50, 0.50, 1)
-
-[node name="Crank31" type="Polygon2D" parent="."]
-polygon = PackedVector2Array(69, 58, 75, 58, 75, 83, 69, 83)
-color = Color(0.18, 0.23, 0.25, 1)
-
-[node name="CrankHandle32" type="Polygon2D" parent="."]
-polygon = PackedVector2Array(65, 55, 79, 55, 79, 61, 65, 61)
-color = Color(0.30, 0.21, 0.13, 1)
-
-[node name="WristStrap33" type="Polygon2D" parent="."]
-polygon = PackedVector2Array(-32, -54, -25, -54, -25, -35, -32, -35)
-color = Color(0.16, 0.11, 0.08, 1)
-
-[node name="AnkleStrap34" type="Polygon2D" parent="."]
-polygon = PackedVector2Array(-32, 40, -25, 40, -25, 59, -32, 59)
-color = Color(0.16, 0.11, 0.08, 1)
-
-[node name="Buckle35" type="Polygon2D" parent="."]
-polygon = PackedVector2Array(-33, -51, -24, -51, -24, -47, -33, -47)
-color = Color(0.44, 0.50, 0.50, 1)
-
-[node name="WristStrap36" type="Polygon2D" parent="."]
-polygon = PackedVector2Array(28, -54, 35, -54, 35, -35, 28, -35)
-color = Color(0.16, 0.11, 0.08, 1)
-
-[node name="AnkleStrap37" type="Polygon2D" parent="."]
-polygon = PackedVector2Array(28, 40, 35, 40, 35, 59, 28, 59)
-color = Color(0.16, 0.11, 0.08, 1)
-
-[node name="Buckle38" type="Polygon2D" parent="."]
-polygon = PackedVector2Array(27, -51, 36, -51, 36, -47, 27, -47)
-color = Color(0.44, 0.50, 0.50, 1)
+[node name="Sprite" type="Sprite2D" parent="."]
+position = Vector2(0, 0)
+scale = Vector2(3, 3)
+texture_filter = 1
+texture = ExtResource("1_props")
+region_enabled = true
+region_rect = Rect2(180, 0, 42, 68)
+region_filter_clip_enabled = true
 
 [node name="Body" type="StaticBody2D" parent="."]
 collision_layer = 2

@@ -5,5 +5,6 @@
 [node name="TorchHeat" instance=ExtResource("1_base")]
 modifier_id = "torch_heat"
 display_name = "Жар факелов"
+description = "Факелы поджигают героя и врагов рядом с ними. Огонь наносит 2 урона в секунду в течение 3 секунд."
 minimum_rarity = "common"
 effect_type = "torch_heat"

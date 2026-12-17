@@ -1,18 +1,199 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://scenes/rooms/base_room.tscn" id="1_base_room"]
-[ext_resource type="PackedScene" path="res://scenes/rooms/layouts/dungeon_torches.tscn" id="2_torches"]
-[ext_resource type="PackedScene" path="res://scenes/enviroment/room_exit/room_exit.tscn" id="4_exit"]
-[ext_resource type="PackedScene" path="res://scenes/rooms/layouts/plain_room.tscn" id="5_layout"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/base_room.tscn" id="base"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/types/dark-dangeon/dark-dangeon_layout.tscn" id="layout"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/components/enemy_spawn_point/enemy_spawn_point.tscn" id="spawn"]
+[ext_resource type="PackedScene" path="res://scenes/enviroment/room_exit/room_exit.tscn" id="exit"]
+[ext_resource type="PackedScene" path="res://scenes/props/torch.tscn" id="torch"]
+[ext_resource type="PackedScene" path="res://scenes/enviroment/dungeon_crate/dungeon_crate.tscn" id="crate"]
+[ext_resource type="PackedScene" path="res://scenes/enviroment/dungeon_barrel/dungeon_barrel.tscn" id="barrel"]
+[ext_resource type="PackedScene" path="res://scenes/enviroment/brazier/brazier.tscn" id="brazier"]
+[ext_resource type="PackedScene" path="res://scenes/enviroment/torture_rack/torture_rack.tscn" id="rack"]
+[ext_resource type="PackedScene" path="res://scenes/enviroment/torture_tools_table/torture_tools_table.tscn" id="table"]
 
-[node name="DarkDangeon" instance=ExtResource("1_base_room")]
+[node name="DarkDangeon" instance=ExtResource("base")]
+room_width = 44
+room_height = 50
+player_spawn_position = Vector2(0, 1472)
+enemy_pack_count = 2
 
-[node name="PlainRoom" parent="." instance=ExtResource("5_layout")]
+[node name="LocationOutline" type="CollisionPolygon2D" parent="Boundaries"]
+build_mode = 1
+polygon = PackedVector2Array(-192, -1600, 192, -1600, 192, -1152, 512, -1152, 512, -1472, 1408, -1472, 1408, -576, 512, -576, 512, -896, 192, -896, 192, 256, 576, 256, 576, 64, 1344, 64, 1344, 704, 576, 704, 576, 512, 192, 512, 192, 1600, -192, 1600, -192, 1152, -512, 1152, -512, 1280, -1024, 1280, -1024, 768, -512, 768, -512, 896, -192, 896, -192, -256, -640, -256, -640, 0, -1280, 0, -1280, -768, -640, -768, -640, -512, -192, -512)
 
-[node name="DungeonTorches" parent="Torches" instance=ExtResource("2_torches")]
+[node name="Torch1" parent="Torches" instance=ExtResource("torch")]
+base_energy = 1.65
+flicker_amount = 0.18
+position = Vector2(640, -1491)
 
-[node name="NorthExit" parent="Exits" instance=ExtResource("4_exit")]
-position = Vector2(0, -448)
+[node name="Torch2" parent="Torches" instance=ExtResource("torch")]
+base_energy = 1.65
+flicker_amount = 0.18
+position = Vector2(1280, -1491)
 
-[node name="EastExit" parent="Exits" instance=ExtResource("4_exit")]
-position = Vector2(576, 0)
+[node name="Torch3" parent="Torches" instance=ExtResource("torch")]
+base_energy = 1.65
+flicker_amount = 0.18
+position = Vector2(704, 45)
+
+[node name="Torch4" parent="Torches" instance=ExtResource("torch")]
+base_energy = 1.65
+flicker_amount = 0.18
+position = Vector2(1216, 45)
+
+[node name="Torch5" parent="Torches" instance=ExtResource("torch")]
+base_energy = 1.65
+flicker_amount = 0.18
+position = Vector2(-896, 749)
+
+[node name="Torch6" parent="Torches" instance=ExtResource("torch")]
+base_energy = 1.65
+flicker_amount = 0.18
+position = Vector2(-640, 749)
+
+[node name="Torch7" parent="Torches" instance=ExtResource("torch")]
+base_energy = 1.65
+flicker_amount = 0.18
+position = Vector2(-1152, -787)
+
+[node name="Torch8" parent="Torches" instance=ExtResource("torch")]
+base_energy = 1.65
+flicker_amount = 0.18
+position = Vector2(-768, -787)
+
+[node name="Torch9" parent="Torches" instance=ExtResource("torch")]
+base_energy = 1.65
+flicker_amount = 0.18
+position = Vector2(-170, 1408)
+
+[node name="Torch10" parent="Torches" instance=ExtResource("torch")]
+base_energy = 1.65
+flicker_amount = 0.18
+position = Vector2(170, 1088)
+
+[node name="Torch11" parent="Torches" instance=ExtResource("torch")]
+base_energy = 1.65
+flicker_amount = 0.18
+position = Vector2(-170, 704)
+
+[node name="Torch12" parent="Torches" instance=ExtResource("torch")]
+base_energy = 1.65
+flicker_amount = 0.18
+position = Vector2(170, 576)
+
+[node name="Torch13" parent="Torches" instance=ExtResource("torch")]
+base_energy = 1.65
+flicker_amount = 0.18
+position = Vector2(-170, 256)
+
+[node name="Torch14" parent="Torches" instance=ExtResource("torch")]
+base_energy = 1.65
+flicker_amount = 0.18
+position = Vector2(170, -64)
+
+[node name="Torch15" parent="Torches" instance=ExtResource("torch")]
+base_energy = 1.65
+flicker_amount = 0.18
+position = Vector2(-170, -192)
+
+[node name="Torch16" parent="Torches" instance=ExtResource("torch")]
+base_energy = 1.65
+flicker_amount = 0.18
+position = Vector2(170, -576)
+
+[node name="Torch17" parent="Torches" instance=ExtResource("torch")]
+base_energy = 1.65
+flicker_amount = 0.18
+position = Vector2(-170, -832)
+
+[node name="Torch18" parent="Torches" instance=ExtResource("torch")]
+base_energy = 1.65
+flicker_amount = 0.18
+position = Vector2(170, -1216)
+
+[node name="Torch19" parent="Torches" instance=ExtResource("torch")]
+base_energy = 1.65
+flicker_amount = 0.18
+position = Vector2(-170, -1472)
+
+[node name="Spawn1" parent="SpawnPoints" instance=ExtResource("spawn")]
+position = Vector2(960, -1024)
+
+[node name="Spawn2" parent="SpawnPoints" instance=ExtResource("spawn")]
+position = Vector2(960, 384)
+
+[node name="Spawn3" parent="SpawnPoints" instance=ExtResource("spawn")]
+position = Vector2(-768, 1024)
+
+[node name="Spawn4" parent="SpawnPoints" instance=ExtResource("spawn")]
+position = Vector2(-960, -384)
+
+[node name="Spawn5" parent="SpawnPoints" instance=ExtResource("spawn")]
+position = Vector2(0, 832)
+
+[node name="Spawn6" parent="SpawnPoints" instance=ExtResource("spawn")]
+position = Vector2(0, -704)
+
+[node name="SouthEastHallExit" parent="Exits" instance=ExtResource("exit")]
+position = Vector2(1344, 384)
+
+[node name="NorthWestHallExit" parent="Exits" instance=ExtResource("exit")]
+position = Vector2(-1280, -384)
+
+[node name="NorthEastHallExit" parent="Exits" instance=ExtResource("exit")]
+position = Vector2(1408, -1024)
+
+[node name="DungeonStone" parent="." instance=ExtResource("layout")]
+
+[node name="Environment" type="Node2D" parent="."]
+
+[node name="Crate1" parent="Environment" instance=ExtResource("crate")]
+position = Vector2(-704, 832)
+
+[node name="Crate2" parent="Environment" instance=ExtResource("crate")]
+position = Vector2(-621, 832)
+
+[node name="Barrel3" parent="Environment" instance=ExtResource("barrel")]
+position = Vector2(-704, 915)
+
+[node name="Barrel4" parent="Environment" instance=ExtResource("barrel")]
+position = Vector2(-947, 1216)
+
+[node name="Table5" parent="Environment" instance=ExtResource("table")]
+position = Vector2(1216, 166)
+
+[node name="Brazier6" parent="Environment" instance=ExtResource("brazier")]
+position = Vector2(672, 608)
+
+[node name="Crate7" parent="Environment" instance=ExtResource("crate")]
+position = Vector2(1280, 627)
+
+[node name="Rack8" parent="Environment" instance=ExtResource("rack")]
+position = Vector2(-1152, -640)
+
+[node name="Table9" parent="Environment" instance=ExtResource("table")]
+position = Vector2(-768, -102)
+
+[node name="Brazier10" parent="Environment" instance=ExtResource("brazier")]
+position = Vector2(-1184, -96)
+
+[node name="Brazier11" parent="Environment" instance=ExtResource("brazier")]
+position = Vector2(640, -704)
+
+[node name="Brazier12" parent="Environment" instance=ExtResource("brazier")]
+position = Vector2(1280, -704)
+
+[node name="Crate13" parent="Environment" instance=ExtResource("crate")]
+position = Vector2(1331, -1408)
+
+[node name="Barrel14" parent="Environment" instance=ExtResource("barrel")]
+position = Vector2(1254, -1408)
+
+[node name="Barrel15" parent="Environment" instance=ExtResource("barrel")]
+position = Vector2(1331, -1331)
+
+[node name="ChestSpawnPoint1" type="Marker2D" parent="ChestSpawnPoints"]
+position = Vector2(1056, 544)
+
+[node name="ChestSpawnPoint2" type="Marker2D" parent="ChestSpawnPoints"]
+position = Vector2(-800, -608)

@@ -2,6 +2,8 @@ class_name ItemDatabase
 extends RefCounted
 
 const BACKPACK_CAPACITY := 20
+const BACKPACK_EXPANSION_SLOTS := 20
+const BACKPACK_EXPANSION_BASE_PRICE := 100
 const MAX_UPGRADE_LEVEL := 5
 const RARITY_IDS: Array[String] = ["common", "quality", "rare", "epic"]
 const UPGRADE_TOOLS_PRICE := 100
@@ -31,6 +33,12 @@ static func get_item_scenes() -> Dictionary:
 	return _item_scenes
 
 const SET_DEFINITIONS := {
+	"worn": {
+		"full_count": 6,
+		"min_upgrade": MAX_UPGRADE_LEVEL,
+		"hidden_description": "Неизвестный бонус за полностью улучшенный комплект",
+		"tiers": {6: {"health": 100.0, "auto_attack_damage": 50.0, "active_attack_damage": 50.0}},
+	},
 	"prisoner": {"full_count": 4, "tiers": {4: {"health": 10.0, "on_kill_heal": 5.0}}},
 	"shadow_runner": {"full_count": 4, "tiers": {4: {"dash_speed": 50.0, "dash_cooldown_reduction": 0.25, "dash_damage_active": true}}},
 	"duelist": {"full_count": 3, "tiers": {3: {"auto_radius": 15.0, "third_auto_bonus": 20.0}}},
@@ -46,12 +54,23 @@ const SET_DEFINITIONS := {
 }
 
 const SET_NAMES := {
+	"worn": "Поношенные доспехи",
 	"prisoner": "Стойкость узника", "shadow_runner": "Бегущий по теням",
 	"duelist": "Дуэлянт", "titan": "Титан", "ranger": "Следопыт",
 	"castle_flame": "Пламя замка", "ice_guard": "Ледяная стража",
 	"plague_doctor": "Чумной лекарь", "poison_fang": "Ядовитый клык",
 	"gate_guard": "Страж ворот", "messenger": "Гонец",
 	"night_hunter": "Ночной охотник",
+}
+
+const SOUL_NAMES := {
+	"worn": "Камень поношенных доспехов",
+	"prisoner": "Камень здоровья", "shadow_runner": "Камень бегущего по теням",
+	"duelist": "Камень дуэлянта", "titan": "Камень титана", "ranger": "Камень следопыта",
+	"castle_flame": "Камень пламени замка", "ice_guard": "Камень ледяной стражи",
+	"plague_doctor": "Камень чумного лекаря", "poison_fang": "Камень ядовитого клыка",
+	"gate_guard": "Камень стража ворот", "messenger": "Камень гонца",
+	"night_hunter": "Камень ночного охотника",
 }
 
 const LEGACY_SET_MEMBERSHIP := {
@@ -67,7 +86,6 @@ const SLOT_NAMES := {
 	"chest": "ТЕЛО",
 	"hands": "РУКИ",
 	"legs": "НОГИ",
-	"off_hand": "ВТОРАЯ РУКА",
 	"ring_left": "КОЛЬЦО 1",
 	"ring_right": "КОЛЬЦО 2",
 	"necklace": "ОЖЕРЕЛЬЕ",
@@ -149,6 +167,8 @@ static func _build_description(item: Dictionary) -> String:
 
 static func get_characteristic_lines(item: Dictionary) -> Array[String]:
 	var description := _build_description(item)
+	if item.get("set_id") == "worn" and not description.is_empty():
+		description += ". +1 к урону за уровень."
 	var effect_id := String(item.get("effect", ""))
 	if not effect_id.is_empty():
 		var effect_template := String(EFFECT_DESCRIPTIONS.get(effect_id, "Неизвестный эффект"))
@@ -174,15 +194,17 @@ static func get_set_item_ids(set_id: String) -> Array[String]:
 
 static func get_set_bonus_text(set_id: String) -> String:
 	var definition: Dictionary = SET_DEFINITIONS.get(set_id, {})
+	if definition.has("hidden_description"):
+		return String(definition["hidden_description"])
 	var full_count := int(definition.get("full_count", 0))
 	var tier: Dictionary = (definition.get("tiers", {}) as Dictionary).get(full_count, {})
 	var labels := {
 		"health": "+%s к максимальному здоровью", "on_kill_heal": "+%s здоровья за убийство",
-		"dash_speed": "+%s к скорости рывка", "dash_cooldown_reduction": "-%s%% к перезарядке рывка",
+		"dash_speed": "+%s к скорости рывка", "dash_cooldown_reduction": "-%s с к перезарядке рывка",
 		"dash_damage_active": "рывок наносит урон", "auto_radius": "+%s к радиусу автоатаки",
 		"third_auto_bonus": "каждая третья автоатака наносит +%s урона",
 		"auto_windup_reduction": "-%s с к подготовке автоатаки",
-		"active_projectile_cooldown_reduction": "-%s%% к перезарядке снаряда",
+		"active_projectile_cooldown_reduction": "-%s с к перезарядке снаряда",
 		"active_projectile_range": "+%s к дальности снаряда", "target_range": "+%s к дальности выбора цели",
 		"secondary_projectile": "активная атака выпускает дополнительный снаряд",
 		"auto_fire": "автоатаки поджигают врагов", "auto_frost": "автоатаки замедляют врагов",
@@ -192,7 +214,7 @@ static func get_set_bonus_text(set_id: String) -> String:
 		"move_speed": "+%s к скорости движения", "vision_radius": "+%s к радиусу обзора",
 		"projectile_pierce": "снаряды пробивают врагов",
 	}
-	var percent_keys := ["dash_cooldown_reduction", "active_projectile_cooldown_reduction", "damage_reflection_ratio"]
+	var percent_keys := ["damage_reflection_ratio"]
 	var parts: Array[String] = []
 	for key: String in labels:
 		if not tier.has(key) or (tier[key] is bool and not bool(tier[key])):
@@ -210,12 +232,42 @@ static func _format_number(value: float) -> String:
 	return str(roundi(value)) if is_equal_approx(value, float(roundi(value))) else ("%.2f" % value).rstrip("0").rstrip(".")
 
 
+static func absorbable_sets(equipment: Dictionary) -> Dictionary:
+	var groups := {}
+	var incomplete := {}
+	for slot: String in equipment:
+		var piece: Variant = equipment[slot]
+		if not piece is Dictionary:
+			continue
+		var set_id := String(get_item(piece.get("id", "")).get("set_id", ""))
+		if not SET_DEFINITIONS.has(set_id):
+			continue
+		if piece.get("upgrade", 0) != MAX_UPGRADE_LEVEL:
+			incomplete[set_id] = true
+		groups.get_or_add(set_id, []).append(slot)
+	for set_id: String in groups.keys():
+		if incomplete.has(set_id) or groups[set_id].size() < SET_DEFINITIONS[set_id].full_count:
+			groups.erase(set_id)
+	return groups
+
+
+static func can_enchant(target: Variant) -> bool:
+	return target is Dictionary and not target.has("souls") and get_item(target.get("id", "")).get("type") == "equipment"
+
+
+static func can_upgrade(item_id: String, level: int) -> bool:
+	var item := get_item(item_id)
+	return item.get("type") == "equipment" and level < MAX_UPGRADE_LEVEL and not item["upgrade_bonuses"].is_empty()
+
+
 static func create_reward_pools() -> Dictionary:
 	var pools := {}
 	for rarity_id: String in RARITY_IDS:
 		pools[rarity_id] = [] as Array[String]
 	for item_id: String in get_item_scenes().keys():
 		var item := get_item(item_id)
+		if item.get("set_id") == "worn":
+			continue
 		var rarity_id := String(item.get("rarity", "common"))
 		var pool: Array[String] = pools[rarity_id]
 		pool.append(item_id)
@@ -233,6 +285,8 @@ static func get_sell_price(item_instance: Variant) -> int:
 	var item := get_item(item_id)
 	if item.is_empty():
 		return 0
+	if item.get("set_id") == "worn":
+		return 1
 	var rarity_level := RARITY_IDS.find(String(item.get("rarity", "common")))
 	if rarity_level < 0:
 		rarity_level = 0

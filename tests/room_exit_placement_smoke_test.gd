@@ -54,7 +54,7 @@ func _run() -> void:
 		var expected_position := Vector2(-140, 144) if sides[index] == "south" else Vector2(-140, -178)
 		assert(description.position == expected_position, "Bottom door description must be below the door")
 		var no_modifiers: Array[String] = []
-		door.configure_offer("dark-dangeon", "orc_pack_10", no_modifiers, 1, "gold")
+		door.configure_offer("dark-dangeon", "orc_pack", no_modifiers, 1, "gold")
 		assert(description.get_theme_color("font_color").is_equal_approx(door.RARITY_COLORS["gold"]))
 		door._process(0.016)
 		assert(description.position == expected_position, "Camera and HUD must not move the description")
@@ -93,6 +93,43 @@ func _run() -> void:
 	for door: Node in exits:
 		assert(door.is_open)
 	assert(game.get_node("RewardSelection/Overlay").visible)
+	paused = false
+	game.free()
+
+	game = load("res://scenes/game/game.tscn").instantiate()
+	root.add_child(game)
+	current_scene = game
+	await process_frame
+	game.pending_door_offer = {"enemy_pack_id": "dead_patrol"}
+	var single_pack := preload("res://scenes/enemy_packs/types/dead_patrol.tscn").instantiate()
+	var expected_count := single_pack.get_child_count() * 2
+	single_pack.free()
+	assert(game._get_room_pack_count("dark-dangeon") == 2)
+	assert(game._get_room_pack_count("kennel") == 1)
+	game._change_room("dark-dangeon")
+	await process_frame
+	assert(game.active_room.remaining_enemies == expected_count)
+	var doubled_enemies := get_nodes_in_group("enemies")
+	assert(doubled_enemies.size() == expected_count)
+	var spawn_positions := {}
+	for enemy: Node2D in doubled_enemies:
+		assert(not spawn_positions.has(enemy.global_position))
+		spawn_positions[enemy.global_position] = true
+	exits = game.active_room.get_room_exits()
+	assert(exits.size() == 3)
+	for door: Node in exits:
+		assert(not door.is_open and not door.enemy_pack_id.is_empty())
+		assert(door.destination_room_id == exits[0].destination_room_id)
+		assert(door.wall_side == ("west" if door.position.x < 0 else "east"))
+	for enemy: Node in doubled_enemies.slice(0, -1):
+		enemy.take_damage(99999.0)
+	assert(game.active_room.remaining_enemies == 1)
+	for door: Node in exits:
+		assert(not door.is_open)
+	doubled_enemies.back().take_damage(99999.0)
+	await process_frame
+	for door: Node in exits:
+		assert(door.is_open)
 	paused = false
 	game.free()
 	print("ROOM_EXIT_PLACEMENT_TESTS_OK: four sides, outline, nested doors, automatic offers and unlock")

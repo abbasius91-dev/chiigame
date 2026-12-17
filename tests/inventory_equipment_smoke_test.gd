@@ -15,7 +15,19 @@ func _run_test() -> void:
 	await process_frame
 
 	var base_health := float(player.get("max_health"))
-	var base_active_damage := float(player.get("active_attack_damage"))
+	assert(base_health == 100.0)
+	var gear: Dictionary = player.get("equipment")
+	assert(gear.size() == 9 and not gear.has("off_hand"))
+	for slot in ["head", "chest", "hands", "legs", "auto_attack", "active_attack"]:
+		var starter := ItemDb.get_item(_item_id(gear[slot]))
+		assert(starter["set_id"] == "worn" and starter["slot"] == slot and starter["rarity"] == "common")
+		assert(gear[slot]["upgrade"] == 0)
+	assert(player.call("unequip_to_backpack", "head"))
+	assert(player.call("equip_from_backpack", _find_item(player.get("backpack"), "worn_helmet")))
+	assert(player.get("max_health") == base_health and player.get("active_set_ids").is_empty())
+	var base_active_damage := float(player.get("base_active_attack_damage"))
+	assert(player.get("active_attack_damage") == base_active_damage + 1.0)
+	assert(player.get("auto_attack_damage") == player.get("base_auto_attack_damage") + 1.0)
 	var base_projectile_damage := float(player.get("active_attack_projectile_damage"))
 	var base_active_radius := float(player.get("active_attack_radius"))
 
@@ -115,6 +127,7 @@ func _run_test() -> void:
 	pierce_target_b.global_position = Vector2(70.0, 0.0)
 	var piercing_projectile := (load("res://scenes/combat/dagger.tscn") as PackedScene).instantiate()
 	root.add_child(piercing_projectile)
+	piercing_projectile.set_physics_process(false)
 	piercing_projectile.set("damage", 10.0)
 	await process_frame
 	piercing_projectile.call("_damage_enemies_crossed", Vector2.ZERO, Vector2(100.0, 0.0))
@@ -170,6 +183,8 @@ func _run_test() -> void:
 	assert(String(returned_helmet.get("id")) == "health_helmet")
 	assert(int(returned_helmet.get("upgrade")) == 1, "Replaced equipment must return to the dragged item's original slot")
 	assert(player.call("equip_from_backpack", _find_item(player.get("backpack"), "shield")))
+	assert(_item_id(gear["active_attack"]) == "shield" and not player.call("_active_attack_uses_projectile"))
+	assert(is_equal_approx(player.get("incoming_damage_reduction"), 0.02))
 	assert(float(player.get("max_health")) == base_health + 15.0)
 	assert(float(player.get("active_attack_radius")) == base_active_radius)
 	assert(player.call("equip_from_backpack", _find_item(player.get("backpack"), "short_sword")))
@@ -179,7 +194,7 @@ func _run_test() -> void:
 	var golden_bow_index := _find_item(player.get("backpack"), "golden_bow")
 	assert(player.call("equip_from_backpack", golden_bow_index))
 	assert(_item_id((player.get("equipment") as Dictionary).get("active_attack")) == "golden_bow")
-	assert(String((player.get("equipment") as Dictionary).get("off_hand")) == "")
+	assert(_item_id((player.get("backpack") as Array)[golden_bow_index]) == "short_sword")
 	assert(float(player.get("max_health")) == base_health + 15.0)
 	assert(float(player.get("active_attack_damage")) == base_active_damage)
 	assert(float(player.get("active_attack_projectile_damage")) == base_projectile_damage + 12.0)
@@ -220,7 +235,12 @@ func _run_test() -> void:
 	var common_item := {"id": "health_helmet", "upgrade": 0}
 	var rare_upgraded_item := {"id": "ebonite_knuckles", "upgrade": 3}
 	assert(int(ItemDb.get_sell_price(common_item)) == 10)
-	assert(int(ItemDb.get_sell_price(rare_upgraded_item)) == 120)
+	# Base price 10, rare bonus 20 and three upgrade levels at 10 each.
+	var price := ItemDb.get_sell_price(rare_upgraded_item)
+	assert(price == 60)
+	var tooltip: Control = transition.call("create_item_tooltip", "ebonite_knuckles", rare_upgraded_item)
+	assert(tooltip.get_child(0).text.contains("Цена продажи  %d золота" % price))
+	tooltip.free()
 	var sold_index := _find_item(player.get("backpack"), "short_sword")
 	var sale: Dictionary = player.call("sell_backpack_item", sold_index)
 	assert(int(sale.get("price", 0)) == 20)
@@ -229,6 +249,30 @@ func _run_test() -> void:
 	player.set("gold", 100)
 	assert(player.call("buy_upgrade_tools"))
 	assert(int(player.get("gold")) == 0)
+	var starter_player := load("res://scenes/player/player.tscn").instantiate() as Player
+	root.add_child(starter_player)
+	for slot in ["head", "chest", "hands", "legs", "auto_attack", "active_attack"]:
+		for level in range(1, 6):
+			assert("worn" not in starter_player.active_set_ids)
+			assert(starter_player.add_inventory_item("upgrade_tools"))
+			assert(starter_player.upgrade_equipped_item(slot, 0))
+	assert("worn" in starter_player.active_set_ids)
+	assert(starter_player.max_health == base_health + 120.0)
+	assert(starter_player.auto_attack_damage == starter_player.base_auto_attack_damage + 56.0)
+	assert(starter_player.active_attack_damage == base_active_damage + 56.0)
+	assert(starter_player.current_health == base_health)
+	transition.call("update_inventory", starter_player.get_inventory_state())
+	transition.call("update_character_stats", starter_player.get_character_stats())
+	var hidden: String = transition.call("_build_item_tooltip_text", ItemDb.get_item("rusty_dagger"))
+	assert(hidden.contains("Неизвестный бонус за полностью улучшенный комплект"))
+	assert(not hidden.contains("+100") and not hidden.contains("+50"))
+	assert(starter_player.sell_equipped_item("auto_attack")["price"] == 1)
+	assert(starter_player.gold == 1 and starter_player.active_set_ids.is_empty())
+	assert(starter_player.max_health == base_health + 20.0)
+	assert(starter_player.active_attack_damage == base_active_damage + 6.0)
+	assert(starter_player.auto_attack_damage == 0.0)
+	starter_player.free()
+	print("INVENTORY_EQUIPMENT_OK")
 	quit(0)
 
 

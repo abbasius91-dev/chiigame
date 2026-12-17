@@ -3,7 +3,7 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/types/orc/orc.tscn" id="1_orc"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/types/skeleton_archer/skeleton_archer.tscn" id="2_archer"]
 
-[node name="OrcPack10" type="Node2D"]
+[node name="OrcPack" type="Node2D"]
 
 [node name="Orc01" parent="." instance=ExtResource("1_orc")]
 position = Vector2(0, 144)

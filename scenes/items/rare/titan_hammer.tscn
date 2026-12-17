@@ -9,6 +9,7 @@ display_name = "Двуручный молот титана"
 short_name = "МОЛОТ ТИТАНА"
 rarity_id = "rare"
 equipment_slot = "auto_attack"
+can_auto_attack = true
 two_handed = true
 auto_attack_damage_bonus = 8.0
 set_id = "titan"

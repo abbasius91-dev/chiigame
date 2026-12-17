@@ -1,6 +1,7 @@
 extends SceneTree
 
 const ItemDb := preload("res://scenes/items/item_database.gd")
+const ItemIcons := preload("res://scenes/ui/item_icons.gd")
 const EnemyDb := preload("res://scenes/enemies/enemy_catalog.gd")
 
 
@@ -14,12 +15,21 @@ func _run_test() -> void:
 	await process_frame
 
 	var item_scenes: Dictionary = ItemDb.get_item_scenes()
-	assert(item_scenes.size() == 74, "Every item must have its own scene")
+	assert(item_scenes.size() == 80, "Every item must have its own scene")
+	var icon_regions := [ItemIcons.get_icon("gold_reward").region]
 	for item_id: String in item_scenes:
+		var icon := ItemIcons.get_icon(item_id)
+		assert(Rect2(Vector2.ZERO, icon.atlas.get_size()).encloses(icon.region))
+		assert(icon.region not in icon_regions, "Duplicate icon for %s" % item_id)
+		icon_regions.append(icon.region)
 		var item := ItemDb.get_item(item_id)
 		assert(not item.is_empty(), "Catalog item must resolve: %s" % item_id)
 		assert(not String(item.get("name", "")).is_empty())
-		if String(item.get("type", "")) == "equipment":
+		if item.get("set_id") == "worn":
+			assert(ItemDb.can_upgrade(item_id, 0) and item_id not in ItemDb.create_reward_pools()["common"])
+			assert(ItemDb.get_sell_price(item_id) == 1)
+			assert(ItemDb.get_sell_price({"id": item_id, "upgrade": 5}) == 1)
+		elif String(item.get("type", "")) == "equipment":
 			assert(not (item.get("upgrade_bonuses", {}) as Dictionary).is_empty(), "Upgradeable equipment must define upgrade balance: %s" % item_id)
 
 	var active_item_ids := ["dull_knife", "short_sword", "ebonite_knuckles", "fang_blade", "throwing_dagger", "bow", "frost_bow", "golden_bow"]
@@ -62,11 +72,12 @@ func _run_test() -> void:
 	for item_id: String in all_item_ids:
 		var item := ItemDb.get_item(item_id)
 		var set_id := String(item.get("set_id", ""))
-		if set_id != "prisoner":
+		if set_id not in ["prisoner", "worn"]:
 			assert(is_zero_approx(float(item.get("max_health", 0.0))), "Only prisoner equipment may grant max health: %s" % item_id)
 			assert(is_zero_approx(float((item.get("upgrade_bonuses", {}) as Dictionary).get("max_health", 0.0))), "Only prisoner equipment upgrades may grant max health: %s" % item_id)
 		if not set_id.is_empty():
 			actual_set_sizes[set_id] = int(actual_set_sizes.get(set_id, 0)) + 1
+	assert(actual_set_sizes.get("worn") == 6)
 	for set_id: String in expected_set_sizes:
 		assert(int(actual_set_sizes.get(set_id, 0)) == int(expected_set_sizes[set_id]), "Set membership must match the spreadsheet: %s" % set_id)
 		var set_definition: Dictionary = ItemDb.SET_DEFINITIONS[set_id]
@@ -114,7 +125,7 @@ func _run_test() -> void:
 	]:
 		assert(not ItemDb.get_item(consumable_id).is_empty(), "Spreadsheet consumable must exist: %s" % consumable_id)
 
-	var base_auto := float(player.get("auto_attack_damage"))
+	var base_auto := float(player.get("base_auto_attack_damage"))
 	var base_auto_radius := float(player.get("auto_attack_radius"))
 	for item_id: String in ["duelist_sword", "onslaught_necklace", "accuracy_ring"]:
 		assert(player.call("add_inventory_item", item_id))
@@ -148,6 +159,7 @@ func _run_test() -> void:
 		enemy.queue_free()
 		await process_frame
 
+	print("CONTENT_CATALOG_OK")
 	quit(0)
 
 

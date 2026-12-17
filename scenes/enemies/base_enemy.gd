@@ -6,6 +6,8 @@ signal died(enemy: Node2D)
 @export_category("Enemy Health")
 @export var max_health := 45.0
 @export var enemy_display_name := "Враг"
+@export_category("Enemy Loot")
+@export var spawn_chest := false
 @export_category("Enemy Visibility")
 @export var visibility_fade_start := 340.0
 @export var visibility_fade_end := 480.0
@@ -77,11 +79,13 @@ func apply_knockback(direction: Vector2, strength: float, duration: float) -> vo
 	knockback_active = true
 
 
-func take_damage(amount: float) -> void:
+func take_damage(amount: float, direct_hit := true) -> void:
 	if is_dead:
 		return
 	var health_before := current_health
 	current_health = maxf(0.0, current_health - amount * room_damage_taken_multiplier)
+	if direct_hit and current_health < health_before and player is Player:
+		player.reset_enemy_compass()
 	damage_feedback.play(health_before - current_health)
 	health_bar.value = current_health
 	if current_health <= 0.0:
@@ -214,7 +218,7 @@ func _update_damage_over_time(delta: float) -> void:
 		effect["time_left"] = float(effect["time_left"]) - delta
 		effect["tick_left"] = float(effect["tick_left"]) - delta
 		if float(effect["tick_left"]) <= 0.0 and float(effect["time_left"]) >= 0.0:
-			take_damage(float(effect["damage_per_tick"]))
+			take_damage(float(effect["damage_per_tick"]), false)
 			effect["tick_left"] = float(effect["tick_interval"])
 		if float(effect["time_left"]) <= 0.0:
 			expired.append(effect_id)

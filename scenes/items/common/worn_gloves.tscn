@@ -1,0 +1,10 @@
+[gd_scene load_steps=2 format=3]
+[ext_resource type="PackedScene" path="res://scenes/items/base_item.tscn" id="1_base"]
+[node name="WornGloves" instance=ExtResource("1_base")]
+item_id = "worn_gloves"
+display_name = "Поношенные перчатки"
+short_name = "ПЕРЧАТКИ"
+description = "Без бонусов на начальном уровне. +1 к максимальному здоровью за уровень."
+equipment_slot = "hands"
+set_id = "worn"
+upgrade_bonuses = {"max_health": 1.0}

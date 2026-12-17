@@ -1,0 +1,10 @@
+[gd_scene load_steps=2 format=3]
+[ext_resource type="PackedScene" path="res://scenes/items/base_item.tscn" id="1_base"]
+[node name="RustyDagger" instance=ExtResource("1_base")]
+item_id = "rusty_dagger"
+display_name = "Ржавый кинжал"
+short_name = "КИНЖАЛ"
+equipment_slot = "active_attack"
+set_id = "worn"
+active_attack_damage_bonus = 1.0
+upgrade_bonuses = {"active_attack_damage": 1.0}

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="64" height="16">
+ <rect width="64" height="16" fill="#323645"/>
+ <defs>
+  <g id="slab">
+   <path fill="#414658" d="M1 0H14V1H15V14H14V15H1V14H0V1H1Z"/>
+   <path fill="#50576a" d="M1 1H14V12H13V14H2V13H1Z"/>
+   <path fill="#626b7c" d="M1 0H9V1H2V2H1V6H0V1H1ZM11 0H13V1H11Z"/>
+   <path fill="#484f62" d="M1 9H2V11H5V12H10V13H13V14H2V13H1Z"/>
+  </g>
+ </defs>
+ <use xlink:href="#slab"/>
+ <use x="16" xlink:href="#slab"/>
+ <use x="32" xlink:href="#slab"/>
+ <use x="48" xlink:href="#slab"/>
+ <path fill="#60687a" d="M4 4h2v1H4zM20 10h2v1h-2zM26 5h1v1h-1zM39 6h2v1h-2zM56 11h3v1h-3zM52 4h1v1h-1z"/>
+ <path fill="#3c4355" d="M20 9h2v1h-2zM23 8h1v1h-1zM26 4h1v1h-1zM34 2h1v1h1v1h2v1h3v1h-4V5h-2V4h-1ZM37 6h1v2h-1ZM56 9h2v1h1v1h-3zM59 8h1v1h-1zM52 3h1v1h-1z"/>
+</svg>

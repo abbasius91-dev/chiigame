@@ -22,6 +22,7 @@ static func get_modifier_scenes() -> Dictionary:
 		_modifier_scenes[modifier_id] = scene
 		_modifier_info[modifier_id] = {
 			"name": String(modifier.get("display_name")),
+			"description": String(modifier.get("description")),
 			"minimum_rarity": String(modifier.get("minimum_rarity")),
 		}
 		modifier.free()

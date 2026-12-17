@@ -9,5 +9,6 @@ display_name = "Короткий меч дуэлянта"
 short_name = "МЕЧ ДУЭЛЯНТА"
 rarity_id = "rare"
 equipment_slot = "auto_attack"
+can_auto_attack = true
 auto_attack_damage_bonus = 5.0
 set_id = "duelist"

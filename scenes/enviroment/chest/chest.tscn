@@ -1,0 +1,55 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/enviroment/chest/chest.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/environment/chest.png" id="2_texture"]
+
+[sub_resource type="CircleShape2D" id="Range"]
+radius = 82.0
+
+[sub_resource type="RectangleShape2D" id="BodyShape"]
+size = Vector2(66, 44)
+
+[sub_resource type="CanvasItemMaterial" id="PromptMaterial"]
+light_mode = 1
+
+[node name="Chest" type="Area2D" groups=["unopened_chests"]]
+collision_layer = 0
+script = ExtResource("1_script")
+
+[node name="Trigger" type="CollisionShape2D" parent="."]
+shape = SubResource("Range")
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture_filter = 1
+position = Vector2(0, -10)
+scale = Vector2(3, 3)
+texture = ExtResource("2_texture")
+hframes = 2
+vframes = 4
+
+[node name="Body" type="StaticBody2D" parent="."]
+collision_layer = 2
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Body"]
+shape = SubResource("BodyShape")
+
+[node name="InteractionPrompt" type="Label" parent="."]
+visible = false
+z_index = 20
+material = SubResource("PromptMaterial")
+offset_left = -80.0
+offset_top = -72.0
+offset_right = 80.0
+offset_bottom = -48.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.88, 0.42, 1)
+theme_override_colors/font_shadow_color = Color(0.03, 0.03, 0.03, 1)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
+theme_override_font_sizes/font_size = 17
+text = "K — ОТКРЫТЬ"
+horizontal_alignment = 1
+
+[connection signal="body_entered" from="." to="." method="_on_body_entered"]
+[connection signal="body_exited" from="." to="." method="_on_body_exited"]
