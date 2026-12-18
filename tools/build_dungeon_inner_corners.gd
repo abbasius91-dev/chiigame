@@ -2,7 +2,7 @@ extends SceneTree
 ## Extract the approved corner artwork into a four-column, two-row atlas.
 ## Run with --extract, import the PNG in Godot, then run without --extract.
 
-const DIR := "res://assets/tilesets/dungeon/v2_sample/"
+const DIR := "res://assets/biomes/dungeon/tilesets/prison/v2_sample/"
 const LAYOUT := "res://scenes/rooms/types/start_room/start_room_layout.tscn"
 
 func _initialize() -> void:

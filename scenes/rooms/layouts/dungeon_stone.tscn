@@ -1,6 +1,6 @@
 [gd_scene format=4]
 
-[ext_resource type="TileSet" path="res://assets/tilesets/dungeon/v2_sample/stone_sample.tres" id="1_cwdoc"]
+[ext_resource type="TileSet" path="res://assets/biomes/dungeon/tilesets/prison/v2_sample/stone_sample.tres" id="1_cwdoc"]
 
 [node name="DungeonStone" type="Node2D" unique_id=392113573]
 show_behind_parent = true

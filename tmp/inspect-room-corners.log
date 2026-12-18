@@ -1,0 +1,24 @@
+Godot Engine v4.7.2.stable.steam.ed1daf0bf - https://godotengine.org
+
+res://scenes/rooms/types/start_room/start_room.tscn
+(-6, 11) atlas=(0, 7) flags=4096
+(-6, 12) atlas=(0, 0) flags=12288
+(-6, 13) atlas=(0, 1) flags=12288
+(-7, 12) atlas=(1, 1) flags=8192
+(-7, 13) atlas=(1, 0) flags=8192
+(18, 13) atlas=(0, 3) flags=4096
+(18, 14) atlas=(0, 1) flags=12288
+(18, 15) atlas=(0, 0) flags=12288
+(17, 14) atlas=(4, 1) flags=8192
+(17, 15) atlas=(4, 0) flags=8192
+res://scenes/rooms/types/start_room/start_room_layout.tscn
+(-6, 11) atlas=(0, 7) flags=4096
+(-6, 12) atlas=(0, 1) flags=12288
+(-6, 13) atlas=(0, 0) flags=12288
+(-7, 12) atlas=(1, 1) flags=8192
+(-7, 13) atlas=(1, 0) flags=8192
+(18, 13) atlas=(0, 3) flags=4096
+(18, 14) atlas=(0, 1) flags=12288
+(18, 15) atlas=(0, 0) flags=12288
+(17, 14) atlas=(4, 1) flags=8192
+(17, 15) atlas=(4, 0) flags=8192

@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Texture2D" path="res://assets/tilesets/dungeon/kennel.png" id="house"]
+[ext_resource type="Texture2D" path="res://assets/biomes/dungeon/props/kennel.png" id="house"]
 
 [sub_resource type="RectangleShape2D" id="Footprint"]
 size = Vector2(110, 60)

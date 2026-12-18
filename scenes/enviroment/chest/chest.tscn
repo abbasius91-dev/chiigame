@@ -12,7 +12,7 @@ size = Vector2(66, 44)
 [sub_resource type="CanvasItemMaterial" id="PromptMaterial"]
 light_mode = 1
 
-[node name="Chest" type="Area2D" groups=["unopened_chests"]]
+[node name="Chest" type="Area2D" groups=["chests", "unopened_chests"]]
 collision_layer = 0
 script = ExtResource("1_script")
 

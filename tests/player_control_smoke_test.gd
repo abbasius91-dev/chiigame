@@ -14,6 +14,7 @@ func _run() -> void:
 	for enemy in get_nodes_in_group("enemies"):
 		enemy.set_physics_process(false)
 	var hud: HBoxContainer = game.get_node("HUD/ActiveEffects/Effects")
+	_check_damage_colors(game, player)
 	player.active_consumable_effects["speed_potion"] = true
 	player.apply_damage_over_time("poison", 1.0, 10.0, 10.0)
 	player.apply_slow(0.5, 2.0)
@@ -59,3 +60,24 @@ func _run() -> void:
 	assert(player.movement_lock_time == 0.0 and player.dash_time_left > 0.0, "Dash must escape an actual net")
 	print("PLAYER_CONTROL_SMOKE_TEST_OK: HUD, dash cleanse, cooldown, immunity, expiry and net impact")
 	quit()
+
+
+func _check_damage_colors(game: Node, hero: Player) -> void:
+	var bar := game.get_node("HUD/PlayerHealth/HealthBar") as ProgressBar
+	var fill := bar.get_theme_stylebox("fill")
+	var sprite := hero.get_node("CharacterSprite/Sprite") as AnimatedSprite2D
+	hero.take_damage(0.0)
+	assert(sprite.material == null and bar.get_theme_stylebox("fill") == fill)
+	hero.take_damage(1.0)
+	assert(sprite.material.get_shader_parameter("flash_color") == Color.WHITE)
+	assert(bar.get_theme_stylebox("fill").bg_color == Color("ff3030"))
+	for kind in ["fire", "poison"]:
+		hero.apply_damage_over_time(kind, 1.0, 1.0, 1.0)
+		hero._update_damage_over_time(1.0)
+		var expected := Color("ff2420") if kind == "fire" else Color("48ff51")
+		assert(sprite.material.get_shader_parameter("flash_color") == expected)
+		assert(bar.get_theme_stylebox("fill").bg_color == Color("ff3030"))
+		hero.damage_feedback._process(DamageFeedback.FLASH_DURATION)
+		assert(sprite.material == null and bar.get_theme_stylebox("fill") == fill)
+	hero.heal(3.0)
+	assert(sprite.material == null and bar.get_theme_stylebox("fill") == fill)

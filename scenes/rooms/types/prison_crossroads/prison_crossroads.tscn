@@ -1,0 +1,177 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/rooms/base_room.tscn" id="base"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/types/prison_crossroads/prison_crossroads_layout.tscn" id="layout"]
+[ext_resource type="PackedScene" path="res://scenes/enviroment/room_exit/room_exit.tscn" id="exit"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/components/enemy_spawn_point/enemy_spawn_point.tscn" id="spawn"]
+[ext_resource type="PackedScene" path="res://scenes/props/torch.tscn" id="torch"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/types/skeleton_spearman/skeleton_spearman.tscn" id="spear"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/types/skeleton_archer/skeleton_archer.tscn" id="archer"]
+[ext_resource type="PackedScene" path="res://scenes/enviroment/brazier/brazier.tscn" id="fire"]
+
+[node name="PrisonCrossroads" instance=ExtResource("base")]
+room_width = 40
+room_height = 36
+player_spawn_position = Vector2(0, 992)
+enemy_pack_count = 2
+metadata/display_name = "Тюремный перекрёсток"
+
+[node name="LocationOutline" type="CollisionPolygon2D" parent="Boundaries"]
+build_mode = 1
+polygon = PackedVector2Array(-128, -1152, 128, -1152, 128, -512, 640, -512, 640, -128, 1280, -128, 1280, 128, 640, 128, 640, 512, 128, 512, 128, 1152, -128, 1152, -128, 512, -640, 512, -640, 128, -1280, 128, -1280, -128, -640, -128, -640, -512, -128, -512)
+
+[node name="DungeonStone" parent="." instance=ExtResource("layout")]
+
+[node name="Torch1" parent="Torches" instance=ExtResource("torch")]
+position = Vector2(-384, -564)
+base_energy = 1.8
+
+[node name="Torch2" parent="Torches" instance=ExtResource("torch")]
+position = Vector2(384, -564)
+base_energy = 1.8
+
+[node name="Torch3" parent="Torches" instance=ExtResource("torch")]
+position = Vector2(-144, -928)
+base_energy = 1.8
+
+[node name="Torch4" parent="Torches" instance=ExtResource("torch")]
+position = Vector2(144, -928)
+base_energy = 1.8
+
+[node name="Torch5" parent="Torches" instance=ExtResource("torch")]
+position = Vector2(-144, -672)
+base_energy = 1.8
+
+[node name="Torch6" parent="Torches" instance=ExtResource("torch")]
+position = Vector2(144, -672)
+base_energy = 1.8
+
+[node name="Torch7" parent="Torches" instance=ExtResource("torch")]
+position = Vector2(-144, 672)
+base_energy = 1.8
+
+[node name="Torch8" parent="Torches" instance=ExtResource("torch")]
+position = Vector2(144, 672)
+base_energy = 1.8
+
+[node name="Torch9" parent="Torches" instance=ExtResource("torch")]
+position = Vector2(-144, 928)
+base_energy = 1.8
+
+[node name="Torch10" parent="Torches" instance=ExtResource("torch")]
+position = Vector2(144, 928)
+base_energy = 1.8
+
+[node name="Torch11" parent="Torches" instance=ExtResource("torch")]
+position = Vector2(-832, -180)
+base_energy = 1.8
+
+[node name="Torch12" parent="Torches" instance=ExtResource("torch")]
+position = Vector2(832, -180)
+base_energy = 1.8
+
+[node name="Torch13" parent="Torches" instance=ExtResource("torch")]
+position = Vector2(-1120, -180)
+base_energy = 1.8
+
+[node name="Torch14" parent="Torches" instance=ExtResource("torch")]
+position = Vector2(1120, -180)
+base_energy = 1.8
+
+[node name="Torch15" parent="Torches" instance=ExtResource("torch")]
+position = Vector2(-656, 288)
+base_energy = 1.8
+
+[node name="Torch16" parent="Torches" instance=ExtResource("torch")]
+position = Vector2(656, 288)
+base_energy = 1.8
+
+[node name="Spawn1" parent="SpawnPoints" instance=ExtResource("spawn")]
+position = Vector2(-320, -240)
+spawn_spacing = 80.0
+
+[node name="Spawn2" parent="SpawnPoints" instance=ExtResource("spawn")]
+position = Vector2(320, -240)
+spawn_spacing = 80.0
+
+[node name="Spawn3" parent="SpawnPoints" instance=ExtResource("spawn")]
+position = Vector2(-160, 0)
+spawn_spacing = 80.0
+
+[node name="Spawn4" parent="SpawnPoints" instance=ExtResource("spawn")]
+position = Vector2(160, 0)
+spawn_spacing = 80.0
+
+[node name="Spawn5" parent="SpawnPoints" instance=ExtResource("spawn")]
+position = Vector2(-352, 224)
+spawn_spacing = 80.0
+
+[node name="Spawn6" parent="SpawnPoints" instance=ExtResource("spawn")]
+position = Vector2(352, 224)
+spawn_spacing = 80.0
+
+[node name="Spawn7" parent="SpawnPoints" instance=ExtResource("spawn")]
+position = Vector2(-124, 264)
+spawn_spacing = 80.0
+
+[node name="Spawn8" parent="SpawnPoints" instance=ExtResource("spawn")]
+position = Vector2(124, 264)
+spawn_spacing = 80.0
+
+[node name="Spawn9" parent="SpawnPoints" instance=ExtResource("spawn")]
+position = Vector2(-124, -280)
+spawn_spacing = 80.0
+
+[node name="Spawn10" parent="SpawnPoints" instance=ExtResource("spawn")]
+position = Vector2(124, -280)
+spawn_spacing = 80.0
+
+[node name="NorthExit" parent="Exits" instance=ExtResource("exit")]
+position = Vector2(0, -1152)
+
+[node name="EastExit" parent="Exits" instance=ExtResource("exit")]
+position = Vector2(1280, 0)
+
+[node name="SouthExit" parent="Exits" instance=ExtResource("exit")]
+position = Vector2(0, 1152)
+
+[node name="WestExit" parent="Exits" instance=ExtResource("exit")]
+position = Vector2(-1280, 0)
+
+[node name="NorthGuard" parent="RoomEnemies" instance=ExtResource("spear")]
+position = Vector2(0, -512)
+
+[node name="EastGuard" parent="RoomEnemies" instance=ExtResource("spear")]
+position = Vector2(640, 0)
+
+[node name="SouthGuard" parent="RoomEnemies" instance=ExtResource("spear")]
+position = Vector2(0, 512)
+
+[node name="WestGuard" parent="RoomEnemies" instance=ExtResource("spear")]
+position = Vector2(-640, 0)
+
+[node name="Archer1" parent="RoomEnemies" instance=ExtResource("archer")]
+position = Vector2(-528, -304)
+
+[node name="Archer2" parent="RoomEnemies" instance=ExtResource("archer")]
+position = Vector2(528, -304)
+
+[node name="ChestSpawnPoint1" type="Marker2D" parent="ChestSpawnPoints"]
+position = Vector2(-496, 384)
+
+[node name="ChestSpawnPoint2" type="Marker2D" parent="ChestSpawnPoints"]
+position = Vector2(496, 384)
+
+[node name="Environment" type="Node2D" parent="."]
+
+[node name="Brazier1" parent="Environment" instance=ExtResource("fire")]
+position = Vector2(-208, 432)
+
+[node name="Brazier2" parent="Environment" instance=ExtResource("fire")]
+position = Vector2(208, 432)
+
+[node name="Brazier3" parent="Environment" instance=ExtResource("fire")]
+position = Vector2(-208, -432)
+
+[node name="Brazier4" parent="Environment" instance=ExtResource("fire")]
+position = Vector2(208, -432)

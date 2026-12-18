@@ -1,8 +1,8 @@
 [gd_scene format=4]
 
-[ext_resource type="TileSet" path="res://assets/tilesets/dungeon/prison_walls.tres" id="1_55d0c"]
+[ext_resource type="TileSet" path="res://assets/biomes/dungeon/tilesets/prison/prison_walls.tres" id="1_55d0c"]
 
-[ext_resource type="TileSet" path="res://assets/tilesets/dungeon/prison_floor.tres" id="2_floor"]
+[ext_resource type="TileSet" path="res://assets/biomes/dungeon/tilesets/prison/prison_floor.tres" id="2_floor"]
 
 [node name="DungeonStone" type="Node2D" unique_id=1122426892]
 show_behind_parent = true

@@ -6,6 +6,6 @@
 item_id = "soul_stone"
 display_name = "Камень душ"
 short_name = "КАМЕНЬ ДУШ"
-description = "Наденьте полный сет и улучшите каждую часть до +5. Нажмите на камень, чтобы поглотить сет. Перетащите заряженный камень на снаряжение. Один камень на предмет."
-item_type = "upgrade_material"
+description = "Материал для крафта."
+item_type = "crafting_material"
 rarity_id = "rare"

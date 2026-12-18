@@ -1,7 +1,7 @@
 extends Node2D
 ## Continuous orbit; swept blade contact prevents misses during fast movement.
 
-const ItemIcons := preload("res://scenes/ui/item_icons.gd")
+const ItemIcons := preload("res://scenes/ui/components/item_icons/item_icons.gd")
 const SWORD_LENGTH := 76.0
 const BLADE_HALF_WIDTH := 4.0
 

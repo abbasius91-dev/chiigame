@@ -1,6 +1,6 @@
 extends SceneTree
 ## Offline pixel atlas builder. Run after importing prison_floor.svg.
-const DIR := "res://assets/tilesets/dungeon/"
+const DIR := "res://assets/biomes/dungeon/tilesets/prison/"
 const CELL := 16
 const INK := Color("161725")
 const CAP := Color("303346")

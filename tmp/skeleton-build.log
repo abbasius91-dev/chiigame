@@ -1,0 +1,12 @@
+Godot Engine v4.7.2.stable.steam.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+ERROR: No loader found for resource: res://assets/characters/enemies/skeleton_archer/skeleton_archer_atlas_v1.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _initialize (res://tools/build_skeleton_archer_frames.gd:6)
+SCRIPT ERROR: Cannot call method 'get_image' on a null value.
+   at: _initialize (res://tools/build_skeleton_archer_frames.gd:7)
+   GDScript backtrace (most recent call first):
+       [0] _initialize (res://tools/build_skeleton_archer_frames.gd:7)

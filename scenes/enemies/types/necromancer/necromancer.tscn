@@ -1,12 +1,41 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/enemies/catalog_enemy.tscn" id="1_base"]
+[ext_resource type="Script" path="res://scenes/enemies/types/necromancer/necromancer.gd" id="script"]
+[ext_resource type="SpriteFrames" path="res://assets/characters/enemies/necromancer/frames.tres" id="frames"]
+[ext_resource type="Script" path="res://scenes/enemies/enemy_loot_entry.gd" id="loot_entry"]
+[ext_resource type="PackedScene" path="res://scenes/items/rare/soul_stone.tscn" id="stone"]
+[ext_resource type="Resource" path="res://scenes/enemies/components/loot/healing_potion.tres" id="potion_drop"]
+[ext_resource type="Resource" path="res://scenes/enemies/components/loot/sharpening_stone.tres" id="sharpening_drop"]
+
+[sub_resource type="Resource" id="SoulStoneDrop"]
+script = ExtResource("loot_entry")
+item = ExtResource("stone")
+chance = 2.0
 
 [node name="Necromancer" instance=ExtResource("1_base")]
+script = ExtResource("script")
 enemy_id = "necromancer"
 enemy_display_name = "Некромант"
+loot_items = Array[ExtResource("loot_entry")]([SubResource("SoulStoneDrop"), ExtResource("potion_drop"), ExtResource("sharpening_drop")])
 max_health = 90.0
 attack_damage = 1.5
 move_speed = 38.0
 attack_radius = 210.0
 behavior = "necromancer"
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
+scale = Vector2(2, 2)
+offset = Vector2(2, -8)
+sprite_frames = ExtResource("frames")
+animation = &"idle"
+autoplay = "idle"
+
+[node name="HealthBar" parent="." index="1"]
+offset_top = -49.0
+offset_bottom = -42.0
+
+[node name="NameLabel" parent="." index="2"]
+offset_top = -70.0
+offset_bottom = -50.0

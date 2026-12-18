@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/interaction/types/crafting/crafting.gd" id="script"]
+[ext_resource type="StyleBoxTexture" path="res://scenes/ui/components/inventory/frame.tres" id="frame"]
+
+[node name="Crafting" type="PanelContainer"]
+custom_minimum_size = Vector2(700, 590)
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 2.0
+theme_override_styles/panel = ExtResource("frame")
+script = ExtResource("script")
+
+[node name="Board" type="Control" parent="."]
+layout_mode = 2
+
+[node name="Center" type="Control" parent="Board"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5

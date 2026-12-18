@@ -1,0 +1,6 @@
+Godot Engine v4.7.2.stable.steam.ed1daf0bf - https://godotengine.org
+
+SCRIPT ERROR: Invalid call. Nonexistent 'String' constructor.
+   at: _run_test (res://tests/attack_roles_smoke_test.gd:16)
+   GDScript backtrace (most recent call first):
+       [0] _run_test (res://tests/attack_roles_smoke_test.gd:16)

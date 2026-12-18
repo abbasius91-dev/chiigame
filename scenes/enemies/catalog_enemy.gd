@@ -1,15 +1,11 @@
 class_name CatalogEnemy
 extends "res://scenes/enemies/types/orc/orc.gd"
 
-const ORC_SCENE := preload("res://scenes/enemies/types/orc/orc.tscn")
 const PROJECTILE_SCENE := preload("res://scenes/enemies/effects/enemy_projectile.tscn")
 const POISON_CLOUD_SCENE := preload("res://scenes/enemies/effects/poison_cloud.tscn")
 
-@export var enemy_id := "orc"
 @export var behavior := "melee"
 @export var damage_taken_multiplier := 1.0
-var special_cooldown_left := 0.0
-var summoned_orcs: Array[Node2D] = []
 var hound_dash_left := 0.0
 var executioner_windup_left := 0.0
 
@@ -101,7 +97,6 @@ func _add_torch_light() -> void:
 
 
 func _process_special_ranged(delta: float) -> void:
-	special_cooldown_left = maxf(0.0, special_cooldown_left - delta)
 	if is_dead or not is_instance_valid(player):
 		return
 	var distance := distance_to_player()
@@ -112,11 +107,6 @@ func _process_special_ranged(delta: float) -> void:
 	if distance > attack_radius * 0.75:
 		velocity = global_position.direction_to(get_formation_target(attack_radius * 0.7)) * move_speed * received_slow_multiplier
 		move_and_slide()
-	if behavior == "necromancer":
-		_cleanup_summons()
-		if special_cooldown_left <= 0.0 and summoned_orcs.size() < 4:
-			special_cooldown_left = 5.0
-			_summon_orc()
 	if attack_cooldown_left <= 0.0 and distance <= attack_radius:
 		attack_cooldown_left = attack_cooldown
 		_shoot_projectile(behavior == "jailer")
@@ -132,33 +122,6 @@ func _shoot_projectile(is_net: bool) -> void:
 	host.add_child(projectile)
 	projectile.global_position = _projectile_origin()
 	projectile.call("launch", player, 0.0 if is_net else attack_damage, is_net)
-
-
-func _summon_orc() -> void:
-	var orc := ORC_SCENE.instantiate() as Node2D
-	get_parent().add_child(orc)
-	orc.global_position = global_position + Vector2(randf_range(-45.0, 45.0), randf_range(-24.0, 24.0))
-	summoned_orcs.append(orc)
-	var room := _find_room()
-	if room != null and room.has_method("register_enemy"):
-		room.call("register_enemy", orc)
-
-
-func _cleanup_summons() -> void:
-	var alive: Array[Node2D] = []
-	for orc: Node2D in summoned_orcs:
-		if is_instance_valid(orc) and not bool(orc.get("is_dead")):
-			alive.append(orc)
-	summoned_orcs = alive
-
-
-func _find_room() -> Node:
-	var node: Node = self
-	while node != null:
-		if node.has_method("register_enemy"):
-			return node
-		node = node.get_parent()
-	return null
 
 
 func take_damage(amount: float, direct_hit := true) -> void:

@@ -1,0 +1,55 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/types/necromancer/necromancer.tscn" id="base"]
+[ext_resource type="Script" path="res://scenes/enemies/enemy_loot_entry.gd" id="loot_entry"]
+[ext_resource type="PackedScene" path="res://scenes/items/rare/soul_stone.tscn" id="stone"]
+[ext_resource type="Resource" path="res://scenes/enemies/components/loot/healing_potion.tres" id="potion_drop"]
+[ext_resource type="Resource" path="res://scenes/enemies/components/loot/sharpening_stone.tres" id="sharpening_drop"]
+
+[ext_resource type="PackedScene" path="res://scenes/items/epic/necromancer_key.tscn" id="key"]
+
+[sub_resource type="Resource" id="SoulStoneDrop"]
+script = ExtResource("loot_entry")
+item = ExtResource("stone")
+chance = 20.0
+
+[sub_resource type="Resource" id="KeyDrop"]
+script = ExtResource("loot_entry")
+item = ExtResource("key")
+chance = 100.0
+
+[node name="ElderNecromancer" instance=ExtResource("base")]
+additional_loot_items = Array[ExtResource("loot_entry")]([SubResource("KeyDrop")])
+enemy_id = "elder_necromancer"
+enemy_display_name = "Старший некромант"
+loot_items = Array[ExtResource("loot_entry")]([SubResource("SoulStoneDrop"), ExtResource("potion_drop"), ExtResource("sharpening_drop")])
+gold_drop_chance = 100.0
+gold_min = 10
+gold_max = 100
+max_health = 180.0
+attack_damage = 3.0
+move_speed = 76.0
+roam_speed = 64.0
+attack_radius = 420.0
+detection_radius = 720.0
+visibility_fade_start = 680.0
+visibility_fade_end = 960.0
+summons_per_cast = 2
+
+[node name="Sprite" parent="." index="4"]
+scale = Vector2(4, 4)
+
+[node name="CollisionShape2D" parent="." index="0"]
+scale = Vector2(2, 2)
+
+[node name="HealthBar" parent="." index="1"]
+offset_left = -48.0
+offset_right = 48.0
+offset_top = -89.0
+offset_bottom = -82.0
+
+[node name="NameLabel" parent="." index="2"]
+offset_left = -100.0
+offset_right = 100.0
+offset_top = -110.0
+offset_bottom = -90.0

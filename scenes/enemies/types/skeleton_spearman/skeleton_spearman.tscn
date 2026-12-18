@@ -1,11 +1,27 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/enemies/catalog_enemy.tscn" id="1_base"]
+[ext_resource type="SpriteFrames" path="res://assets/characters/enemies/skeleton_spearman/frames.tres" id="frames"]
 
 [node name="SkeletonSpearman" instance=ExtResource("1_base")]
 enemy_id = "skeleton_spearman"
 enemy_display_name = "Скелет-копейщик"
-max_health = 50.0
-attack_damage = 2.5
-move_speed = 58.0
+attack_damage = 3.0
 attack_radius = 78.0
+
+[node name="OrcSprite" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
+position = Vector2(0, 4)
+scale = Vector2(3, 3)
+sprite_frames = ExtResource("frames")
+animation = &"idle"
+autoplay = "idle"
+offset = Vector2(0, -6)
+
+[node name="HealthBar" parent="." index="1"]
+offset_top = -63.0
+offset_bottom = -56.0
+
+[node name="NameLabel" parent="." index="2"]
+offset_top = -84.0
+offset_bottom = -64.0

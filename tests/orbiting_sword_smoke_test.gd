@@ -11,7 +11,7 @@ func _run() -> void:
 	player.set_physics_process(false)
 	var sword = player.get_node("OrbitingSword")
 	sword.set_physics_process(false)
-	var icons := preload("res://scenes/ui/item_icons.gd")
+	var icons := preload("res://scenes/ui/components/item_icons/item_icons.gd")
 	assert(sword.sprite.texture.region == icons.get_icon("rusty_sword").region)
 	var enemy = load("res://scenes/enemies/base_enemy.tscn").instantiate()
 	enemy.max_health = 1000.0

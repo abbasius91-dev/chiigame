@@ -1,4 +1,4 @@
-[gd_scene load_steps=40 format=3]
+[gd_scene load_steps=42 format=3]
 
 [ext_resource type="Script" path="res://scenes/player/soldier_visual.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://assets/characters/player/soldier/Soldier_Idle.png" id="Idle"]
@@ -7,6 +7,8 @@
 
 [ext_resource type="Texture2D" path="res://assets/characters/player/soldier/Soldier_Attack01.png" id="Sword"]
 [ext_resource type="Texture2D" path="res://assets/characters/player/soldier/Soldier_Attack03.png" id="Bow"]
+[ext_resource type="Texture2D" path="res://assets/characters/player/soldier/head.png" id="Head"]
+[ext_resource type="Texture2D" path="res://assets/characters/player/soldier/chest.png" id="Chest"]
 
 [sub_resource type="AtlasTexture" id="Sword0"]
 atlas = ExtResource("Sword")
@@ -182,3 +184,21 @@ sprite_frames = SubResource("Frames")
 animation = &"idle"
 autoplay = "idle"
 offset = Vector2(0, -6)
+
+[node name="Chest" type="Sprite2D" parent="Sprite"]
+use_parent_material = true
+show_behind_parent = true
+position = Vector2(0, -6)
+texture = ExtResource("Chest")
+hframes = 33
+vframes = 10
+frame = 33
+
+[node name="Head" type="Sprite2D" parent="Sprite"]
+use_parent_material = true
+show_behind_parent = true
+position = Vector2(0, -6)
+texture = ExtResource("Head")
+hframes = 33
+vframes = 8
+frame = 33

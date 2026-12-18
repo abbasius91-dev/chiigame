@@ -13,8 +13,10 @@ func _run_test() -> void:
 	var equipment: Dictionary = player.get("equipment")
 	assert(equipment.has("auto_attack"), "The inventory must expose an auto attack slot")
 	assert(equipment.has("active_attack"), "The inventory must expose an active attack slot")
-	assert(String(equipment["auto_attack"]).is_empty(), "The auto attack slot must start empty")
-	assert(String(equipment["active_attack"]).is_empty(), "The active attack slot must start empty")
+	assert(equipment["auto_attack"].id == "rusty_sword")
+	assert(equipment["active_attack"].id == "rusty_dagger")
+	assert(player.call("unequip_to_backpack_slot", "active_attack", ItemDatabase.BACKPACK_CAPACITY - 1))
+	assert(String(equipment["active_attack"]).is_empty(), "The active attack slot must be empty after removing the dagger")
 	assert(not bool(player.call("_active_attack_uses_projectile")), "An empty active attack slot must use contact mode")
 
 	var sword: Node2D = player.get_node("OrbitingSword")
@@ -59,4 +61,5 @@ func _run_test() -> void:
 	player.call("_perform_attack", attack_radius, 1.0, Color.WHITE, 0.1)
 	assert(float(enemy.get("current_health")) < health_before_contact, "A melee attack that overlaps an enemy hitbox must deal damage")
 	await process_frame
+	print("ATTACK_ROLES_OK")
 	quit(0)

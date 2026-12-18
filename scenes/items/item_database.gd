@@ -1,7 +1,9 @@
 class_name ItemDatabase
 extends RefCounted
 
+const GOLD_REWARD_ID := "gold_reward"
 const BACKPACK_CAPACITY := 20
+const MATERIAL_STACK_LIMIT := 5
 const BACKPACK_EXPANSION_SLOTS := 20
 const BACKPACK_EXPANSION_BASE_PRICE := 100
 const MAX_UPGRADE_LEVEL := 5
@@ -10,6 +12,8 @@ const UPGRADE_TOOLS_PRICE := 100
 const EQUIPPED_ITEM_HEALTH_BONUS := 5.0
 
 static var _item_scenes: Dictionary = {}
+static var _quest_ids: Array[String] = []
+static var _material_ids: Array[String] = []
 
 
 static func get_item_scenes() -> Dictionary:
@@ -25,6 +29,10 @@ static func get_item_scenes() -> Dictionary:
 				continue
 			var definition := scene.instantiate()
 			var item_id := String(definition.get("item_id"))
+			if definition.item_type == "quest":
+				_quest_ids.append(item_id)
+			elif definition.item_type == "crafting_material" and definition.rarity_id == "common":
+				_material_ids.append(item_id)
 			definition.free()
 			if item_id.is_empty():
 				continue
@@ -100,7 +108,7 @@ const EFFECT_DESCRIPTIONS := {
 	"dash_cooldown": "-%s с к перезарядке рывка до конца следующей комнаты",
 	"temporary_health": "+%s к максимальному и текущему здоровью до конца следующей комнаты",
 	"vision_radius": "+%s к радиусу обзора до конца следующей комнаты",
-	"all_melee": "+%s к урону автоатаки и контактной активной атаки до конца следующей комнаты",
+	"all_attack_damage_percent": "+%s%% к урону всех атак до зачистки комнаты",
 	"double_dagger": "Следующий снаряд активной атаки выпускается дважды",
 	"dagger_poison": "Снаряды активной атаки отравляют врагов до конца следующей комнаты",
 	"auto_fire": "Автоатаки поджигают врагов до конца следующей комнаты",
@@ -232,25 +240,6 @@ static func _format_number(value: float) -> String:
 	return str(roundi(value)) if is_equal_approx(value, float(roundi(value))) else ("%.2f" % value).rstrip("0").rstrip(".")
 
 
-static func absorbable_sets(equipment: Dictionary) -> Dictionary:
-	var groups := {}
-	var incomplete := {}
-	for slot: String in equipment:
-		var piece: Variant = equipment[slot]
-		if not piece is Dictionary:
-			continue
-		var set_id := String(get_item(piece.get("id", "")).get("set_id", ""))
-		if not SET_DEFINITIONS.has(set_id):
-			continue
-		if piece.get("upgrade", 0) != MAX_UPGRADE_LEVEL:
-			incomplete[set_id] = true
-		groups.get_or_add(set_id, []).append(slot)
-	for set_id: String in groups.keys():
-		if incomplete.has(set_id) or groups[set_id].size() < SET_DEFINITIONS[set_id].full_count:
-			groups.erase(set_id)
-	return groups
-
-
 static func can_enchant(target: Variant) -> bool:
 	return target is Dictionary and not target.has("souls") and get_item(target.get("id", "")).get("type") == "equipment"
 
@@ -260,13 +249,66 @@ static func can_upgrade(item_id: String, level: int) -> bool:
 	return item.get("type") == "equipment" and level < MAX_UPGRADE_LEVEL and not item["upgrade_bonuses"].is_empty()
 
 
+static func is_quest_item(item_id: String) -> bool:
+	get_item_scenes()
+	return item_id in _quest_ids
+
+
+static func is_stackable(item_id: String) -> bool:
+	get_item_scenes()
+	return item_id in _material_ids
+
+
+static func find_space(slots: Array[Dictionary], id: String) -> int:
+	if is_stackable(id):
+		for i in slots.size():
+			if slots[i].get("id") == id and slots[i].get("count", 1) < MATERIAL_STACK_LIMIT:
+				return i
+	return slots.find({})
+
+
+static func take_one(slots: Array[Dictionary], index: int) -> Dictionary:
+	var unit := slots[index].duplicate()
+	var left := int(unit.get("count", 1)) - 1
+	unit.erase("count")
+	slots[index] = unit.duplicate() if left > 0 else {}
+	if left > 1:
+		slots[index]["count"] = left
+	return unit
+
+
+static func can_move_one(source: Dictionary, target: Dictionary) -> bool:
+	if source.is_empty():
+		return false
+	if target.is_empty():
+		return true
+	if source.id == target.id and is_stackable(source.id):
+		return target.get("count", 1) < MATERIAL_STACK_LIMIT
+	# Swapping unlike items requires both to fit in the vacated slots.
+	return source.get("count", 1) == 1 and target.get("count", 1) == 1
+
+
+static func move_one(source: Array[Dictionary], index: int, target: Array[Dictionary], dest: int) -> bool:
+	if not can_move_one(source[index], target[dest]):
+		return false
+	var unit := take_one(source, index)
+	if target[dest].is_empty():
+		target[dest] = unit
+	elif unit.id == target[dest].id and is_stackable(unit.id):
+		target[dest]["count"] = int(target[dest].get("count", 1)) + 1
+	else:
+		source[index] = target[dest]
+		target[dest] = unit
+	return true
+
+
 static func create_reward_pools() -> Dictionary:
 	var pools := {}
 	for rarity_id: String in RARITY_IDS:
 		pools[rarity_id] = [] as Array[String]
 	for item_id: String in get_item_scenes().keys():
 		var item := get_item(item_id)
-		if item.get("set_id") == "worn":
+		if item.get("set_id") == "worn" or item.type in ["quest", "recipe"] or (item.type == "crafting_material" and item_id != "soul_stone"):
 			continue
 		var rarity_id := String(item.get("rarity", "common"))
 		var pool: Array[String] = pools[rarity_id]
@@ -283,8 +325,10 @@ static func get_reward_text(item_id: String) -> String:
 static func get_sell_price(item_instance: Variant) -> int:
 	var item_id := String(item_instance.get("id", "")) if item_instance is Dictionary else String(item_instance)
 	var item := get_item(item_id)
-	if item.is_empty():
+	if item.is_empty() or item.type == "quest":
 		return 0
+	if is_stackable(item_id):
+		return 2
 	if item.get("set_id") == "worn":
 		return 1
 	var rarity_level := RARITY_IDS.find(String(item.get("rarity", "common")))

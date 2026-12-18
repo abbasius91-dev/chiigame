@@ -1,6 +1,8 @@
 class_name DamageFeedback
 extends Node
 
+signal flash_changed(color: Color)
+
 const FLASH_DURATION := 0.16
 const FLOAT_DURATION := 0.75
 const FLOAT_DISTANCE := 34.0
@@ -14,11 +16,12 @@ func _ready() -> void:
 	set_process(false)
 
 
-func play(amount: float) -> void:
+func play(amount: float, color := Color(1.0, 0.18, 0.18)) -> void:
 	if amount <= 0.0 or not is_instance_valid(target):
 		return
 	flash_time_left = FLASH_DURATION
-	target.self_modulate = Color(1.0, 0.18, 0.18, 1.0)
+	target.self_modulate = color
+	flash_changed.emit(color)
 	set_process(true)
 	_spawn_damage_number(amount)
 
@@ -29,6 +32,7 @@ func _process(delta: float) -> void:
 		return
 	if is_instance_valid(target):
 		target.self_modulate = Color.WHITE
+	flash_changed.emit(Color.TRANSPARENT)
 	set_process(false)
 
 

@@ -1,6 +1,6 @@
 [gd_scene format=4]
 
-[ext_resource type="Texture2D" path="res://assets/tilesets/dungeon/v2_sample/stone_patch.png" id="1_3x6w3"]
+[ext_resource type="Texture2D" path="res://assets/biomes/dungeon/tilesets/prison/v2_sample/stone_patch.png" id="1_3x6w3"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_xmofp"]
 texture = ExtResource("1_3x6w3")

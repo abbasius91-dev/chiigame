@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/items/base_item.tscn" id="base"]
+
+[node name="weapon_shard" instance=ExtResource("base")]
+item_id = "weapon_shard"
+display_name = "Осколок оружия"
+short_name = "ОСКОЛОК ОРУЖИЯ"
+item_type = "crafting_material"
+description = "Для точильного камня."

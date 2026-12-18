@@ -1,6 +1,8 @@
 class_name Orc
 extends "res://scenes/enemies/base_enemy.gd"
 
+@export var enemy_id := "orc"
+
 @export_category("Orc Movement")
 @export var move_speed := 68.0
 @export var roam_speed := 32.0

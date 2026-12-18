@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/items/base_item.tscn" id="base"]
+
+[node name="beast_eye" instance=ExtResource("base")]
+item_id = "beast_eye"
+display_name = "Глаз зверя"
+short_name = "ГЛАЗ ЗВЕРЯ"
+item_type = "crafting_material"
+description = "Для эликсира света."

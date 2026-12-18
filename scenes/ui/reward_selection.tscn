@@ -1,6 +1,6 @@
-[gd_scene format=3 uid="uid://sx7e45t3bgua"]
+[gd_scene format=3 uid="uid://w7xjskvu5lhe"]
 
-[ext_resource type="Script" uid="uid://besnksad4xly0" path="res://scenes/ui/reward_selection.gd" id="1_script"]
+[ext_resource type="Script" path="res://scenes/ui/reward_selection.gd" id="1_script"]
 
 [sub_resource type="StyleBoxFlat" id="CardNormal"]
 content_margin_left = 24.0
@@ -130,10 +130,10 @@ theme_override_styles/hover = SubResource("CardHover")
 text = "НАГРАДА 2"
 autowrap_mode = 3
 
-[node name="GoldCard" type="Button" parent="Overlay/Center/Content/Cards"]
+[node name="GoldCard" type="Button" parent="Overlay/Center/Content/Cards" unique_id=68054691]
 custom_minimum_size = Vector2(384, 550)
-size_flags_horizontal = 3
 layout_mode = 2
+size_flags_horizontal = 3
 theme_override_colors/font_color = Color(1, 0.83, 0.37, 1)
 theme_override_colors/font_hover_color = Color(1, 0.93, 0.65, 1)
 theme_override_font_sizes/font_size = 22

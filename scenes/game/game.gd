@@ -1,13 +1,18 @@
 extends Node2D
 
+const LootBag := preload("res://scenes/enviroment/loot_bag/loot_bag.gd")
+const LOOT_MODULE := preload("res://scenes/ui/interaction/types/loot/loot.tscn")
 const MAIN_MENU_SCENE := "res://scenes/main_menu/main_menu.tscn"
 const ROOM_ORIGIN := Vector2(640, 350)
 const ROOM_SCENES := {
 	"dark-dangeon": preload("res://scenes/rooms/types/dark-dangeon/dark-dangeon.tscn"),
 	"kennel": preload("res://scenes/rooms/types/kennel/kennel.tscn"),
 	"fetid_sewers": preload("res://scenes/rooms/types/fetid_sewers/fetid_sewers.tscn"),
+	"crypt": preload("res://scenes/rooms/types/crypt/crypt.tscn"),
+	"prison_forge": preload("res://scenes/rooms/types/prison_forge/prison_forge.tscn"),
+	"prison_crossroads": preload("res://scenes/rooms/types/prison_crossroads/prison_crossroads.tscn"),
 }
-const ROOM_IDS: Array[String] = ["dark-dangeon", "kennel", "fetid_sewers"]
+const ROOM_IDS: Array[String] = ["dark-dangeon", "kennel", "fetid_sewers", "crypt", "prison_forge", "prison_crossroads"]
 const ItemDb := preload("res://scenes/items/item_database.gd")
 const EnemyPackDb := preload("res://scenes/enemy_packs/enemy_pack_catalog.gd")
 const ModifierDb := preload("res://scenes/modifiers/modifier_catalog.gd")
@@ -26,24 +31,37 @@ const DOOR_TO_ITEM_RARITY := {
 const ENEMY_HEALTH_GROWTH_PER_ROOM := 0.10
 const ENEMY_DAMAGE_GROWTH_PER_ROOM := 0.05
 
+var nearest_bag: LootBag
 var active_room: Node2D
+var active_room_id := "start_room"
+# Detached rooms keep their loot and opened chests, outside physics and scene groups.
+var visited_rooms: Dictionary[String, BaseRoom] = {}
+const ROOM_NAMES := {
+	"start_room": "Темница проклятого",
+	"dark-dangeon": "Тёмное подземелье",
+	"kennel": "Псарня",
+	"fetid_sewers": "Зловонная канализация",
+}
 var enemies_killed := 0
 var rooms_cleared := 0
 var current_room_number := 1
 var pending_door_offer: Dictionary = {}
+var pending_exit: RoomExit
 var random := RandomNumberGenerator.new()
 var item_reward_pools: Dictionary = {}
 var pending_gold_amount := 0
 var pending_reward_ids: Array[String] = []
 var current_room_loot_rarity_id := "common"
 
+@onready var interaction := $Interaction
 @onready var player: Player = $Player
 @onready var room_container: Node2D = $RoomContainer
 @onready var reward_selection: CanvasLayer = $RewardSelection
 @onready var room_transition: CanvasLayer = $RoomTransition
-@onready var player_health_bar: ProgressBar = $HUD/PlayerHealth/Content/HealthBar
-@onready var player_health_label: Label = $HUD/PlayerHealth/Content/HealthText
-@onready var potion_label: Label = $HUD/PlayerHealth/Content/PotionText
+@onready var player_health_bar: ProgressBar = $HUD/PlayerHealth/HealthBar
+@onready var health_fill := player_health_bar.get_theme_stylebox("fill") as StyleBoxFlat
+@onready var damage_fill := health_fill.duplicate() as StyleBoxFlat
+@onready var player_health_label: Label = $HUD/PlayerHealth/HealthBar/HealthText
 @onready var room_counter_label: Label = $HUD/RoomCounter/Label
 @onready var active_effects_container: HBoxContainer = $HUD/ActiveEffects/Effects
 @onready var ability_cooldowns: Control = $HUD/AbilityCooldowns
@@ -53,10 +71,14 @@ func _ready() -> void:
 	random.randomize()
 	item_reward_pools = ItemDb.create_reward_pools()
 	active_room = room_container.get_child(0) as Node2D
+	visited_rooms[active_room_id] = active_room
 	player.health_changed.connect(_on_player_health_changed)
-	player.inventory_changed.connect(_on_player_inventory_changed)
+	damage_fill.bg_color = Color("ff3030")
+	player.damage_feedback.flash_changed.connect(_on_damage_flash)
 	player.active_effects_changed.connect(_on_player_active_effects_changed)
 	player.died.connect(_on_player_died)
+	player.recipe_learned.connect(_on_recipe_learned)
+	room_transition.setup_crafting(player)
 	reward_selection.connect("reward_selected", _on_reward_selected)
 	room_transition.connect("continue_requested", _on_transition_continue_requested)
 	room_transition.connect("transition_cancelled", _on_transition_cancelled)
@@ -64,17 +86,25 @@ func _ready() -> void:
 	room_transition.connect("purchase_requested", _on_purchase_requested)
 	room_transition.connect("cheat_offer_changed", _on_cheat_offer_changed)
 	room_transition.connect("exit_to_main_menu_requested", _on_exit_to_main_menu_requested)
+	interaction.inventory.item_drop_requested.connect(_on_item_drop_requested)
+	interaction.inventory.purchase_requested.connect(_on_purchase_requested)
 	_connect_active_room()
 	_install_enemy_pack(active_room, EnemyPackDb.START_PACK_ID)
 	_configure_active_room_routes()
 	_on_player_health_changed(player.current_health, player.max_health)
-	_on_player_inventory_changed()
 	_update_room_counter()
 	_on_player_active_effects_changed(player.get_active_effects())
 	_update_ability_cooldowns()
 
 
+func _exit_tree() -> void:
+	for room in visited_rooms.values():
+		if is_instance_valid(room) and room.get_parent() == null:
+			room.free()
+
+
 func _process(_delta: float) -> void:
+	_update_nearest_bag()
 	_update_ability_cooldowns()
 
 
@@ -94,21 +124,20 @@ func _update_ability_cooldowns() -> void:
 
 
 func _connect_active_room() -> void:
-	$HUD/Minimap.set_room(active_room, player)
 	active_room.connect("room_cleared", _on_room_cleared)
 	active_room.connect("chest_opened", _show_reward.bind("СУНДУК ОТКРЫТ"))
 	active_room.connect("enemy_defeated", _on_enemy_defeated)
 	active_room.connect("exit_entered", _on_room_exit_entered)
 
 
+func _on_damage_flash(color: Color) -> void:
+	player_health_bar.add_theme_stylebox_override("fill", damage_fill if color.a > 0.0 else health_fill)
+
+
 func _on_player_health_changed(current_health: float, maximum_health: float) -> void:
 	player_health_bar.max_value = maximum_health
 	player_health_bar.value = current_health
 	player_health_label.text = "%d / %d" % [roundi(current_health), roundi(maximum_health)]
-
-
-func _on_player_inventory_changed() -> void:
-	potion_label.text = "Зелья лечения: %d" % player.get_item_count("healing_potion")
 
 
 func _on_player_died() -> void:
@@ -122,18 +151,74 @@ func _on_exit_to_main_menu_requested() -> void:
 
 
 func _on_transition_cancelled() -> void:
+	pending_exit = null
 	pending_door_offer.clear()
 	for room_exit: Node in active_room.call("get_room_exits"):
 		room_exit.call("reset_transition_request")
 
 
-func _on_enemy_defeated() -> void:
+func _on_enemy_defeated(bag: LootBag, enemy: Node2D) -> void:
 	enemies_killed += 1
+	if bag:
+		for item in bag.items:
+			if not item.is_empty():
+				_remove_equipment_reward(item.id)
+	if enemy.get("enemy_id") == "blacksmith" and not player.has_crafting_kit:
+		_grant_crafting_kit()
+
+
+func _update_nearest_bag() -> void:
+	var closest: LootBag
+	var distance := LootBag.REACH * LootBag.REACH
+	for bag: LootBag in get_tree().get_nodes_in_group("loot_bags"):
+		var d := player.global_position.distance_squared_to(bag.global_position)
+		if d < distance and not bag.is_queued_for_deletion():
+			closest = bag
+			distance = d
+	if nearest_bag == closest:
+		return
+	if is_instance_valid(nearest_bag):
+		nearest_bag.get_node("Prompt").hide()
+	nearest_bag = closest
+	if nearest_bag:
+		nearest_bag.get_node("Prompt").show()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not event.is_action_pressed("interact") or get_tree().paused or not is_instance_valid(nearest_bag):
+		return
+	get_viewport().set_input_as_handled()
+	var module := LOOT_MODULE.instantiate()
+	module.bag = nearest_bag
+	interaction.open(module, player)
+
+
+func _on_recipe_learned(result_id: String) -> void:
+	var was_paused := get_tree().paused
+	interaction.set_process_input(false)
+	var item := ItemDb.get_item(result_id)
+	await reward_selection.show_discovery("open_scroll", "НОВЫЙ РЕЦЕПТ", item.name.to_upper(),
+		ItemDb.get_item("recipe_" + result_id).description, "Рецепт изучен. Для изготовления предмета нужен\nнабор кузнеца и вкладка «Крафт» в меню перехода.")
+	interaction.set_process_input(true)
+	get_tree().paused = was_paused
+
+
+func _grant_crafting_kit() -> void:
+	player.has_crafting_kit = true
+	await reward_selection.show_discovery("crafting_kit", "КУЗНЕЦ ПОБЕЖДЁН", "НАБОР ДЛЯ КРАФТА",
+		"Герой забрал инструменты кузнеца.", "В меню перехода откройте «Крафт». Выберите рецепт,\nперетащите материалы на круг и нажмите на огонь.\nНовые рецепты можно найти в мешках врагов.")
+	if active_room.remaining_enemies > 0:
+		get_tree().paused = false
 
 
 func _on_room_cleared() -> void:
 	rooms_cleared += 1
 	player.clear_room_consumable_effects()
+	if reward_selection.get_node("Discovery").visible:
+		await reward_selection.get_node("Discovery").hidden
+	if active_room_id == "crypt" and not player.has_portal_stone:
+		player.has_portal_stone = true
+		await reward_selection.show_portal_stone()
 	_show_reward(current_room_loot_rarity_id, "КОМНАТА ОЧИЩЕНА")
 
 
@@ -229,8 +314,22 @@ func _remove_equipment_reward(item_id: String) -> void:
 	item_reward_pools[rarity_id] = rarity_pool
 
 
+func _room_name(id: String) -> String:
+	return visited_rooms[id].get_meta("display_name", ROOM_NAMES.get(id, id))
+
+
 func _on_room_exit_entered(door_offer: Dictionary) -> void:
+	pending_exit = door_offer.get("exit")
 	pending_door_offer = door_offer.duplicate(true)
+	pending_door_offer.erase("exit")
+	if pending_exit and not pending_exit.visited_destination.is_empty():
+		pending_door_offer["visited_destination"] = pending_exit.visited_destination
+	var destinations := {}
+	if player.has_portal_stone:
+		for id in visited_rooms:
+			if id != active_room_id:
+				destinations[id] = _room_name(id)
+	pending_door_offer["portal_rooms"] = destinations
 	room_transition.call(
 		"show_transition",
 		pending_door_offer,
@@ -252,12 +351,7 @@ func _on_item_drop_requested(
 	target_key: Variant
 ) -> void:
 	var changed := false
-	if source_kind == "backpack" and target_kind == "absorb":
-		var removed := player.absorb_set(int(source_key), String(target_key))
-		for id: String in removed:
-			_restore_equipment_reward(id)
-		changed = not removed.is_empty()
-	elif source_kind == "backpack" and target_kind == "equipment":
+	if source_kind == "backpack" and target_kind == "equipment":
 		var source_index := int(source_key)
 		var item_id := _backpack_item_id(source_index)
 		if item_id == "soul_stone":
@@ -278,27 +372,45 @@ func _on_item_drop_requested(
 		if changed:
 			_restore_equipment_reward(String(sale.get("item_id", "")))
 
-	room_transition.call("update_inventory", player.get_inventory_state())
-	room_transition.call("update_character_stats", player.get_character_stats())
-	room_transition.call("show_inventory_message", "ДЕЙСТВИЕ ВЫПОЛНЕНО" if changed else "ДЕЙСТВИЕ НЕДОСТУПНО")
+	_refresh_inventory("ДЕЙСТВИЕ ВЫПОЛНЕНО" if changed else "ДЕЙСТВИЕ НЕДОСТУПНО")
 
 
 func _on_purchase_requested(item_id: String) -> void:
 	if item_id == "backpack_expansion":
 		var expanded := player.buy_backpack_expansion()
-		room_transition.call("update_inventory", player.get_inventory_state())
-		room_transition.call("show_inventory_message", "РЮКЗАК РАСШИРЕН" if expanded else "НЕДОСТАТОЧНО ЗОЛОТА")
+		_refresh_inventory("РЮКЗАК РАСШИРЕН" if expanded else "НЕДОСТАТОЧНО ЗОЛОТА")
 		return
 	var changed := item_id == "upgrade_tools" and player.buy_upgrade_tools()
-	room_transition.call("update_inventory", player.get_inventory_state())
-	room_transition.call("update_character_stats", player.get_character_stats())
-	room_transition.call("show_inventory_message", "ИНСТРУМЕНТЫ КУПЛЕНЫ" if changed else "НЕДОСТАТОЧНО ЗОЛОТА ИЛИ НЕТ МЕСТА")
+	_refresh_inventory("ИНСТРУМЕНТЫ КУПЛЕНЫ" if changed else "НЕДОСТАТОЧНО ЗОЛОТА ИЛИ НЕТ МЕСТА")
+
+
+func _refresh_inventory(message: String) -> void:
+	if interaction.visible:
+		interaction.refresh()
+		interaction.inventory.show_inventory_message(message)
+	else:
+		room_transition.call("update_inventory", player.get_inventory_state())
+		room_transition.call("update_character_stats", player.get_character_stats())
+		room_transition.call("show_inventory_message", message)
 
 
 func _restore_equipment_reward(item_id: String) -> void:
 	var item := ItemDb.get_item(item_id)
 	if item.get("set_id") == "worn" or String(item.get("type", "")) != "equipment":
 		return
+	# Several enemies can drop the same equipment.
+	if player.get_item_count(item_id) > 0:
+		return
+	for equipped in player.equipment.values():
+		if equipped is Dictionary and equipped.get("id") == item_id:
+			return
+	for room in visited_rooms.values():
+		for bag in room.get_children():
+			if not bag is LootBag:
+				continue
+			for stored in bag.items:
+				if stored.get("id") == item_id:
+					return
 	var rarity_id := String(item.get("rarity", "common"))
 	var rarity_pool: Array[String] = item_reward_pools.get(rarity_id, [])
 	if not item_id in rarity_pool:
@@ -315,17 +427,46 @@ func _backpack_item_id(index: int) -> String:
 
 
 func _on_transition_continue_requested(destination_room_id: String) -> void:
+	var door := pending_exit
+	pending_exit = null
+	var discovering := not visited_rooms.has(destination_room_id)
 	_change_room(destination_room_id)
+	if discovering and door and active_room_id == destination_room_id:
+		door.remember_destination(_room_name(destination_room_id))
 
 
 func _change_room(room_id: String) -> void:
-	if not ROOM_SCENES.has(room_id):
+	var returning := visited_rooms.has(room_id)
+	if returning and (room_id == active_room_id or not player.has_portal_stone):
+		return
+	if not returning and not ROOM_SCENES.has(room_id):
 		return
 
+	if is_instance_valid(nearest_bag):
+		nearest_bag.get_node("Prompt").hide()
+	nearest_bag = null
 	room_container.remove_child(active_room)
-	active_room.queue_free()
+	active_room_id = room_id
+	if returning:
+		active_room = visited_rooms[room_id]
+		room_container.add_child(active_room)
+		current_room_loot_rarity_id = active_room.loot_rarity_id
+	else:
+		_create_room(room_id)
+	_configure_active_room_routes()
+	if returning:
+		active_room.unlock_exits()
+	var spawn_position: Vector2 = active_room.get("player_spawn_position")
+	player.global_position = active_room.global_position + spawn_position
+	player.velocity = Vector2.ZERO
+	current_room_number = visited_rooms.keys().find(room_id) + 1
+	_update_room_counter()
+
+
+func _create_room(room_id: String) -> void:
 	var room_scene := ROOM_SCENES[room_id] as PackedScene
 	active_room = room_scene.instantiate() as Node2D
+	visited_rooms[room_id] = active_room
 	current_room_loot_rarity_id = String(pending_door_offer.get(
 		"loot_rarity_id",
 		DOOR_TO_ITEM_RARITY.get(String(pending_door_offer.get("rarity_id", "gray")), "common")
@@ -336,13 +477,6 @@ func _change_room(room_id: String) -> void:
 	_connect_active_room()
 	_install_enemy_pack(active_room, _get_pending_enemy_pack_id())
 	_apply_room_modifiers(active_room, _get_pending_modifier_ids())
-	_configure_active_room_routes()
-
-	var spawn_position: Vector2 = active_room.get("player_spawn_position")
-	player.global_position = active_room.global_position + spawn_position
-	player.velocity = Vector2.ZERO
-	current_room_number += 1
-	_update_room_counter()
 
 
 func _update_room_counter() -> void:
@@ -359,9 +493,18 @@ func _get_room_pack_count(room_id: String) -> int:
 
 
 func _configure_active_room_routes() -> void:
-	var next_room_id := ROOM_IDS[random.randi_range(0, ROOM_IDS.size() - 1)]
+	$HUD/Minimap.set_room(active_room, player)
+	var available := ROOM_IDS.filter(func(id: String) -> bool: return not visited_rooms.has(id))
+	var all_exits: Array = active_room.get_room_exits()
+	var exits := all_exits.filter(func(door: RoomExit) -> bool: return door.visited_destination.is_empty())
+	if exits.is_empty() or exits[0].destination_room_id in available:
+		return
+	if available.is_empty():
+		for door in exits:
+			door.close_unused()
+		return
+	var next_room_id: String = available[random.randi_range(0, available.size() - 1)]
 	var pack_count := _get_room_pack_count(next_room_id)
-	var exits: Array = active_room.call("get_room_exits")
 	var used_modifier_signatures: Array[String] = []
 	for exit_index in range(exits.size()):
 		var room_exit := exits[exit_index] as Node

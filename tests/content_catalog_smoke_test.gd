@@ -1,7 +1,7 @@
 extends SceneTree
 
 const ItemDb := preload("res://scenes/items/item_database.gd")
-const ItemIcons := preload("res://scenes/ui/item_icons.gd")
+const ItemIcons := preload("res://scenes/ui/components/item_icons/item_icons.gd")
 const EnemyDb := preload("res://scenes/enemies/enemy_catalog.gd")
 
 
@@ -15,13 +15,14 @@ func _run_test() -> void:
 	await process_frame
 
 	var item_scenes: Dictionary = ItemDb.get_item_scenes()
-	assert(item_scenes.size() == 80, "Every item must have its own scene")
-	var icon_regions := [ItemIcons.get_icon("gold_reward").region]
+	assert(item_scenes.size() == 90, "Every item must have its own scene")
+	var gold := ItemIcons.get_icon("gold_reward")
+	var icon_regions := [[gold.atlas, gold.region]]
 	for item_id: String in item_scenes:
 		var icon := ItemIcons.get_icon(item_id)
 		assert(Rect2(Vector2.ZERO, icon.atlas.get_size()).encloses(icon.region))
-		assert(icon.region not in icon_regions, "Duplicate icon for %s" % item_id)
-		icon_regions.append(icon.region)
+		assert([icon.atlas, icon.region] not in icon_regions, "Duplicate icon for %s" % item_id)
+		icon_regions.append([icon.atlas, icon.region])
 		var item := ItemDb.get_item(item_id)
 		assert(not item.is_empty(), "Catalog item must resolve: %s" % item_id)
 		assert(not String(item.get("name", "")).is_empty())
@@ -145,11 +146,34 @@ func _run_test() -> void:
 	assert(player.call("use_consumable_from_backpack", _find_item(player.get("backpack"), "throwing_poison")))
 	assert(bool(player.get("dagger_poison_active")))
 
-	assert(EnemyDb.get_enemy_ids().size() == 21, "Every enemy from the spreadsheet must be in the catalog")
-	assert(EnemyDb.get_enemy_scenes().size() == 21, "Every enemy must have its own registered scene")
+	assert(EnemyDb.get_enemy_ids().size() == 23, "Every enemy must be in the catalog")
+	assert(EnemyDb.get_enemy_scenes().size() == 23, "Every enemy must have its own registered scene")
+	var stone_chances := {"necromancer": [2.0], "elder_necromancer": [20.0]}
 	for enemy_id: String in EnemyDb.get_enemy_ids():
 		var enemy := EnemyDb.create_enemy(enemy_id)
 		assert(enemy != null)
+		var rich_drop := enemy_id in ["jailer", "elder_necromancer"]
+		assert(enemy.gold_drop_chance == (100.0 if rich_drop else 1.0), enemy_id)
+		assert(enemy.gold_min == (10 if rich_drop else 1), enemy_id)
+		assert(enemy.gold_max == (100 if rich_drop else 10), enemy_id)
+		if rich_drop:
+			assert(not enemy.spawn_chest)
+			var bag = enemy.create_loot_bag()
+			var coins := 0
+			for item in bag.items:
+				if item.get("id") == ItemDb.GOLD_REWARD_ID:
+					assert(item.amount >= 10 and item.amount <= 100)
+					coins += 1
+			assert(coins == 1)
+			bag.free()
+		var drops := {"soul_stone": [], "healing_potion": [], "sharpening_stone": []}
+		for entry: EnemyLootEntry in enemy.loot_items:
+			if entry and entry.item:
+				var id: Variant = item_scenes.find_key(entry.item)
+				if drops.has(id):
+					drops[id].append(entry.chance)
+		assert(drops.soul_stone == stone_chances.get(enemy_id, []), enemy_id)
+		assert(drops.healing_potion == [1.0] and drops.sharpening_stone == [1.0], enemy_id)
 		root.add_child(enemy)
 		await process_frame
 		var expected_name := String(enemy.get("enemy_display_name"))

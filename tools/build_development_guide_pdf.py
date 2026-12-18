@@ -351,7 +351,7 @@ story.append(PageBreak())
 # Modifiers
 story.extend(section_title("4", "Создание модификаторов", "Расположение: scenes/modifiers/"))
 story.append(module_table([
-    ("FireEnemiesModifier", "Добавляет атакам врагов периодический огненный урон."),
+    ("FireEnemies", "Добавляет атакам врагов периодический огненный урон."),
     ("FrostEnemiesModifier", "Добавляет атакам дополнительный холодный урон."),
     ("PoisonRoomModifier", "Наносит периодический урон игроку до зачистки комнаты."),
 ]))
@@ -372,7 +372,7 @@ story.append(PageBreak())
 
 # Rewards and builds
 story.extend(section_title("5", "Награды и формирование билда"))
-story.append(p("Карты наград определены в scenes/ui/reward_selection.gd, а эффекты применяются в scenes/game/game.gd."))
+story.append(p("Карты наград определены в scenes/ui/reward_selection/reward_selection.gd, а эффекты применяются в scenes/game/game.gd."))
 for n, text in enumerate([
     "Создать уникальный строковый идентификатор.",
     "Добавить текст карты в REWARD_TEXT.",
@@ -428,8 +428,8 @@ story.append(module_table([
     ("scenes/enemies/base_enemy.*", "Переиспользуемая основа врага."),
     ("scenes/rooms/layouts/", "Паки врагов и повторяемые раскладки комнаты."),
     ("scenes/modifiers/", "Сцены правил комнаты и элементальных врагов."),
-    ("scenes/ui/reward_selection.*", "Карты выбора награды."),
-    ("scenes/ui/room_transition.*", "Статистика, характеристики и инвентарь между комнатами."),
+    ("scenes/ui/reward_selection/reward_selection.*", "Карты выбора награды."),
+    ("scenes/ui/room_transition/room_transition.*", "Статистика, характеристики и инвентарь между комнатами."),
     ("tests/", "Smoke-тесты полного игрового потока."),
 ]))
 story.append(Spacer(1, 8 * mm))

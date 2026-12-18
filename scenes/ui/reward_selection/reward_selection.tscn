@@ -1,0 +1,146 @@
+[gd_scene format=3 uid="uid://sx7e45t3bgua"]
+
+[ext_resource type="Script" uid="uid://besnksad4xly0" path="res://scenes/ui/reward_selection/reward_selection.gd" id="1_script"]
+
+[ext_resource type="PackedScene" path="res://scenes/ui/reward_selection/portal_discovery.tscn" id="discovery"]
+
+[sub_resource type="StyleBoxFlat" id="CardNormal"]
+content_margin_left = 24.0
+content_margin_top = 24.0
+content_margin_right = 24.0
+content_margin_bottom = 292.0
+bg_color = Color(0.11, 0.12, 0.14, 0.98)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.57, 0.46, 0.25, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="CardPressed"]
+content_margin_top = 24.0
+content_margin_bottom = 292.0
+bg_color = Color(0.32, 0.25, 0.13, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(1, 0.84, 0.46, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="CardHover"]
+content_margin_left = 24.0
+content_margin_top = 24.0
+content_margin_right = 24.0
+content_margin_bottom = 292.0
+bg_color = Color(0.22, 0.19, 0.13, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.95, 0.74, 0.31, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[node name="RewardSelection" type="CanvasLayer" unique_id=718559738]
+process_mode = 3
+layer = 50
+script = ExtResource("1_script")
+
+[node name="Overlay" type="Control" parent="." unique_id=1938212391]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 1
+
+[node name="Dimmer" type="ColorRect" parent="Overlay" unique_id=2081691689]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.01, 0.012, 0.016, 0.82)
+
+[node name="Center" type="CenterContainer" parent="Overlay" unique_id=1716166699]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Content" type="VBoxContainer" parent="Overlay/Center" unique_id=1584228716]
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="Title" type="Label" parent="Overlay/Center/Content" unique_id=1541647704]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94, 0.78, 0.42, 1)
+theme_override_font_sizes/font_size = 32
+text = "КОМНАТА ОЧИЩЕНА"
+horizontal_alignment = 1
+
+[node name="Subtitle" type="Label" parent="Overlay/Center/Content" unique_id=1115430021]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.78, 0.77, 0.72, 1)
+theme_override_font_sizes/font_size = 18
+text = "Выберите одну награду"
+horizontal_alignment = 1
+
+[node name="Cards" type="HBoxContainer" parent="Overlay/Center/Content" unique_id=1741188269]
+custom_minimum_size = Vector2(1184, 0)
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="FirstCard" type="Button" parent="Overlay/Center/Content/Cards" unique_id=1713508433]
+custom_minimum_size = Vector2(384, 550)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.91, 0.89, 0.82, 1)
+theme_override_colors/font_hover_color = Color(1, 0.91, 0.68, 1)
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("CardNormal")
+theme_override_styles/pressed = SubResource("CardPressed")
+theme_override_styles/hover = SubResource("CardHover")
+text = "НАГРАДА 1"
+autowrap_mode = 3
+
+[node name="SecondCard" type="Button" parent="Overlay/Center/Content/Cards" unique_id=1681870408]
+custom_minimum_size = Vector2(384, 550)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.91, 0.89, 0.82, 1)
+theme_override_colors/font_hover_color = Color(1, 0.91, 0.68, 1)
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("CardNormal")
+theme_override_styles/pressed = SubResource("CardPressed")
+theme_override_styles/hover = SubResource("CardHover")
+text = "НАГРАДА 2"
+autowrap_mode = 3
+
+[node name="GoldCard" type="Button" parent="Overlay/Center/Content/Cards"]
+custom_minimum_size = Vector2(384, 550)
+size_flags_horizontal = 3
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.83, 0.37, 1)
+theme_override_colors/font_hover_color = Color(1, 0.93, 0.65, 1)
+theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("CardNormal")
+theme_override_styles/pressed = SubResource("CardPressed")
+theme_override_styles/hover = SubResource("CardHover")
+
+[node name="Discovery" parent="." instance=ExtResource("discovery")]

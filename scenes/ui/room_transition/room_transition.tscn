@@ -1,0 +1,558 @@
+[gd_scene format=3]
+
+[ext_resource type="StyleBoxFlat" path="res://scenes/ui/components/inventory/well.tres" id="Well"]
+[ext_resource type="StyleBoxFlat" path="res://scenes/ui/components/inventory/hover.tres" id="Hover"]
+[ext_resource type="StyleBoxFlat" path="res://scenes/ui/components/inventory/button.tres" id="Button"]
+[ext_resource type="Script" path="res://scenes/ui/room_transition/room_transition.gd" id="1"]
+[ext_resource type="Script" path="res://scenes/ui/components/inventory/inventory_drag_slot.gd" id="2"]
+[ext_resource type="StyleBoxTexture" path="res://scenes/ui/components/inventory/frame.tres" id="frame"]
+[ext_resource type="Texture2D" path="res://assets/ui/transition/vault.png" id="4"]
+
+[ext_resource type="PackedScene" path="res://scenes/ui/components/inventory/inventory.tscn" id="inventory"]
+
+[ext_resource type="PackedScene" path="res://scenes/ui/interaction/types/crafting/crafting.tscn" id="craft"]
+
+[sub_resource type="StyleBoxFlat" id="Red"]
+bg_color = Color(0.439, 0.137, 0.141, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.780, 0.506, 0.275, 1)
+
+[sub_resource type="StyleBoxFlat" id="RedHover"]
+bg_color = Color(0.596, 0.208, 0.169, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.957, 0.753, 0.463, 1)
+
+[sub_resource type="StyleBoxFlat" id="Health"]
+bg_color = Color(0.639, 0.204, 0.196, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.820, 0.341, 0.235, 1)
+
+[sub_resource type="StyleBoxFlat" id="Margin"]
+bg_color = Color(0,0,0,0)
+content_margin_left = 18
+content_margin_top = 18
+content_margin_right = 18
+content_margin_bottom = 18
+
+[node name="RoomTransition" type="CanvasLayer"]
+process_mode = 3
+layer = 40
+script = ExtResource("1")
+
+[node name="Overlay" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture_filter = 1
+
+[node name="Dimmer" type="ColorRect" parent="Overlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.018,0.017,0.028,0.965)
+
+[node name="Center" type="ScrollContainer" parent="Overlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Content" type="PanelContainer" parent="Overlay/Center"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("Margin")
+
+[node name="Layout" type="VBoxContainer" parent="Overlay/Center/Content"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="MainColumns" type="HBoxContainer" parent="Overlay/Center/Content/Layout"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 14
+
+[node name="NextRoomFrame" type="PanelContainer" parent="Overlay/Center/Content/Layout/MainColumns"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(354, 590)
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.983
+theme_override_styles/panel = ExtResource("frame")
+
+[node name="NextRoom" type="VBoxContainer" parent="Overlay/Center/Content/Layout/MainColumns/NextRoomFrame"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="NextRoomTitle" type="Label" parent="Overlay/Center/Content/Layout/MainColumns/NextRoomFrame/NextRoom"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(0.929, 0.780, 0.549, 1)
+text = "СЛЕДУЮЩАЯ КОМНАТА"
+horizontal_alignment = 1
+
+[node name="NextRoomRule" type="ColorRect" parent="Overlay/Center/Content/Layout/MainColumns/NextRoomFrame/NextRoom"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 2)
+color = Color(0.318, 0.263, 0.216, 1)
+mouse_filter = 2
+
+[node name="RoomInfo" type="VBoxContainer" parent="Overlay/Center/Content/Layout/MainColumns/NextRoomFrame/NextRoom"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 11
+size_flags_vertical = 3
+
+[node name="Gate" type="TextureRect" parent="Overlay/Center/Content/Layout/MainColumns/NextRoomFrame/NextRoom/RoomInfo"]
+layout_mode = 2
+custom_minimum_size = Vector2(304, 168)
+texture = ExtResource("4")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="PackName" type="Label" parent="Overlay/Center/Content/Layout/MainColumns/NextRoomFrame/NextRoom/RoomInfo"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.937, 0.902, 0.835, 1)
+text = "Противники"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="Stars" type="Label" parent="Overlay/Center/Content/Layout/MainColumns/NextRoomFrame/NextRoom/RoomInfo"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.957, 0.714, 0.290, 1)
+text = "★"
+horizontal_alignment = 1
+
+[node name="RoomRule" type="ColorRect" parent="Overlay/Center/Content/Layout/MainColumns/NextRoomFrame/NextRoom/RoomInfo"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 2)
+color = Color(0.318, 0.263, 0.216, 1)
+mouse_filter = 2
+
+[node name="RarityRow" type="HBoxContainer" parent="Overlay/Center/Content/Layout/MainColumns/NextRoomFrame/NextRoom/RoomInfo"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="RarityKey" type="Label" parent="Overlay/Center/Content/Layout/MainColumns/NextRoomFrame/NextRoom/RoomInfo/RarityRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.714, 0.651, 0.576, 1)
+text = "Редкость комнаты"
+horizontal_alignment = 0
+size_flags_horizontal = 3
+
+[node name="Rarity" type="Label" parent="Overlay/Center/Content/Layout/MainColumns/NextRoomFrame/NextRoom/RoomInfo/RarityRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.929, 0.780, 0.549, 1)
+text = "—"
+horizontal_alignment = 2
+
+[node name="LootRow" type="HBoxContainer" parent="Overlay/Center/Content/Layout/MainColumns/NextRoomFrame/NextRoom/RoomInfo"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="LootKey" type="Label" parent="Overlay/Center/Content/Layout/MainColumns/NextRoomFrame/NextRoom/RoomInfo/LootRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.714, 0.651, 0.576, 1)
+text = "Добыча"
+horizontal_alignment = 0
+size_flags_horizontal = 3
+
+[node name="Loot" type="Label" parent="Overlay/Center/Content/Layout/MainColumns/NextRoomFrame/NextRoom/RoomInfo/LootRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.929, 0.780, 0.549, 1)
+text = "—"
+horizontal_alignment = 2
+
+[node name="ModRule" type="ColorRect" parent="Overlay/Center/Content/Layout/MainColumns/NextRoomFrame/NextRoom/RoomInfo"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 2)
+color = Color(0.318, 0.263, 0.216, 1)
+mouse_filter = 2
+
+[node name="ModTitle" type="Label" parent="Overlay/Center/Content/Layout/MainColumns/NextRoomFrame/NextRoom/RoomInfo"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.929, 0.780, 0.549, 1)
+text = "МОДИФИКАТОРЫ"
+horizontal_alignment = 0
+
+[node name="ModScroll" type="ScrollContainer" parent="Overlay/Center/Content/Layout/MainColumns/NextRoomFrame/NextRoom/RoomInfo"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 54)
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="DoorChoice" type="RichTextLabel" parent="Overlay/Center/Content/Layout/MainColumns/NextRoomFrame/NextRoom/RoomInfo/ModScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/normal_font_size = 16
+theme_override_colors/default_color = Color(0.937, 0.902, 0.835, 1)
+mouse_filter = 2
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+text = "Без модификаторов"
+size_flags_horizontal = 3
+autowrap_mode = 2
+
+[node name="CheatPanel" type="VBoxContainer" parent="Overlay/Center/Content/Layout/MainColumns/NextRoomFrame/NextRoom"]
+unique_name_in_owner = true
+layout_mode = 2
+visible = false
+theme_override_constants/separation = 12
+size_flags_vertical = 3
+
+[node name="Cheats" type="Label" parent="Overlay/Center/Content/Layout/MainColumns/NextRoomFrame/NextRoom/CheatPanel"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.929, 0.780, 0.549, 1)
+text = "НАСТРОЙКА КОМНАТЫ"
+horizontal_alignment = 1
+
+[node name="RoomRarityLabel" type="Label" parent="Overlay/Center/Content/Layout/MainColumns/NextRoomFrame/NextRoom/CheatPanel"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.714, 0.651, 0.576, 1)
+text = "Редкость комнаты"
+horizontal_alignment = 0
+
+[node name="RoomRarity" type="OptionButton" parent="Overlay/Center/Content/Layout/MainColumns/NextRoomFrame/NextRoom/CheatPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 40)
+clip_text = true
+fit_to_longest_item = false
+
+[node name="EnemyPackLabel" type="Label" parent="Overlay/Center/Content/Layout/MainColumns/NextRoomFrame/NextRoom/CheatPanel"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.714, 0.651, 0.576, 1)
+text = "Противники"
+horizontal_alignment = 0
+
+[node name="EnemyPack" type="OptionButton" parent="Overlay/Center/Content/Layout/MainColumns/NextRoomFrame/NextRoom/CheatPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 40)
+clip_text = true
+fit_to_longest_item = false
+
+[node name="ModifiersLabel" type="Label" parent="Overlay/Center/Content/Layout/MainColumns/NextRoomFrame/NextRoom/CheatPanel"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.714, 0.651, 0.576, 1)
+text = "Модификаторы"
+horizontal_alignment = 0
+
+[node name="Modifiers" type="MenuButton" parent="Overlay/Center/Content/Layout/MainColumns/NextRoomFrame/NextRoom/CheatPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 40)
+clip_text = true
+
+[node name="LootRarityLabel" type="Label" parent="Overlay/Center/Content/Layout/MainColumns/NextRoomFrame/NextRoom/CheatPanel"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.714, 0.651, 0.576, 1)
+text = "Редкость добычи"
+horizontal_alignment = 0
+
+[node name="LootRarity" type="OptionButton" parent="Overlay/Center/Content/Layout/MainColumns/NextRoomFrame/NextRoom/CheatPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 40)
+clip_text = true
+fit_to_longest_item = false
+
+[node name="VisitedRoom" type="VBoxContainer" parent="Overlay/Center/Content/Layout/MainColumns/NextRoomFrame/NextRoom"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 16
+
+[node name="Gate" type="TextureRect" parent="Overlay/Center/Content/Layout/MainColumns/NextRoomFrame/NextRoom/VisitedRoom"]
+layout_mode = 2
+custom_minimum_size = Vector2(304, 168)
+texture = ExtResource("4")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="VisitedName" type="Label" parent="Overlay/Center/Content/Layout/MainColumns/NextRoomFrame/NextRoom/VisitedRoom"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="Cleared" type="Label" parent="Overlay/Center/Content/Layout/MainColumns/NextRoomFrame/NextRoom/VisitedRoom"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.57, 0.86, 0.75, 1)
+text = "Комната зачищена"
+horizontal_alignment = 1
+
+[node name="CollapseNotice" type="Label" parent="Overlay/Center/Content/Layout/MainColumns/NextRoomFrame/NextRoom"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94, 0.85, 0.71, 1)
+theme_override_font_sizes/font_size = 17
+text = "Потолок обвалился. Дверь больше никуда не ведёт.\n\nВоспользуйтесь телепортом, чтобы вернуться в одну из посещённых комнат."
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="PortalRooms" type="VBoxContainer" parent="Overlay/Center/Content/Layout/MainColumns/NextRoomFrame/NextRoom"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 10
+
+[node name="Settings" type="Button" parent="Overlay/Center/Content/Layout/MainColumns/NextRoomFrame/NextRoom"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 39)
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.929, 0.780, 0.549, 1)
+theme_override_styles/normal = ExtResource("Button")
+theme_override_styles/hover = ExtResource("Hover")
+theme_override_styles/pressed = ExtResource("Well")
+text = "Читы · Настройка комнаты"
+toggle_mode = true
+
+[node name="DetailsFrame" type="PanelContainer" parent="Overlay/Center/Content/Layout/MainColumns"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(354, 590)
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.983
+theme_override_styles/panel = ExtResource("frame")
+
+[node name="Details" type="VBoxContainer" parent="Overlay/Center/Content/Layout/MainColumns/DetailsFrame"]
+layout_mode = 2
+theme_override_constants/separation = 11
+
+[node name="DetailsTitle" type="Label" parent="Overlay/Center/Content/Layout/MainColumns/DetailsFrame/Details"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(0.929, 0.780, 0.549, 1)
+text = "СТАТИСТИКА"
+horizontal_alignment = 1
+
+[node name="DetailsRule" type="ColorRect" parent="Overlay/Center/Content/Layout/MainColumns/DetailsFrame/Details"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 2)
+color = Color(0.318, 0.263, 0.216, 1)
+mouse_filter = 2
+
+[node name="Run" type="HBoxContainer" parent="Overlay/Center/Content/Layout/MainColumns/DetailsFrame/Details"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="EnemiesColumn" type="VBoxContainer" parent="Overlay/Center/Content/Layout/MainColumns/DetailsFrame/Details/Run"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+
+[node name="EnemiesValue" type="Label" parent="Overlay/Center/Content/Layout/MainColumns/DetailsFrame/Details/Run/EnemiesColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.929, 0.780, 0.549, 1)
+text = "0"
+horizontal_alignment = 1
+
+[node name="EnemiesLabel" type="Label" parent="Overlay/Center/Content/Layout/MainColumns/DetailsFrame/Details/Run/EnemiesColumn"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.714, 0.651, 0.576, 1)
+text = "Врагов убито"
+horizontal_alignment = 1
+
+[node name="RoomsColumn" type="VBoxContainer" parent="Overlay/Center/Content/Layout/MainColumns/DetailsFrame/Details/Run"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+
+[node name="RoomsValue" type="Label" parent="Overlay/Center/Content/Layout/MainColumns/DetailsFrame/Details/Run/RoomsColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.929, 0.780, 0.549, 1)
+text = "0"
+horizontal_alignment = 1
+
+[node name="RoomsLabel" type="Label" parent="Overlay/Center/Content/Layout/MainColumns/DetailsFrame/Details/Run/RoomsColumn"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.714, 0.651, 0.576, 1)
+text = "Комнат пройдено"
+horizontal_alignment = 1
+
+[node name="StatRule" type="ColorRect" parent="Overlay/Center/Content/Layout/MainColumns/DetailsFrame/Details"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 2)
+color = Color(0.318, 0.263, 0.216, 1)
+mouse_filter = 2
+
+[node name="HP" type="HBoxContainer" parent="Overlay/Center/Content/Layout/MainColumns/DetailsFrame/Details"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="HealthKey" type="Label" parent="Overlay/Center/Content/Layout/MainColumns/DetailsFrame/Details/HP"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(0.937, 0.902, 0.835, 1)
+text = "Здоровье"
+horizontal_alignment = 0
+size_flags_horizontal = 3
+
+[node name="HealthValue" type="Label" parent="Overlay/Center/Content/Layout/MainColumns/DetailsFrame/Details/HP"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(0.965, 0.596, 0.510, 1)
+text = "100 / 100"
+horizontal_alignment = 2
+
+[node name="Health" type="ProgressBar" parent="Overlay/Center/Content/Layout/MainColumns/DetailsFrame/Details"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 13)
+theme_override_styles/background = ExtResource("Well")
+theme_override_styles/fill = SubResource("Health")
+show_percentage = false
+
+[node name="StatScroll" type="ScrollContainer" parent="Overlay/Center/Content/Layout/MainColumns/DetailsFrame/Details"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="CharacterStats" type="GridContainer" parent="Overlay/Center/Content/Layout/MainColumns/DetailsFrame/Details/StatScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 9
+columns = 2
+
+[node name="ConsumableTarget" type="Button" parent="Overlay/Center/Content/Layout/MainColumns/DetailsFrame/Details"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 45)
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.929, 0.780, 0.549, 1)
+theme_override_styles/normal = ExtResource("Button")
+theme_override_styles/hover = ExtResource("Hover")
+theme_override_styles/pressed = ExtResource("Well")
+text = "Сюда можно перетащить зелье"
+script = ExtResource("2")
+
+[node name="Crafting" parent="Overlay/Center/Content/Layout/MainColumns" instance=ExtResource("craft")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="InventoryPanelFrame" parent="Overlay/Center/Content/Layout/MainColumns" instance=ExtResource("inventory")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Buttons" type="HBoxContainer" parent="Overlay/Center/Content/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ExitToMenu" type="Button" parent="Overlay/Center/Content/Layout/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(220, 50)
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.929, 0.780, 0.549, 1)
+theme_override_styles/normal = ExtResource("Button")
+theme_override_styles/hover = ExtResource("Hover")
+theme_override_styles/pressed = ExtResource("Well")
+text = "Главное меню"
+
+[node name="Cancel" type="Button" parent="Overlay/Center/Content/Layout/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(220, 50)
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.929, 0.780, 0.549, 1)
+theme_override_styles/normal = ExtResource("Button")
+theme_override_styles/hover = ExtResource("Hover")
+theme_override_styles/pressed = ExtResource("Well")
+text = "Вернуться"
+
+[node name="Space" type="Control" parent="Overlay/Center/Content/Layout/Buttons"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="CraftTab" type="Button" parent="Overlay/Center/Content/Layout/Buttons"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+custom_minimum_size = Vector2(146, 50)
+toggle_mode = true
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(1, 0.77, 0.4, 1)
+theme_override_styles/normal = ExtResource("Button")
+theme_override_styles/hover = ExtResource("Hover")
+theme_override_styles/pressed = ExtResource("Well")
+text = "КРАФТ"
+
+[node name="PortalStone" type="Button" parent="Overlay/Center/Content/Layout/Buttons"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+custom_minimum_size = Vector2(250, 50)
+toggle_mode = true
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.54, 0.92, 1, 1)
+theme_override_styles/normal = ExtResource("Button")
+theme_override_styles/hover = ExtResource("Hover")
+theme_override_styles/pressed = ExtResource("Well")
+text = "ПОРТАЛЬНЫЙ КАМЕНЬ"
+
+[node name="Continue" type="Button" parent="Overlay/Center/Content/Layout/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(320, 50)
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(1.000, 0.894, 0.682, 1)
+theme_override_styles/normal = SubResource("Red")
+theme_override_styles/hover = SubResource("RedHover")
+theme_override_styles/pressed = ExtResource("Well")
+text = "ВОЙТИ В КОМНАТУ"
+
+[connection signal="pressed" from="Overlay/Center/Content/Layout/Buttons/ExitToMenu" to="." method="_on_exit_to_menu_pressed"]
+[connection signal="pressed" from="Overlay/Center/Content/Layout/Buttons/Continue" to="." method="_on_continue_pressed"]
+[connection signal="pressed" from="Overlay/Center/Content/Layout/Buttons/Cancel" to="." method="_on_cancel_pressed"]

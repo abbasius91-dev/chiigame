@@ -1,7 +1,7 @@
 extends SceneTree
 ## Authoring only: normalize the generated atlas, import it, then install source 2.
 
-const DIR := "res://assets/tilesets/dungeon/v2_sample/"
+const DIR := "res://assets/biomes/dungeon/tilesets/prison/v2_sample/"
 const COMPONENT_DIR := "res://scenes/enviroment/room_exit/doorways/"
 
 func _initialize() -> void:

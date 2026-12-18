@@ -2,12 +2,14 @@
 
 [ext_resource type="PackedScene" path="res://scenes/rooms/types/start_room/start_room.tscn" id="1_room"]
 [ext_resource type="Script" path="res://scenes/game/game.gd" id="2_game_script"]
-[ext_resource type="PackedScene" path="res://scenes/ui/reward_selection.tscn" id="3_rewards"]
+[ext_resource type="PackedScene" path="res://scenes/ui/reward_selection/reward_selection.tscn" id="3_rewards"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="4_player"]
-[ext_resource type="PackedScene" path="res://scenes/ui/room_transition.tscn" id="5_transition"]
-[ext_resource type="Script" path="res://scenes/ui/ability_cooldowns.gd" id="6_ability_cooldowns"]
+[ext_resource type="PackedScene" path="res://scenes/ui/room_transition/room_transition.tscn" id="5_transition"]
+[ext_resource type="Script" path="res://scenes/ui/components/ability_cooldowns/ability_cooldowns.gd" id="6_ability_cooldowns"]
 [ext_resource type="PackedScene" path="res://scenes/cheats/cheats.tscn" id="7_cheats"]
 [ext_resource type="Script" path="res://scenes/ui/components/minimap/minimap.gd" id="8_map"]
+
+[ext_resource type="PackedScene" path="res://scenes/ui/interaction/interaction.tscn" id="9_interaction"]
 
 [sub_resource type="StyleBoxFlat" id="ControlHintPanel"]
 bg_color = Color(0.035, 0.04, 0.05, 0.82)
@@ -24,22 +26,6 @@ content_margin_left = 16.0
 content_margin_top = 12.0
 content_margin_right = 16.0
 content_margin_bottom = 12.0
-
-[sub_resource type="StyleBoxFlat" id="PlayerHealthPanel"]
-bg_color = Color(0.035, 0.04, 0.05, 0.86)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.48, 0.42, 0.3, 0.8)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
-content_margin_left = 14.0
-content_margin_top = 10.0
-content_margin_right = 14.0
-content_margin_bottom = 10.0
 
 [sub_resource type="StyleBoxFlat" id="PlayerHealthBackground"]
 bg_color = Color(0.08, 0.08, 0.09, 1)
@@ -83,6 +69,8 @@ position = Vector2(640, 350)
 [node name="RewardSelection" parent="." instance=ExtResource("3_rewards")]
 
 [node name="RoomTransition" parent="." instance=ExtResource("5_transition")]
+
+[node name="Interaction" parent="." instance=ExtResource("9_interaction")]
 
 [node name="Cheats" parent="." instance=ExtResource("7_cheats")]
 
@@ -137,48 +125,47 @@ text = "КОМНАТА 1"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="PlayerHealth" type="PanelContainer" parent="HUD"]
+[node name="PlayerHealth" type="VBoxContainer" parent="HUD"]
 anchors_preset = 3
 anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -284.0
-offset_top = -116.0
+offset_left = -256.0
+offset_top = -66.0
 offset_right = -20.0
 offset_bottom = -20.0
 grow_horizontal = 0
 grow_vertical = 0
-theme_override_styles/panel = SubResource("PlayerHealthPanel")
-
-[node name="Content" type="VBoxContainer" parent="HUD/PlayerHealth"]
-layout_mode = 2
+mouse_filter = 2
 theme_override_constants/separation = 5
 
-[node name="Title" type="Label" parent="HUD/PlayerHealth/Content"]
+[node name="Title" type="Label" parent="HUD/PlayerHealth"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.88, 0.85, 0.76, 1)
 theme_override_font_sizes/font_size = 14
+theme_override_constants/outline_size = 4
 text = "ЗДОРОВЬЕ"
 
-[node name="HealthBar" type="ProgressBar" parent="HUD/PlayerHealth/Content"]
-custom_minimum_size = Vector2(236, 18)
+[node name="HealthBar" type="ProgressBar" parent="HUD/PlayerHealth"]
+custom_minimum_size = Vector2(236, 22)
 layout_mode = 2
 mouse_filter = 2
 theme_override_styles/background = SubResource("PlayerHealthBackground")
 theme_override_styles/fill = SubResource("PlayerHealthFill")
 show_percentage = false
 
-[node name="HealthText" type="Label" parent="HUD/PlayerHealth/Content"]
-layout_mode = 2
+[node name="HealthText" type="Label" parent="HUD/PlayerHealth/HealthBar"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 theme_override_colors/font_color = Color(0.94, 0.94, 0.9, 1)
+theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 13
 text = "100 / 100"
-horizontal_alignment = 2
-
-[node name="PotionText" type="Label" parent="HUD/PlayerHealth/Content"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.65, 0.82, 0.92, 1)
-theme_override_font_sizes/font_size = 13
-text = "Зелья лечения: 0"
-horizontal_alignment = 2
+horizontal_alignment = 1
+vertical_alignment = 1

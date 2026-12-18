@@ -1,0 +1,138 @@
+[gd_scene format=3]
+
+[ext_resource type="StyleBoxFlat" path="res://scenes/ui/components/inventory/well.tres" id="Well"]
+[ext_resource type="StyleBoxFlat" path="res://scenes/ui/components/inventory/hover.tres" id="Hover"]
+[ext_resource type="StyleBoxFlat" path="res://scenes/ui/components/inventory/button.tres" id="Button"]
+[ext_resource type="Script" path="res://scenes/ui/components/inventory/inventory.gd" id="1"]
+[ext_resource type="Script" path="res://scenes/ui/components/inventory/inventory_drag_slot.gd" id="2"]
+[ext_resource type="StyleBoxTexture" path="res://scenes/ui/components/inventory/frame.tres" id="frame"]
+[ext_resource type="Texture2D" path="res://assets/ui/transition/plate.png" id="5"]
+
+[node name="InventoryPanelFrame" type="PanelContainer"]
+script = ExtResource("1")
+custom_minimum_size = Vector2(476, 590)
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.322
+theme_override_styles/panel = ExtResource("frame")
+
+[node name="InventoryPanel" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 9
+
+[node name="InventoryPanelTitle" type="Label" parent="InventoryPanel"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(0.929, 0.780, 0.549, 1)
+text = "ИНВЕНТАРЬ"
+horizontal_alignment = 1
+
+[node name="InventoryPanelRule" type="ColorRect" parent="InventoryPanel"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 2)
+color = Color(0.318, 0.263, 0.216, 1)
+mouse_filter = 2
+
+[node name="EquipmentGrid" type="TextureRect" parent="InventoryPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(420, 225)
+texture = ExtResource("5")
+expand_mode = 1
+mouse_filter = 2
+size_flags_horizontal = 4
+
+[node name="Bag" type="HBoxContainer" parent="InventoryPanel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="BackpackTitle" type="Label" parent="InventoryPanel/Bag"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.929, 0.780, 0.549, 1)
+text = "РЮКЗАК"
+horizontal_alignment = 0
+size_flags_horizontal = 3
+
+[node name="GoldValue" type="Label" parent="InventoryPanel/Bag"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(1.000, 0.769, 0.349, 1)
+text = "0 монет"
+horizontal_alignment = 2
+
+[node name="BackpackScroll" type="ScrollContainer" parent="InventoryPanel"]
+custom_minimum_size = Vector2(0, 84)
+layout_mode = 2
+horizontal_scroll_mode = 0
+follow_focus = true
+
+[node name="BackpackGrid" type="GridContainer" parent="InventoryPanel/BackpackScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+columns = 10
+theme_override_constants/h_separation = 2
+theme_override_constants/v_separation = 2
+
+[node name="ItemDescription" type="Label" parent="InventoryPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.714, 0.651, 0.576, 1)
+text = ""
+horizontal_alignment = 1
+autowrap_mode = 2
+custom_minimum_size = Vector2(0, 42)
+vertical_alignment = 1
+size_flags_vertical = 3
+
+[node name="ExpandBackpack" type="Button" parent="InventoryPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 40)
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.929, 0.780, 0.549, 1)
+theme_override_styles/normal = ExtResource("Button")
+theme_override_styles/hover = ExtResource("Hover")
+theme_override_styles/pressed = ExtResource("Well")
+tooltip_text = "После каждой покупки цена удваивается"
+
+[node name="ShopRule" type="ColorRect" parent="InventoryPanel"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 2)
+color = Color(0.318, 0.263, 0.216, 1)
+mouse_filter = 2
+
+[node name="Market" type="HBoxContainer" parent="InventoryPanel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="SellTarget" type="Button" parent="InventoryPanel/Market"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 43)
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.929, 0.780, 0.549, 1)
+theme_override_styles/normal = ExtResource("Button")
+theme_override_styles/hover = ExtResource("Hover")
+theme_override_styles/pressed = ExtResource("Well")
+text = "Продать предмет"
+size_flags_horizontal = 3
+script = ExtResource("2")
+
+[node name="BuyTools" type="Button" parent="InventoryPanel/Market"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 43)
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.929, 0.780, 0.549, 1)
+theme_override_styles/normal = ExtResource("Button")
+theme_override_styles/hover = ExtResource("Hover")
+theme_override_styles/pressed = ExtResource("Well")
+text = "Инструменты · 100"
+size_flags_horizontal = 3
+
+[connection signal="pressed" from="InventoryPanel/ExpandBackpack" to="." method="_on_expand_backpack_pressed"]
+[connection signal="pressed" from="InventoryPanel/Market/BuyTools" to="." method="_on_buy_tools_pressed"]

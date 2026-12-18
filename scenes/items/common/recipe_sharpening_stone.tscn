@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/items/base_item.tscn" id="base"]
+
+[node name="recipe_sharpening_stone" instance=ExtResource("base")]
+item_id = "recipe_sharpening_stone"
+display_name = "Рецепт точильного камня"
+short_name = "РЕЦЕПТ ТОЧИЛЬНОГО КАМНЯ"
+item_type = "recipe"
+description = "4 осколка оружия."

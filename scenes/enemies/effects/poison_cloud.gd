@@ -14,7 +14,7 @@ func _physics_process(delta: float) -> void:
 	if is_instance_valid(player) and global_position.distance_to(player.global_position) <= 58.0 and tick_left <= 0.0:
 		tick_left = 1.0
 		if not bool(player.call("has_resistance", "poison")):
-			player.call("take_damage", 2.0)
+			player.call("take_damage", 2.0, "poison")
 	queue_redraw()
 
 

@@ -20,6 +20,9 @@ var wall_side := ""
 var inward_direction := Vector2.DOWN
 
 var is_open := false
+var visited_destination := ""
+var exhausted := false
+var portal_only := false
 var transition_requested := false
 var difficulty_stars := 1
 var rarity_id := "gray"
@@ -40,6 +43,10 @@ func _ready() -> void:
 	add_to_group("room_exits")
 	_update_placement()
 	_refresh_description()
+
+
+func _exit_tree() -> void:
+	player_in_range = false
 
 
 func _process(_delta: float) -> void:
@@ -121,6 +128,16 @@ func _refresh_description() -> void:
 	if Engine.is_editor_hint():
 		description.text = "ПАК ВРАГОВ\nМОДИФИКАТОРЫ\n★"
 		return
+	if exhausted:
+		description.text = "ПРОХОД ЗАВАЛЕН"
+		return
+	if not visited_destination.is_empty():
+		description.text = visited_destination.to_upper() + "\nЗАЧИЩЕНО"
+		description.add_theme_color_override("font_color", Color("92dbbf"))
+		return
+	if destination_room_id.is_empty():
+		description.text = ""
+		return
 	var stars := ""
 	for _star in range(difficulty_stars):
 		stars += "★"
@@ -146,8 +163,21 @@ func configure_offer(
 	queue_redraw()
 
 
+func remember_destination(room_name: String) -> void:
+	visited_destination = room_name
+	_refresh_description()
+
+
+func close_unused() -> void:
+	exhausted = true
+	var empty_modifiers: Array[String] = []
+	configure_offer("", "", empty_modifiers, 0, "gray")
+	set_open(false)
+
+
 func set_open(value: bool) -> void:
-	is_open = value
+	is_open = value and not exhausted
+	portal_only = value and exhausted
 	transition_requested = false
 	_refresh_interaction()
 	queue_redraw()
@@ -161,7 +191,8 @@ func _refresh_interaction() -> void:
 	if prompt != null:
 		var prompt_distance := 32.0 if wall_side == "south" else 80.0
 		prompt.position = inward_direction * prompt_distance + Vector2(-70, -12)
-		prompt.visible = not Engine.is_editor_hint() and is_open and player_in_range and not transition_requested
+		prompt.text = "K — ТЕЛЕПОРТ" if portal_only else "K — ВОЙТИ"
+		prompt.visible = not Engine.is_editor_hint() and (is_open or portal_only) and player_in_range and not transition_requested
 
 
 func _on_body_entered(body: Node2D) -> void:
@@ -184,7 +215,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	if Engine.is_editor_hint():
 		return
 	if player_in_range and event.is_action_pressed("interact"):
-		_try_enter()
+		if portal_only and not transition_requested:
+			transition_requested = true
+			_refresh_interaction()
+			exit_entered.emit({"collapsed": true})
+		else:
+			_try_enter()
 
 
 func _try_enter() -> void:
@@ -192,7 +228,9 @@ func _try_enter() -> void:
 		return
 	transition_requested = true
 	_refresh_interaction()
-	exit_entered.emit(get_offer())
+	var offer := get_offer()
+	offer["exit"] = self
+	exit_entered.emit(offer)
 
 
 func reset_transition_request() -> void:

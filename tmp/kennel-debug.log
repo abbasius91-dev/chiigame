@@ -1,0 +1,8 @@
+Godot Engine v4.7.2.stable.steam.ed1daf0bf - https://godotengine.org
+
+ERROR: Can't find overlapping bodies when monitoring is off.
+   at: get_overlapping_bodies (scene/2d/physics/area_2d.cpp:465)
+   GDScript backtrace (most recent call first):
+       [0] _run (res://tmp/kennel_debug.gd:133)
+CHEST true["healing_potion", "healing_potion"](710.0, 582.0)(640.0, 582.0)false[]
+CHEST_SMOKE_TEST_OK

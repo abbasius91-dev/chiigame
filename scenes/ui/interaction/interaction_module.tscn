@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/interaction/interaction_module.gd" id="1"]
+[ext_resource type="StyleBoxTexture" path="res://scenes/ui/components/inventory/frame.tres" id="2"]
+
+[node name="InteractionModule" type="PanelContainer"]
+custom_minimum_size = Vector2(476, 0)
+theme_override_styles/panel = ExtResource("2")
+script = ExtResource("1")

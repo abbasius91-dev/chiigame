@@ -131,6 +131,30 @@ func _run() -> void:
 	for door: Node in exits:
 		assert(door.is_open)
 	paused = false
+	game.pending_door_offer = {"enemy_pack_id": "dead_patrol"}
+	game._change_room("prison_crossroads")
+	var crossroads: BaseRoom = game.active_room
+	assert(crossroads.biome == "dungeon" and game._get_room_pack_count("prison_crossroads") == 2)
+	assert(crossroads.remaining_enemies == expected_count + 6)
+	var guards := crossroads.get_node("RoomEnemies").get_children()
+	assert(guards.filter(func(e): return e.enemy_id == "skeleton_spearman").size() == 4)
+	assert(guards.filter(func(e): return e.enemy_id == "skeleton_archer").size() == 2)
+	for enemy in get_nodes_in_group("enemies"):
+		assert(crossroads._is_spawn_inside_room(enemy.global_position))
+		if enemy not in guards:
+			enemy.take_damage(99999.0)
+	assert(crossroads.remaining_enemies == 6)
+	for guard in guards.slice(0, -1):
+		guard.take_damage(99999.0)
+	exits = crossroads.get_room_exits()
+	assert(exits.size() == 4)
+	for door in exits:
+		assert(not door.is_open and door.name == door.wall_side.capitalize() + "Exit")
+		assert(crossroads._is_spawn_inside_room(door.global_position + door.inward_direction * 64))
+	guards.back().take_damage(99999.0)
+	for door in exits:
+		assert(door.is_open)
+	paused = false
 	game.free()
 	print("ROOM_EXIT_PLACEMENT_TESTS_OK: four sides, outline, nested doors, automatic offers and unlock")
 	quit()

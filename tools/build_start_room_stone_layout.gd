@@ -1,7 +1,7 @@
 extends SceneTree
 ## One-time authoring tool. The game uses the saved TileMapLayer cells.
 
-const TILESET_PATH := "res://assets/tilesets/dungeon/v2_sample/stone_sample.tres"
+const TILESET_PATH := "res://assets/biomes/dungeon/tilesets/prison/v2_sample/stone_sample.tres"
 const LAYOUT_PATH := "res://scenes/rooms/layouts/dungeon_stone.tscn"
 const FLIP_H := TileSetAtlasSource.TRANSFORM_FLIP_H
 const FLIP_V := TileSetAtlasSource.TRANSFORM_FLIP_V

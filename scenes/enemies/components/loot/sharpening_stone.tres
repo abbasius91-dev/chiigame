@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="EnemyLootEntry" format=3]
+
+[ext_resource type="Script" path="res://scenes/enemies/enemy_loot_entry.gd" id="entry"]
+[ext_resource type="PackedScene" path="res://scenes/items/common/sharpening_stone.tscn" id="item"]
+
+[resource]
+resource_local_to_scene = true
+script = ExtResource("entry")
+item = ExtResource("item")
+chance = 1.0

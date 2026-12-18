@@ -1,0 +1,99 @@
+Godot Engine v4.7.2.stable.steam.ed1daf0bf - https://godotengine.org
+
+[   0% ] first_scan_filesystem | Started Инициализация проекта (5 steps)
+[   0% ] first_scan_filesystem | Сканирование структуры файлов…
+[  16% ] first_scan_filesystem | Загрузка глобальных имен классов…
+[  33% ] first_scan_filesystem | Проверка GDExtensions…
+[  50% ] first_scan_filesystem | Создание скриптов автозагрузки…
+[  66% ] first_scan_filesystem | Инициализация плагинов…
+[  83% ] first_scan_filesystem | Начало сканирование файлов…
+[ DONE ] first_scan_filesystem
+
+[   0% ] update_scripts_classes | Started Регистрация глобальных классов… (13 steps)
+[   0% ] update_scripts_classes | Orc
+[   7% ] update_scripts_classes | BaseEnemy
+[  14% ] update_scripts_classes | 
+[  21% ] update_scripts_classes | BaseItemDefinition
+[  28% ] update_scripts_classes | 
+[  35% ] update_scripts_classes | ItemDatabase
+[  42% ] update_scripts_classes | 
+[  50% ] update_scripts_classes | 
+[  57% ] update_scripts_classes | 
+[  64% ] update_scripts_classes | 
+[  71% ] update_scripts_classes | 
+[  78% ] update_scripts_classes | 
+[  85% ] update_scripts_classes | 
+[ DONE ] update_scripts_classes
+
+[   0% ] _update_scan_actions | Started Сканирование действий… (7 steps)
+[   0% ] _update_scan_actions | crafting.svg
+[  12% ] _update_scan_actions | crossroads0.png
+[  25% ] _update_scan_actions | crossroads1.png
+[  37% ] _update_scan_actions | crossroads2.png
+[  50% ] _update_scan_actions | crossroads3.png
+[  62% ] _update_scan_actions | crossroads4.png
+[  75% ] _update_scan_actions | crossroads5.png
+[ DONE ] _update_scan_actions
+
+[   0% ] reimport | Started Импорт или повторный импорт ассетов (7 steps)
+[   0% ] reimport | Подготовка файлов к повторному импорту…
+[  12% ] reimport | Подготовка файлов к повторному импорту…
+[  25% ] reimport | Подготовка файлов к повторному импорту…
+[  37% ] reimport | Подготовка файлов к повторному импорту…
+[  50% ] reimport | Подготовка файлов к повторному импорту…
+[  62% ] reimport | Подготовка файлов к повторному импорту…
+[  75% ] reimport | Подготовка файлов к повторному импорту…
+[   0% ] reimport | Выполнение предимпортных операций…
+[   0% ] reimport | crafting.svg
+[  12% ] reimport | crossroads0.png
+[  25% ] reimport | crossroads1.png
+[  37% ] reimport | crossroads2.png
+[  50% ] reimport | crossroads3.png
+[  62% ] reimport | crossroads4.png
+[  75% ] reimport | crossroads5.png
+[  87% ] reimport | Завершение импорта активов…
+[ DONE ] reimport
+
+[   0% ] reimport | Started Импорт или повторный импорт ассетов (7 steps)
+[   0% ] reimport | Выполнение операций после реимпорта…
+[ DONE ] reimport
+
+[   0% ] loading_editor_layout | Started Загрузка редактора (5 steps)
+[   0% ] loading_editor_layout | Загрузка макета редактора…
+[  16% ] loading_editor_layout | Загрузка док-панели…
+[  33% ] loading_editor_layout | Повторное открытие сцен…
+ERROR: Attempt to open script 'res://scenes/ui/reward_selection.gd' resulted in error 'File not found'.
+   at: load_source_code (modules/gdscript/gdscript.cpp:1139)
+ERROR: Failed loading resource: res://scenes/ui/reward_selection.gd.
+   at: _load (core/io/resource_loader.cpp:317)
+SCRIPT ERROR: Parse Error: The member "enemy_id" already exists in parent class Orc.
+   at: GDScript::reload (res://scenes/enemies/catalog_enemy.gd:7)
+ERROR: Failed to load script "res://scenes/enemies/catalog_enemy.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+SCRIPT ERROR: Parse Error: Could not resolve class "CatalogEnemy".
+   at: GDScript::reload (res://scenes/enemies/types/skeleton_archer/skeleton_archer.gd:1)
+ERROR: Failed to load script "res://scenes/enemies/types/skeleton_archer/skeleton_archer.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+SCRIPT ERROR: Parse Error: Could not resolve class "CatalogEnemy".
+   at: GDScript::reload (res://scenes/enemies/types/jailer/jailer.gd:1)
+ERROR: Failed to load script "res://scenes/enemies/types/jailer/jailer.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+[  50% ] loading_editor_layout | Загрузка макета центрального редактора…
+[  66% ] loading_editor_layout | Загрузка макета окна плагина…
+SCRIPT ERROR: Parse Error: Could not resolve class "CatalogEnemy".
+   at: GDScript::reload (res://scenes/enemies/types/hound/hound.gd:1)
+ERROR: Failed to load script "res://scenes/enemies/types/hound/hound.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+SCRIPT ERROR: Parse Error: Could not resolve class "CatalogEnemy".
+   at: GDScript::reload (res://scenes/enemies/types/necromancer/necromancer.gd:1)
+ERROR: Failed to load script "res://scenes/enemies/types/necromancer/necromancer.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+[  83% ] loading_editor_layout | Макет редактора готов.
+[ DONE ] loading_editor_layout
+
+ERROR: Plugin is not attached to debugger.
+   at: is_active (editor/debugger/editor_debugger_plugin.cpp:102)
+ERROR: Cannot save file 'C:/Program Files (x86)/Steam/steamapps/common/Godot Engine/editor_data/editor_settings-4.7.tres'.
+   at: save (scene/resources/resource_format_text.cpp:1768)
+ERROR: Error saving editor settings to C:/Program Files (x86)/Steam/steamapps/common/Godot Engine/editor_data/editor_settings-4.7.tres
+   at: save (editor/settings/editor_settings.cpp:1525)

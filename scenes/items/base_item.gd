@@ -5,7 +5,7 @@ extends Node
 @export var display_name := "Предмет"
 @export_multiline var short_name := "ПРЕДМЕТ"
 @export_multiline var description := ""
-@export_enum("equipment", "consumable", "upgrade_material") var item_type := "equipment"
+@export_enum("equipment", "consumable", "upgrade_material", "crafting_material", "quest", "recipe") var item_type := "equipment"
 @export_enum("common", "quality", "rare", "epic") var rarity_id := "common"
 @export_group("Equipment")
 @export var equipment_slot := ""

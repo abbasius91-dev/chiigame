@@ -50,7 +50,38 @@ func _run_test() -> void:
 	player.call("clear_room_consumable_effects")
 	assert((player.call("get_active_consumable_effects") as Dictionary).is_empty(), "All potion effects must reset after room victory")
 	assert(not player.call("has_resistance", "fire"))
+	_check_sharpening_stone(player)
+	print("CONSUMABLE_EFFECTS_OK")
 	quit(0)
+
+
+func _check_sharpening_stone(player: Player) -> void:
+	var stone := ItemDatabase.get_item("sharpening_stone")
+	assert(ItemDatabase.get_characteristic_lines(stone)[0].contains("+5%"))
+	var melee := player.active_attack_damage
+	var ranged := player.active_attack_projectile_damage
+	var auto_damage := player.auto_attack_damage
+	assert(player.add_inventory_item("sharpening_stone", 2))
+	assert(player.use_backpack_item(_find_item(player.backpack, "sharpening_stone")))
+	assert(not player.use_backpack_item(_find_item(player.backpack, "sharpening_stone")))
+	assert(is_equal_approx(player.active_attack_damage, melee * 1.05))
+	assert(is_equal_approx(player.active_attack_projectile_damage, ranged * 1.05))
+	assert(is_equal_approx(player.auto_attack_damage, auto_damage * 1.05))
+	assert(player.add_inventory_item("active_attack_potion"))
+	assert(player.use_backpack_item(_find_item(player.backpack, "active_attack_potion")))
+	assert(is_equal_approx(player.active_attack_damage, (melee + 6.0) * 1.05))
+	assert(player.add_inventory_item("bow"))
+	assert(player.equip_from_backpack(_find_item(player.backpack, "bow")))
+	var sharpened_bow := player.active_attack_projectile_damage
+	player.clear_room_consumable_effects()
+	assert(is_equal_approx(sharpened_bow, player.active_attack_projectile_damage * 1.05))
+	assert(is_equal_approx(player.auto_attack_damage, auto_damage))
+	assert(player.add_inventory_item("auto_attack_potion"))
+	assert(player.use_backpack_item(_find_item(player.backpack, "auto_attack_potion")))
+	assert(player.use_backpack_item(_find_item(player.backpack, "sharpening_stone")))
+	assert(is_equal_approx(player.auto_attack_damage, (auto_damage + 12.0) * 1.05))
+	player.clear_room_consumable_effects()
+	assert(is_equal_approx(player.auto_attack_damage, auto_damage))
 
 
 func _find_item(items: Array, item_id: String) -> int:

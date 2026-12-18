@@ -216,11 +216,11 @@ func _run_test() -> void:
 	assert((player.get("equipment") as Dictionary).has("ring_right"))
 	assert((player.get("equipment") as Dictionary).has("necklace"))
 
-	var transition := (load("res://scenes/ui/room_transition.tscn") as PackedScene).instantiate()
-	root.add_child(transition)
+	var inventory_panel := (load("res://scenes/ui/components/inventory/inventory.tscn") as PackedScene).instantiate()
+	root.add_child(inventory_panel)
 	await process_frame
-	transition.call("update_inventory", player.call("get_inventory_state"))
-	transition.call("update_character_stats", player.call("get_character_stats"))
+	inventory_panel.call("update_inventory", player.call("get_inventory_state"))
+	inventory_panel.call("update_character_stats", player.call("get_character_stats"))
 	var short_sword_index := _find_item(player.get("backpack"), "short_sword")
 	var short_sword_instance: Variant = (player.get("backpack") as Array)[short_sword_index]
 	var drag_data := {
@@ -228,9 +228,9 @@ func _run_test() -> void:
 		"source_key": short_sword_index,
 		"item_instance": short_sword_instance,
 	}
-	assert(transition.call("can_accept_item_drop", drag_data, "equipment", "active_attack"))
-	assert(not transition.call("can_accept_item_drop", drag_data, "equipment", "chest"))
-	assert(transition.call("can_accept_item_drop", drag_data, "sell", "shop"))
+	assert(inventory_panel.call("can_accept_item_drop", drag_data, "equipment", "active_attack"))
+	assert(not inventory_panel.call("can_accept_item_drop", drag_data, "equipment", "chest"))
+	assert(inventory_panel.call("can_accept_item_drop", drag_data, "sell", "shop"))
 
 	var common_item := {"id": "health_helmet", "upgrade": 0}
 	var rare_upgraded_item := {"id": "ebonite_knuckles", "upgrade": 3}
@@ -238,7 +238,7 @@ func _run_test() -> void:
 	# Base price 10, rare bonus 20 and three upgrade levels at 10 each.
 	var price := ItemDb.get_sell_price(rare_upgraded_item)
 	assert(price == 60)
-	var tooltip: Control = transition.call("create_item_tooltip", "ebonite_knuckles", rare_upgraded_item)
+	var tooltip: Control = inventory_panel.call("create_item_tooltip", "ebonite_knuckles", rare_upgraded_item)
 	assert(tooltip.get_child(0).text.contains("Цена продажи  %d золота" % price))
 	tooltip.free()
 	var sold_index := _find_item(player.get("backpack"), "short_sword")
@@ -261,9 +261,9 @@ func _run_test() -> void:
 	assert(starter_player.auto_attack_damage == starter_player.base_auto_attack_damage + 56.0)
 	assert(starter_player.active_attack_damage == base_active_damage + 56.0)
 	assert(starter_player.current_health == base_health)
-	transition.call("update_inventory", starter_player.get_inventory_state())
-	transition.call("update_character_stats", starter_player.get_character_stats())
-	var hidden: String = transition.call("_build_item_tooltip_text", ItemDb.get_item("rusty_dagger"))
+	inventory_panel.call("update_inventory", starter_player.get_inventory_state())
+	inventory_panel.call("update_character_stats", starter_player.get_character_stats())
+	var hidden: String = inventory_panel.call("_build_item_tooltip_text", ItemDb.get_item("rusty_dagger"))
 	assert(hidden.contains("Неизвестный бонус за полностью улучшенный комплект"))
 	assert(not hidden.contains("+100") and not hidden.contains("+50"))
 	assert(starter_player.sell_equipped_item("auto_attack")["price"] == 1)

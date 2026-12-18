@@ -74,7 +74,7 @@ func _physics_process(delta: float) -> void:
 		if tick_left <= 0.0:
 			tick_left = 1.5
 			if is_instance_valid(player) and not bool(player.call("has_resistance", "poison")):
-				player.call("take_damage", 2.0)
+				player.call("take_damage", 2.0, "poison")
 	elif effect_type == "torch_heat":
 		tick_left -= delta
 		if tick_left <= 0.0:

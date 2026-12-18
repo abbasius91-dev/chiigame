@@ -1,0 +1,238 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/rooms/base_room.tscn" id="base"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/types/prison_forge/prison_forge_layout.tscn" id="layout"]
+[ext_resource type="PackedScene" path="res://scenes/enviroment/room_exit/room_exit.tscn" id="exit"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/components/enemy_spawn_point/enemy_spawn_point.tscn" id="spawn"]
+[ext_resource type="PackedScene" path="res://scenes/props/torch.tscn" id="torch"]
+[ext_resource type="PackedScene" path="res://scenes/enviroment/brazier/brazier.tscn" id="fire"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/types/blacksmith/blacksmith.tscn" id="boss"]
+[ext_resource type="PackedScene" path="res://scenes/enviroment/torture_tools_table/torture_tools_table.tscn" id="table"]
+[ext_resource type="PackedScene" path="res://scenes/enviroment/dungeon_crate/dungeon_crate.tscn" id="crate"]
+[ext_resource type="Script" path="res://scenes/rooms/types/prison_forge/lava_pool.gd" id="lava_pool"]
+[ext_resource type="Script" path="res://scenes/rooms/types/prison_forge/fire_trap.gd" id="fire_trap"]
+
+[sub_resource type="CanvasItemMaterial" id="glow"]
+light_mode = 1
+
+[node name="PrisonForge" instance=ExtResource("base")]
+room_width = 12
+room_height = 20
+player_spawn_position = Vector2(0, 536)
+metadata/display_name = "Тюремная кузня"
+
+[node name="DungeonStone" parent="." instance=ExtResource("layout")]
+
+[node name="Blacksmith" parent="RoomEnemies" instance=ExtResource("boss")]
+position = Vector2(0, -464)
+spawn_chest = true
+detection_radius = 680.0
+
+[node name="Environment" type="Node2D" parent="."]
+
+[node name="Hazards" type="Node2D" parent="."]
+material = SubResource("glow")
+
+[node name="WestGateTorch" parent="Torches" instance=ExtResource("torch")]
+position = Vector2(-354, -552)
+base_energy = 1.7
+
+[node name="EastGateTorch" parent="Torches" instance=ExtResource("torch")]
+position = Vector2(354, -552)
+base_energy = 1.7
+
+[node name="WestExit" parent="Exits" instance=ExtResource("exit")]
+position = Vector2(-384, -448)
+
+[node name="Torch1" parent="Torches" instance=ExtResource("torch")]
+position = Vector2(-212, -658)
+base_energy = 1.7
+
+[node name="Torch2" parent="Torches" instance=ExtResource("torch")]
+position = Vector2(-362, -248)
+base_energy = 1.7
+
+[node name="Torch3" parent="Torches" instance=ExtResource("torch")]
+position = Vector2(-362, 112)
+base_energy = 1.7
+
+[node name="Torch4" parent="Torches" instance=ExtResource("torch")]
+position = Vector2(-362, 500)
+base_energy = 1.7
+
+[node name="Brazier5" parent="Environment" instance=ExtResource("fire")]
+position = Vector2(-128, -300)
+
+[node name="Brazier6" parent="Environment" instance=ExtResource("fire")]
+position = Vector2(-128, -64)
+
+[node name="Brazier7" parent="Environment" instance=ExtResource("fire")]
+position = Vector2(-128, 160)
+
+[node name="Brazier8" parent="Environment" instance=ExtResource("fire")]
+position = Vector2(-128, 384)
+
+[node name="WestWorkbench" parent="Environment" instance=ExtResource("table")]
+position = Vector2(-208, -578)
+
+[node name="WestCrate" parent="Environment" instance=ExtResource("crate")]
+position = Vector2(-320, 578)
+
+[node name="WestChest" type="Marker2D" parent="ChestSpawnPoints"]
+position = Vector2(-208, 560)
+
+[node name="Spawn9" parent="SpawnPoints" instance=ExtResource("spawn")]
+position = Vector2(-245, -320)
+spawn_spacing = 56.0
+
+[node name="Spawn10" parent="SpawnPoints" instance=ExtResource("spawn")]
+position = Vector2(-244, -40)
+spawn_spacing = 56.0
+
+[node name="Spawn11" parent="SpawnPoints" instance=ExtResource("spawn")]
+position = Vector2(-64, 80)
+spawn_spacing = 56.0
+
+[node name="Spawn12" parent="SpawnPoints" instance=ExtResource("spawn")]
+position = Vector2(-264, 380)
+spawn_spacing = 56.0
+
+[node name="EastExit" parent="Exits" instance=ExtResource("exit")]
+position = Vector2(384, -448)
+
+[node name="Torch13" parent="Torches" instance=ExtResource("torch")]
+position = Vector2(212, -658)
+base_energy = 1.7
+
+[node name="Torch14" parent="Torches" instance=ExtResource("torch")]
+position = Vector2(362, -248)
+base_energy = 1.7
+
+[node name="Torch15" parent="Torches" instance=ExtResource("torch")]
+position = Vector2(362, 112)
+base_energy = 1.7
+
+[node name="Torch16" parent="Torches" instance=ExtResource("torch")]
+position = Vector2(362, 500)
+base_energy = 1.7
+
+[node name="Brazier17" parent="Environment" instance=ExtResource("fire")]
+position = Vector2(128, -300)
+
+[node name="Brazier18" parent="Environment" instance=ExtResource("fire")]
+position = Vector2(128, -64)
+
+[node name="Brazier19" parent="Environment" instance=ExtResource("fire")]
+position = Vector2(128, 160)
+
+[node name="Brazier20" parent="Environment" instance=ExtResource("fire")]
+position = Vector2(128, 384)
+
+[node name="EastWorkbench" parent="Environment" instance=ExtResource("table")]
+position = Vector2(208, -578)
+
+[node name="EastCrate" parent="Environment" instance=ExtResource("crate")]
+position = Vector2(320, 578)
+
+[node name="EastChest" type="Marker2D" parent="ChestSpawnPoints"]
+position = Vector2(208, 560)
+
+[node name="Spawn21" parent="SpawnPoints" instance=ExtResource("spawn")]
+position = Vector2(245, -320)
+spawn_spacing = 56.0
+
+[node name="Spawn22" parent="SpawnPoints" instance=ExtResource("spawn")]
+position = Vector2(244, -40)
+spawn_spacing = 56.0
+
+[node name="Spawn23" parent="SpawnPoints" instance=ExtResource("spawn")]
+position = Vector2(64, 80)
+spawn_spacing = 56.0
+
+[node name="Spawn24" parent="SpawnPoints" instance=ExtResource("spawn")]
+position = Vector2(264, 380)
+spawn_spacing = 56.0
+
+[node name="NorthWestPool" type="Node2D" parent="Hazards"]
+position = Vector2(-252, -184)
+use_parent_material = true
+script = ExtResource("lava_pool")
+cycle_offset = 3.0
+
+[node name="NorthCenterPool" type="Node2D" parent="Hazards"]
+position = Vector2(0, -184)
+use_parent_material = true
+script = ExtResource("lava_pool")
+cycle_offset = 0.0
+
+[node name="NorthEastPool" type="Node2D" parent="Hazards"]
+position = Vector2(252, -184)
+use_parent_material = true
+script = ExtResource("lava_pool")
+cycle_offset = 3.0
+
+[node name="SouthWestPool" type="Node2D" parent="Hazards"]
+position = Vector2(-252, 272)
+use_parent_material = true
+script = ExtResource("lava_pool")
+cycle_offset = 0.0
+
+[node name="SouthCenterPool" type="Node2D" parent="Hazards"]
+position = Vector2(0, 272)
+use_parent_material = true
+script = ExtResource("lava_pool")
+cycle_offset = 3.0
+
+[node name="SouthEastPool" type="Node2D" parent="Hazards"]
+position = Vector2(252, 272)
+use_parent_material = true
+script = ExtResource("lava_pool")
+cycle_offset = 0.0
+
+[node name="WestUpper" type="Node2D" parent="Hazards"]
+position = Vector2(-384, -372)
+use_parent_material = true
+z_index = 3
+script = ExtResource("fire_trap")
+start_delay = 1.2
+
+[node name="EastUpper" type="Node2D" parent="Hazards"]
+position = Vector2(384, -18)
+use_parent_material = true
+z_index = 3
+script = ExtResource("fire_trap")
+start_delay = 2.1
+
+[node name="WestLower" type="Node2D" parent="Hazards"]
+position = Vector2(-384, 56)
+use_parent_material = true
+z_index = 3
+script = ExtResource("fire_trap")
+start_delay = 3
+
+[node name="EastLower" type="Node2D" parent="Hazards"]
+position = Vector2(384, 332)
+use_parent_material = true
+z_index = 3
+script = ExtResource("fire_trap")
+start_delay = 3.9
+
+[connection signal="died" from="RoomEnemies/Blacksmith" to="Hazards/NorthWestPool" method="shutdown"]
+
+[connection signal="died" from="RoomEnemies/Blacksmith" to="Hazards/NorthCenterPool" method="shutdown"]
+
+[connection signal="died" from="RoomEnemies/Blacksmith" to="Hazards/NorthEastPool" method="shutdown"]
+
+[connection signal="died" from="RoomEnemies/Blacksmith" to="Hazards/SouthWestPool" method="shutdown"]
+
+[connection signal="died" from="RoomEnemies/Blacksmith" to="Hazards/SouthCenterPool" method="shutdown"]
+
+[connection signal="died" from="RoomEnemies/Blacksmith" to="Hazards/SouthEastPool" method="shutdown"]
+
+[connection signal="died" from="RoomEnemies/Blacksmith" to="Hazards/WestUpper" method="shutdown"]
+
+[connection signal="died" from="RoomEnemies/Blacksmith" to="Hazards/EastUpper" method="shutdown"]
+
+[connection signal="died" from="RoomEnemies/Blacksmith" to="Hazards/WestLower" method="shutdown"]
+
+[connection signal="died" from="RoomEnemies/Blacksmith" to="Hazards/EastLower" method="shutdown"]

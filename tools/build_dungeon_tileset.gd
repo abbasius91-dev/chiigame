@@ -2,13 +2,13 @@ extends SceneTree
 ## Normalize the generated 4x4 source atlas and save a reusable Godot TileSet.
 
 func _initialize() -> void:
-	var image := Image.load_from_file("res://assets/tilesets/dungeon/dungeon_source.png")
+	var image := Image.load_from_file("res://assets/biomes/dungeon/tilesets/prison/dungeon_source.png")
 	assert(image != null and not image.is_empty(), "Dungeon source image must load")
 	image.resize(128, 128, Image.INTERPOLATE_NEAREST)
-	assert(image.save_png("res://assets/tilesets/dungeon/dungeon.png") == OK)
+	assert(image.save_png("res://assets/biomes/dungeon/tilesets/prison/dungeon.png") == OK)
 	var texture: Texture2D
-	if ResourceLoader.exists("res://assets/tilesets/dungeon/dungeon.png"):
-		texture = load("res://assets/tilesets/dungeon/dungeon.png")
+	if ResourceLoader.exists("res://assets/biomes/dungeon/tilesets/prison/dungeon.png"):
+		texture = load("res://assets/biomes/dungeon/tilesets/prison/dungeon.png")
 	else:
 		texture = ImageTexture.create_from_image(image)
 	var atlas := TileSetAtlasSource.new()
@@ -28,6 +28,6 @@ func _initialize() -> void:
 	var tiles := TileSet.new()
 	tiles.tile_size = Vector2i(32, 32)
 	tiles.add_source(atlas, 0)
-	assert(ResourceSaver.save(tiles, "res://assets/tilesets/dungeon/dungeon.tres") == OK)
+	assert(ResourceSaver.save(tiles, "res://assets/biomes/dungeon/tilesets/prison/dungeon.tres") == OK)
 	print("DUNGEON_TILESET_BUILD_OK")
 	quit()

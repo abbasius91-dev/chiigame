@@ -4,10 +4,22 @@
 [ext_resource type="Script" path="res://scenes/enemies/types/jailer/jailer.gd" id="2_script"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/types/jailer/jailer_visual.tscn" id="3_visual"]
 
+[ext_resource type="Script" path="res://scenes/enemies/enemy_loot_entry.gd" id="loot_entry"]
+[ext_resource type="PackedScene" path="res://scenes/items/epic/jailer_key.tscn" id="key"]
+
+[sub_resource type="Resource" id="KeyDrop"]
+script = ExtResource("loot_entry")
+item = ExtResource("key")
+chance = 100.0
+
 [node name="Jailer" instance=ExtResource("1_base")]
 script = ExtResource("2_script")
+additional_loot_items = Array[ExtResource("loot_entry")]([SubResource("KeyDrop")])
 enemy_id = "jailer"
 enemy_display_name = "Тюремщик"
+gold_drop_chance = 100.0
+gold_min = 10
+gold_max = 100
 max_health = 160.0
 attack_damage = 4.0
 move_speed = 48.0

@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/items/base_item.tscn" id="base"]
+
+[node name="recipe_light_elixir" instance=ExtResource("base")]
+item_id = "recipe_light_elixir"
+display_name = "Рецепт эликсира света"
+short_name = "РЕЦЕПТ ЭЛИКСИРА СВЕТА"
+item_type = "recipe"
+description = "4 глаза зверя."

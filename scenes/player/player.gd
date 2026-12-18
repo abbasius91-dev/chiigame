@@ -4,6 +4,7 @@ extends CharacterBody2D
 signal health_changed(current_health: float, maximum_health: float)
 signal died
 signal inventory_changed
+signal recipe_learned(result_id: String)
 signal active_effects_changed(active_effects: Dictionary)
 
 const DAGGER_SCENE := preload("res://scenes/combat/dagger.tscn")
@@ -12,6 +13,7 @@ const ItemDb := preload("res://scenes/items/item_database.gd")
 const COMPASS_DELAY := 20.0
 const ENEMY_COMPASS_RADIUS := 66.0
 const CHEST_COMPASS_RADIUS := 102.0
+const DAMAGE_COLORS := {"poison": Color("48ff51"), "fire": Color("ff2420")}
 
 @export var move_speed := 220.0
 @export_group("Health")
@@ -21,16 +23,22 @@ const CHEST_COMPASS_RADIUS := 102.0
 @export var dash_duration := 0.14
 @export var dash_cooldown := 1.4
 @export_group("Active Attack")
-@export var active_attack_damage := 8.0
+@export var active_attack_damage := 8.0:
+	get:
+		return (active_attack_damage + float(attack_potion_bonuses.get("active_attack", 0.0))) * attack_damage_multiplier
 @export var active_attack_radius := 58.0
 @export var active_attack_cooldown := 0.48
 @export_group("Auto Attack")
-@export var auto_attack_damage := 32.0
+@export var auto_attack_damage := 32.0:
+	get:
+		return (auto_attack_damage + float(attack_potion_bonuses.get("auto_attack", 0.0))) * attack_damage_multiplier
 @export var auto_attack_radius := 115.0
 @export var auto_attack_windup := 0.55
 @export var auto_attack_cooldown := 1.25
 @export_group("Active Attack Projectile")
-@export var active_attack_projectile_damage := 18.0
+@export var active_attack_projectile_damage := 18.0:
+	get:
+		return (active_attack_projectile_damage + float(attack_potion_bonuses.get("active_attack_projectile", 0.0))) * attack_damage_multiplier
 @export var active_attack_projectile_range := 200.0
 @export var active_attack_projectile_cooldown := 2.0
 
@@ -68,6 +76,8 @@ var equipment: Dictionary = {
 	"necklace": "",
 }
 var active_consumable_effects: Dictionary = {}
+var attack_potion_bonuses: Dictionary = {}
+var attack_damage_multiplier := 1.0
 var base_max_health := 0.0
 var base_active_attack_damage := 0.0
 var base_active_attack_projectile_damage := 0.0
@@ -102,6 +112,9 @@ var dagger_poison_active := false
 var target_range_bonus := 0.0
 var pending_next_kill_heal := 0.0
 var gold := 0
+var has_portal_stone := false
+var has_crafting_kit := false
+var learned_recipes: Array[String] = []
 var dash_disabled := false
 var room_dash_cooldown_penalty := 0.0
 var room_healing_multiplier := 1.0
@@ -116,6 +129,7 @@ var sharp_wall_damage := 0.0
 
 
 func _ready() -> void:
+	damage_feedback.flash_changed.connect(character_sprite.set_damage_flash)
 	character_sprite.connect(&"bow_released", _release_arrows)
 	_initialize_backpack_slots()
 	base_max_health = max_health
@@ -141,6 +155,14 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	_update_cooldowns(delta)
 	_update_damage_over_time(delta)
+	# A lethal tick can switch to the main menu inside died.emit().
+	if not is_inside_tree():
+		return
+	if is_dead:
+		velocity = Vector2.ZERO
+		visual_actual_speed = 0.0
+		_update_visual_state()
+		return
 	_update_enemy_compass(delta)
 	_update_chest_compass()
 	_update_combat_health_regeneration(delta)
@@ -157,12 +179,6 @@ func _physics_process(delta: float) -> void:
 
 	if Input.is_action_just_pressed("switch_target"):
 		_cycle_selected_target()
-
-	if is_dead:
-		velocity = Vector2.ZERO
-		visual_actual_speed = 0.0
-		_update_visual_state()
-		return
 
 	if dash_time_left > 0.0:
 		dash_time_left -= delta
@@ -324,7 +340,7 @@ func _hit_with_orbiting_sword(enemy: Node2D) -> void:
 	auto_attack_counter += 1
 	var damage := auto_attack_damage
 	if bool(active_set_effects.get("third_auto_bonus", false)) and auto_attack_counter % 3 == 0:
-		damage += 20.0
+		damage += 20.0 * attack_damage_multiplier
 	_damage_attack_target(enemy, damage, "auto")
 
 
@@ -475,6 +491,9 @@ func _get_enemies_in_attack_range() -> Array[Node2D]:
 
 
 func _update_selected_target() -> void:
+	# Target death also queues this method for the end of the frame.
+	if is_dead or not is_inside_tree():
+		return
 	var enemies_in_range := _get_enemies_in_attack_range()
 	if enemies_in_range.is_empty():
 		_set_selected_target(null)
@@ -535,12 +554,12 @@ func _enemy_hit_radius(enemy: Node2D) -> float:
 	return 0.0
 
 
-func take_damage(amount: float) -> void:
+func take_damage(amount: float, damage_type := "") -> void:
 	if is_dead or dash_time_left > 0.0:
 		return
 	if dodge_chance > 0.0 and randf() < dodge_chance:
 		return
-	_apply_damage(amount)
+	_apply_damage(amount, damage_type)
 
 
 func take_environment_damage(amount: float) -> void:
@@ -549,12 +568,12 @@ func take_environment_damage(amount: float) -> void:
 	_apply_damage(amount)
 
 
-func _apply_damage(amount: float) -> void:
+func _apply_damage(amount: float, damage_type := "") -> void:
 	var health_before := current_health
 	current_health = maxf(0.0, current_health - amount * (1.0 - incoming_damage_reduction))
 	if current_health < health_before:
 		reset_enemy_compass()
-	damage_feedback.play(health_before - current_health)
+	damage_feedback.play(health_before - current_health, DAMAGE_COLORS.get(damage_type, Color.WHITE))
 	health_changed.emit(current_health, max_health)
 	queue_redraw()
 	if current_health <= 0.0:
@@ -650,7 +669,7 @@ func _update_damage_over_time(delta: float) -> void:
 		effect["time_left"] = float(effect["time_left"]) - delta
 		effect["tick_left"] = float(effect["tick_left"]) - delta
 		if float(effect["tick_left"]) <= 0.0 and float(effect["time_left"]) >= 0.0:
-			take_damage(float(effect["damage_per_tick"]))
+			take_damage(float(effect["damage_per_tick"]), effect_id)
 			effect["tick_left"] = float(effect["tick_interval"])
 		if float(effect["time_left"]) <= 0.0:
 			expired_effects.append(effect_id)
@@ -660,15 +679,34 @@ func _update_damage_over_time(delta: float) -> void:
 		damage_over_time_effects.erase(effect_id)
 
 
+func learn_recipe(item_id: String) -> void:
+	if not item_id.begins_with("recipe_"):
+		return
+	var result := item_id.trim_prefix("recipe_")
+	if result in learned_recipes:
+		return
+	learned_recipes.append(result)
+	recipe_learned.emit(result)
+
+
 func add_inventory_item(item_id: String, amount := 1) -> bool:
-	if ItemDb.get_item(item_id).is_empty():
+	var item := ItemDb.get_item(item_id)
+	if item.is_empty():
+		return false
+	if item.type == "recipe" and amount > 0:
+		learn_recipe(item_id)
+		return true
+	if ItemDb.is_quest_item(item_id) and (amount != 1 or get_item_count(item_id) > 0):
 		return false
 	var added_count := 0
 	for _index in range(amount):
-		var empty_index := _find_empty_backpack_slot()
-		if empty_index < 0:
+		var index := ItemDb.find_space(backpack, item_id)
+		if index < 0:
 			break
-		backpack[empty_index] = {"id": item_id, "upgrade": 0}
+		if backpack[index].is_empty():
+			backpack[index] = {"id": item_id, "upgrade": 0}
+		else:
+			backpack[index]["count"] = int(backpack[index].get("count", 1)) + 1
 		added_count += 1
 	inventory_changed.emit()
 	return added_count == amount
@@ -729,30 +767,9 @@ func use_backpack_item(index: int) -> bool:
 	var item := ItemDb.get_item(item_id)
 	if String(item.get("type", "")) == "equipment":
 		return equip_from_backpack(index)
-	return use_consumable_from_backpack(index)
-
-
-func absorb_set(index: int, set_id: String) -> Array[String]:
-	var removed: Array[String] = []
-	if index < 0 or index >= backpack.size():
-		return removed
-	var stone := backpack[index]
-	if stone.get("id") != "soul_stone" or stone.has("souls"):
-		return removed
-	var slots: Array = ItemDb.absorbable_sets(equipment).get(set_id, [])
-	if slots.is_empty():
-		return removed
-	# Keep earlier enchantments flat when an enchanted piece is absorbed.
-	var souls := [{"set_id": set_id, "ids": removed}]
-	for slot: String in slots:
-		var piece: Dictionary = equipment[slot]
-		removed.append(piece.id)
-		souls.append_array(piece.get("souls", []))
-		equipment[slot] = ""
-	stone["souls"] = souls
-	_refresh_equipment_bonuses()
-	inventory_changed.emit()
-	return removed.duplicate()
+	if item.get("type") == "consumable":
+		return use_consumable_from_backpack(index)
+	return false
 
 
 func apply_soul_stone(index: int, kind: String, key: Variant) -> bool:
@@ -777,6 +794,9 @@ func apply_soul_stone(index: int, kind: String, key: Variant) -> bool:
 
 
 func _refresh_equipment_bonuses() -> void:
+	character_sprite.call(
+		&"set_equipment", _item_instance_id(equipment["head"]), _item_instance_id(equipment["chest"])
+	)
 	var health_bonus := 0.0
 	var active_bonus := 0.0
 	var active_projectile_bonus := 0.0
@@ -947,7 +967,7 @@ func get_item_count(item_id: String) -> int:
 	var count := 0
 	for item_instance: Dictionary in backpack:
 		if _item_instance_id(item_instance) == item_id:
-			count += 1
+			count += int(item_instance.get("count", 1))
 	return count
 
 
@@ -973,8 +993,8 @@ func move_backpack_item(source_index: int, target_index: int) -> bool:
 	if source_item.get("id") == "soul_stone" and source_item.has("souls"):
 		if ItemDb.get_item(_item_instance_id(target_item)).get("type") == "equipment":
 			return apply_soul_stone(source_index, "backpack", target_index)
-	backpack[target_index] = source_item
-	backpack[source_index] = target_item
+	if not ItemDb.move_one(backpack, source_index, backpack, target_index):
+		return false
 	inventory_changed.emit()
 	return true
 
@@ -987,7 +1007,9 @@ func sell_backpack_item(index: int) -> Dictionary:
 	if item_id.is_empty():
 		return {}
 	var price := ItemDb.get_sell_price(item_instance)
-	backpack[index] = {}
+	if price <= 0:
+		return {}
+	ItemDb.take_one(backpack, index)
 	gold += price
 	inventory_changed.emit()
 	return {"item_id": item_id, "price": price}
@@ -999,6 +1021,8 @@ func sell_equipped_item(slot: String) -> Dictionary:
 	if item_id.is_empty():
 		return {}
 	var price := ItemDb.get_sell_price(item_instance)
+	if price <= 0:
+		return {}
 	equipment[slot] = ""
 	gold += price
 	_refresh_equipment_bonuses()
@@ -1058,9 +1082,8 @@ func use_consumable_from_backpack(index: int) -> bool:
 					if current_health >= max_health:
 						return false
 					_apply_consumable_healing(value)
-				"active_attack": active_attack_damage += value
-				"auto_attack": auto_attack_damage += value
-				"active_attack_projectile": active_attack_projectile_damage += value
+				"active_attack", "auto_attack", "active_attack_projectile":
+					attack_potion_bonuses[effect_id] = value
 				"move_speed": move_speed += value
 				"dash_cooldown": dash_cooldown = maxf(0.15, dash_cooldown - value)
 				"temporary_health":
@@ -1068,9 +1091,8 @@ func use_consumable_from_backpack(index: int) -> bool:
 					current_health += value
 					health_changed.emit(current_health, max_health)
 				"vision_radius": vision_light.texture_scale += value / 128.0
-				"all_melee":
-					active_attack_damage += value
-					auto_attack_damage += value
+				"all_attack_damage_percent":
+					attack_damage_multiplier = 1.0 + value / 100.0
 				"double_dagger": double_dagger_active = true
 				"dagger_poison": dagger_poison_active = true
 				"auto_fire": auto_fire_active = true
@@ -1095,6 +1117,8 @@ func clear_room_consumable_effects() -> void:
 	if active_consumable_effects.is_empty():
 		return
 	active_consumable_effects.clear()
+	attack_potion_bonuses.clear()
+	attack_damage_multiplier = 1.0
 	damage_over_time_effects.clear()
 	double_dagger_active = false
 	dagger_poison_active = false

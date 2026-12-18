@@ -1,0 +1,190 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/rooms/base_room.tscn" id="base"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/types/crypt/crypt_layout.tscn" id="layout"]
+[ext_resource type="PackedScene" path="res://scenes/enviroment/room_exit/room_exit.tscn" id="exit"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/components/enemy_spawn_point/enemy_spawn_point.tscn" id="spawn"]
+[ext_resource type="PackedScene" path="res://scenes/props/torch.tscn" id="torch"]
+[ext_resource type="PackedScene" path="res://scenes/enviroment/brazier/brazier.tscn" id="fire"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/types/necromancer/necromancer.tscn" id="mage"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/types/elder_necromancer/elder_necromancer.tscn" id="boss"]
+[ext_resource type="PackedScene" path="res://scenes/enviroment/grave/grave.tscn" id="grave"]
+
+[node name="Crypt" instance=ExtResource("base")]
+room_width = 14
+room_height = 14
+player_spawn_position = Vector2(0, 336)
+metadata/display_name = "Склеп"
+
+[node name="DungeonStone" parent="." instance=ExtResource("layout")]
+
+[node name="Torch1" parent="Torches" instance=ExtResource("torch")]
+position = Vector2(-288, -467)
+base_energy = 2.0
+
+[node name="Torch2" parent="Torches" instance=ExtResource("torch")]
+position = Vector2(288, -467)
+base_energy = 2.0
+
+[node name="Torch3" parent="Torches" instance=ExtResource("torch")]
+position = Vector2(-420, -210)
+base_energy = 2.0
+
+[node name="Torch4" parent="Torches" instance=ExtResource("torch")]
+position = Vector2(420, -210)
+base_energy = 2.0
+
+[node name="Torch5" parent="Torches" instance=ExtResource("torch")]
+position = Vector2(-420, 210)
+base_energy = 2.0
+
+[node name="Torch6" parent="Torches" instance=ExtResource("torch")]
+position = Vector2(420, 210)
+base_energy = 2.0
+
+[node name="Spawn1" parent="SpawnPoints" instance=ExtResource("spawn")]
+position = Vector2(-288, 32)
+spawn_spacing = 76.0
+
+[node name="Spawn2" parent="SpawnPoints" instance=ExtResource("spawn")]
+position = Vector2(288, 32)
+spawn_spacing = 76.0
+
+[node name="Spawn3" parent="SpawnPoints" instance=ExtResource("spawn")]
+position = Vector2(-112, -56)
+spawn_spacing = 76.0
+
+[node name="Spawn4" parent="SpawnPoints" instance=ExtResource("spawn")]
+position = Vector2(112, -56)
+spawn_spacing = 76.0
+
+[node name="Spawn5" parent="SpawnPoints" instance=ExtResource("spawn")]
+position = Vector2(-288, 192)
+spawn_spacing = 76.0
+
+[node name="Spawn6" parent="SpawnPoints" instance=ExtResource("spawn")]
+position = Vector2(288, 192)
+spawn_spacing = 76.0
+
+[node name="WestExit" parent="Exits" instance=ExtResource("exit")]
+position = Vector2(-448, 0)
+
+[node name="EastExit" parent="Exits" instance=ExtResource("exit")]
+position = Vector2(448, 0)
+
+[node name="ElderNecromancer" parent="RoomEnemies" instance=ExtResource("boss")]
+position = Vector2(0, -240)
+spawn_chest = true
+
+[node name="Necromancer1" parent="RoomEnemies" instance=ExtResource("mage")]
+position = Vector2(-240, -176)
+
+[node name="Necromancer2" parent="RoomEnemies" instance=ExtResource("mage")]
+position = Vector2(240, -176)
+
+[node name="ChestSpawnPoint1" type="Marker2D" parent="ChestSpawnPoints"]
+position = Vector2(0, -384)
+
+[node name="Environment" type="Node2D" parent="."]
+
+[node name="Brazier1" parent="Environment" instance=ExtResource("fire")]
+position = Vector2(-144, -336)
+
+[node name="Brazier2" parent="Environment" instance=ExtResource("fire")]
+position = Vector2(144, -336)
+
+[node name="Brazier3" parent="Environment" instance=ExtResource("fire")]
+position = Vector2(-336, 336)
+
+[node name="Brazier4" parent="Environment" instance=ExtResource("fire")]
+position = Vector2(336, 336)
+
+[node name="Graves" type="Node2D" parent="Environment"]
+
+[node name="Grave01" parent="Environment/Graves" instance=ExtResource("grave")]
+position = Vector2(-384, -356)
+frame = 2
+
+[node name="Grave02" parent="Environment/Graves" instance=ExtResource("grave")]
+position = Vector2(384, -356)
+frame = 1
+
+[node name="Grave03" parent="Environment/Graves" instance=ExtResource("grave")]
+position = Vector2(-292, -360)
+
+[node name="Grave04" parent="Environment/Graves" instance=ExtResource("grave")]
+position = Vector2(292, -360)
+frame = 2
+
+[node name="Grave05" parent="Environment/Graves" instance=ExtResource("grave")]
+position = Vector2(-208, -356)
+frame = 1
+
+[node name="Grave06" parent="Environment/Graves" instance=ExtResource("grave")]
+position = Vector2(208, -356)
+
+[node name="Grave07" parent="Environment/Graves" instance=ExtResource("grave")]
+position = Vector2(-378, -240)
+frame = 1
+
+[node name="Grave08" parent="Environment/Graves" instance=ExtResource("grave")]
+position = Vector2(378, -240)
+
+[node name="Grave09" parent="Environment/Graves" instance=ExtResource("grave")]
+position = Vector2(-376, -114)
+
+[node name="Grave10" parent="Environment/Graves" instance=ExtResource("grave")]
+position = Vector2(376, -114)
+frame = 2
+
+[node name="Grave11" parent="Environment/Graves" instance=ExtResource("grave")]
+position = Vector2(-132, -195)
+frame = 2
+
+[node name="Grave12" parent="Environment/Graves" instance=ExtResource("grave")]
+position = Vector2(132, -195)
+frame = 1
+
+[node name="Grave13" parent="Environment/Graves" instance=ExtResource("grave")]
+position = Vector2(-384, 116)
+frame = 2
+
+[node name="Grave14" parent="Environment/Graves" instance=ExtResource("grave")]
+position = Vector2(384, 116)
+
+[node name="Grave15" parent="Environment/Graves" instance=ExtResource("grave")]
+position = Vector2(-380, 252)
+
+[node name="Grave16" parent="Environment/Graves" instance=ExtResource("grave")]
+position = Vector2(380, 252)
+frame = 1
+
+[node name="Grave17" parent="Environment/Graves" instance=ExtResource("grave")]
+position = Vector2(-144, 117)
+frame = 1
+
+[node name="Grave18" parent="Environment/Graves" instance=ExtResource("grave")]
+position = Vector2(144, 117)
+frame = 2
+
+[node name="Grave19" parent="Environment/Graves" instance=ExtResource("grave")]
+position = Vector2(-136, 238)
+
+[node name="Grave20" parent="Environment/Graves" instance=ExtResource("grave")]
+position = Vector2(136, 238)
+frame = 1
+
+[node name="Grave21" parent="Environment/Graves" instance=ExtResource("grave")]
+position = Vector2(-230, 360)
+frame = 2
+
+[node name="Grave22" parent="Environment/Graves" instance=ExtResource("grave")]
+position = Vector2(230, 360)
+
+[node name="Grave23" parent="Environment/Graves" instance=ExtResource("grave")]
+position = Vector2(-136, 362)
+frame = 1
+
+[node name="Grave24" parent="Environment/Graves" instance=ExtResource("grave")]
+position = Vector2(136, 362)
+frame = 2

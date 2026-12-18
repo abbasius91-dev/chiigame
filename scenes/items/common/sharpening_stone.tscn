@@ -8,5 +8,5 @@ display_name = "Точильный камень"
 short_name = "ЗАТОЧКА"
 item_type = "consumable"
 rarity_id = "common"
-consumable_effect_id = "all_melee"
-consumable_value = 3.0
+consumable_effect_id = "all_attack_damage_percent"
+consumable_value = 5.0

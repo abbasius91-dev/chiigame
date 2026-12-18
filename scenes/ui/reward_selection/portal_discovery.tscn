@@ -1,0 +1,105 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/portal_stone.svg" id="stone"]
+[ext_resource type="StyleBoxFlat" path="res://scenes/ui/components/inventory/button.tres" id="button"]
+[ext_resource type="StyleBoxFlat" path="res://scenes/ui/components/inventory/hover.tres" id="hover"]
+
+[sub_resource type="StyleBoxFlat" id="frame"]
+bg_color = Color(0.063, 0.059, 0.106, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.55, 0.43, 0.27, 1)
+
+[sub_resource type="Gradient" id="rings"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.42, 0.58, 0.73, 0.87, 1)
+colors = PackedColorArray(0.34, 0.94, 1, 1, 0.24, 0.8, 1, 0.72, 0.23, 0.57, 1, 0.42, 0.4, 0.28, 1, 0.26, 0.46, 0.28, 1, 0.12, 0, 0, 0, 0)
+
+[sub_resource type="GradientTexture2D" id="halo"]
+gradient = SubResource("rings")
+width = 48
+height = 48
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[node name="Discovery" type="ColorRect"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.01, 0.01, 0.03, 0.78)
+texture_filter = 1
+
+[node name="Panel" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = -340.0
+offset_right = 340.0
+offset_top = -266.0
+offset_bottom = 266.0
+theme_override_styles/panel = SubResource("frame")
+
+[node name="Heading" type="Label" parent="Panel"]
+offset_top = 25.0
+offset_right = 680.0
+theme_override_colors/font_color = Color(1, 0.83, 0.5, 1)
+theme_override_font_sizes/font_size = 18
+text = "СКЛЕП ЗАЧИЩЕН"
+horizontal_alignment = 1
+
+[node name="Glow" type="TextureRect" parent="Panel"]
+offset_left = 244.0
+offset_top = 56.0
+offset_right = 436.0
+offset_bottom = 248.0
+texture = SubResource("halo")
+
+[node name="Stone" type="Node2D" parent="Panel"]
+position = Vector2(340, 152)
+
+[node name="Icon" type="Sprite2D" parent="Panel/Stone"]
+scale = Vector2(8, 8)
+texture = ExtResource("stone")
+
+[node name="Title" type="Label" parent="Panel"]
+offset_top = 251.0
+offset_right = 680.0
+theme_override_colors/font_color = Color(0.53, 0.94, 1, 1)
+theme_override_font_sizes/font_size = 30
+text = "ПОРТАЛЬНЫЙ КАМЕНЬ"
+horizontal_alignment = 1
+
+[node name="Origin" type="Label" parent="Panel"]
+offset_top = 299.0
+offset_right = 680.0
+theme_override_font_sizes/font_size = 19
+text = "Герой нашёл камень у старшего некроманта."
+horizontal_alignment = 1
+
+[node name="Instructions" type="Label" parent="Panel"]
+offset_top = 349.0
+offset_right = 680.0
+theme_override_colors/font_color = Color(0.81, 0.8, 0.89, 1)
+theme_override_font_sizes/font_size = 18
+text = "У открытой двери нажмите «Портальный камень»\nи выберите посещённую комнату. Там можно забрать\nоставшуюся добычу. Враги не возродятся."
+horizontal_alignment = 1
+
+[node name="Accept" type="Button" parent="Panel"]
+offset_left = 220.0
+offset_top = 451.0
+offset_right = 460.0
+offset_bottom = 503.0
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(1, 0.84, 0.52, 1)
+theme_override_styles/normal = ExtResource("button")
+theme_override_styles/hover = ExtResource("hover")
+text = "Принять"

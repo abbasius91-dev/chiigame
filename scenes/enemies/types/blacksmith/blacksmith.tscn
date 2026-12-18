@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/base_enemy.tscn" id="1_base"]
+[ext_resource type="Script" path="res://scenes/enemies/types/blacksmith/blacksmith.gd" id="2_script"]
+[ext_resource type="Script" path="res://scenes/enemies/types/blacksmith/forge_visual.gd" id="3_visual"]
+
+[ext_resource type="Script" path="res://scenes/enemies/enemy_loot_entry.gd" id="loot_entry"]
+[ext_resource type="PackedScene" path="res://scenes/items/epic/blacksmith_key.tscn" id="key"]
+
+[sub_resource type="CircleShape2D" id="SmithCollision"]
+radius = 32.0
+
+[sub_resource type="Resource" id="KeyDrop"]
+script = ExtResource("loot_entry")
+item = ExtResource("key")
+chance = 100.0
+
+[node name="Blacksmith" instance=ExtResource("1_base")]
+script = ExtResource("2_script")
+additional_loot_items = Array[ExtResource("loot_entry")]([SubResource("KeyDrop")])
+enemy_display_name = "Кузнец"
+max_health = 300.0
+
+[node name="CollisionShape2D" parent="." index="0"]
+shape = SubResource("SmithCollision")
+
+[node name="HealthBar" parent="." index="1"]
+offset_left = -48.0
+offset_right = 48.0
+offset_top = -124.0
+offset_bottom = -115.0
+
+[node name="NameLabel" parent="." index="2"]
+offset_top = -148.0
+offset_bottom = -128.0
+
+[node name="Forge" type="Node2D" parent="."]
+scale = Vector2(6, 6)
+texture_filter = 1
+script = ExtResource("3_visual")

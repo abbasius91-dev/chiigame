@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/items/base_item.tscn" id="base"]
+
+[node name="recipe_healing_potion" instance=ExtResource("base")]
+item_id = "recipe_healing_potion"
+display_name = "Рецепт зелья лечения"
+short_name = "РЕЦЕПТ ЗЕЛЬЯ ЛЕЧЕНИЯ"
+item_type = "recipe"
+description = "Кровь монстра и прах нежити."

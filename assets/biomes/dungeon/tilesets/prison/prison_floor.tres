@@ -1,0 +1,14 @@
+[gd_resource type="TileSet" format=3 uid="uid://bmc155xhhwui2"]
+
+[ext_resource type="Texture2D" uid="uid://c218taec806fk" path="res://assets/biomes/dungeon/tilesets/prison/prison_floor.svg" id="1_floor"]
+
+[sub_resource type="TileSetAtlasSource" id="Slabs"]
+resource_name = "Плиты"
+texture = ExtResource("1_floor")
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+
+[resource]
+sources/0 = SubResource("Slabs")

@@ -1,6 +1,6 @@
 [gd_scene format=4]
 
-[ext_resource type="TileSet" path="res://assets/tilesets/dungeon/v2_sample/stone_sample.tres" id="1_oef8h"]
+[ext_resource type="TileSet" path="res://assets/biomes/dungeon/tilesets/prison/v2_sample/stone_sample.tres" id="1_oef8h"]
 
 [node name="SouthDoorway" type="Node2D" unique_id=292616203]
 

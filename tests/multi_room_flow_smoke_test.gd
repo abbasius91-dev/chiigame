@@ -56,16 +56,16 @@ func _run_test() -> void:
 	var transition_scroll := game.get_node("RoomTransition/Overlay/Center") as ScrollContainer
 	await process_frame
 	var transition := game.get_node("RoomTransition")
-	var doubled: bool = north_offer.destination_room_id == "dark-dangeon"
+	var doubled: bool = north_offer.destination_room_id in ["dark-dangeon", "prison_crossroads"]
 	assert(north_offer.enemy_pack_count == (2 if doubled else 1))
 	assert(north_exit.get_node("Description").text.contains("×2") == doubled)
 	assert(transition.get_node("%PackName").text.ends_with("×2") == doubled)
 	assert(transition.get_node("%EnemiesValue").text == str(enemy_count))
 	assert(transition.get_node("%RoomsValue").text == "1")
-	assert(transition.get_node("%EquipmentGrid").get_child_count() == 9)
-	assert(transition.get_node("%BackpackGrid").get_child_count() == 20)
+	assert(transition.get_node("%InventoryPanelFrame/%EquipmentGrid").get_child_count() == 9)
+	assert(transition.get_node("%InventoryPanelFrame/%BackpackGrid").get_child_count() == 20)
 	assert(transition.get_node("%PackName").global_position.x < transition.get_node("%CharacterStats").global_position.x)
-	assert(transition.get_node("%CharacterStats").global_position.x < transition.get_node("%EquipmentGrid").global_position.x)
+	assert(transition.get_node("%CharacterStats").global_position.x < transition.get_node("%InventoryPanelFrame/%EquipmentGrid").global_position.x)
 	if transition_overlay.size.x >= 1280 and transition_overlay.size.y >= 720:
 		assert(not transition_scroll.get_v_scroll_bar().visible)
 		assert(not transition_scroll.get_h_scroll_bar().visible)
@@ -85,12 +85,12 @@ func _run_test() -> void:
 	transition.call("_update_door_choice", {"modifier_ids": []})
 	assert(mod_scroll.scroll_vertical == 0 and details.text == "Без модификаторов")
 	transition.call("_update_door_choice", offer)
-	var gear := transition.get_node("%EquipmentGrid")
+	var gear := transition.get_node("%InventoryPanelFrame/%EquipmentGrid")
 	var ranged := gear.get_node("active_attack") as Button
 	assert(ranged.get("slot_key") == "active_attack" and ranged.position.x > gear.size.x * 0.5)
 	player.call("add_inventory_item", "bow")
 	transition.call("update_inventory", player.call("get_inventory_state"))
-	var bag := transition.get_node("%BackpackGrid")
+	var bag := transition.get_node("%InventoryPanelFrame/%BackpackGrid")
 	for button in bag.get_children():
 		if button.get("item_instance").get("id", "") == "bow":
 			button.pressed.emit()
@@ -99,7 +99,7 @@ func _run_test() -> void:
 	gear.get_node("active_attack").pressed.emit()
 	assert(player.call("get_character_stats").get("active_attack_mode") == "melee")
 	player.set("gold", 100)
-	transition.get_node("%BuyTools").pressed.emit()
+	transition.get_node("%InventoryPanelFrame/%BuyTools").pressed.emit()
 	assert(player.get("gold") == 0)
 	var tools_found := false
 	for button in bag.get_children():
@@ -107,13 +107,13 @@ func _run_test() -> void:
 		if instance.get("id", "") == "upgrade_tools":
 			tools_found = true
 			var data := {"source_kind": "backpack", "source_key": button.get("slot_key"), "item_instance": instance}
-			var target := transition.get_node("%SellTarget")
+			var target := transition.get_node("%InventoryPanelFrame/%SellTarget")
 			assert(target.call("_can_drop_data", Vector2.ZERO, data))
 			target.call("_drop_data", Vector2.ZERO, data)
 			assert(player.get("gold") == 20)
 			break
 	assert(tools_found)
-	var expand := transition.get_node("%ExpandBackpack") as Button
+	var expand := transition.get_node("%InventoryPanelFrame/%ExpandBackpack") as Button
 	expand.pressed.emit()
 	assert(player.get("gold") == 20 and bag.get_child_count() == 20)
 	var original_items: Array = player.get("backpack").duplicate(true)
@@ -180,11 +180,11 @@ func _run_test() -> void:
 	assert(active_effects.get_child_count() == 1, "Used potion must appear in the upper-left HUD")
 	assert((active_effects.get_child(0) as Label).text == "♥")
 	var loaded_room := game.get_node("RoomContainer").get_child(0) as Node
-	assert(loaded_room.name in ["DarkDangeon", "Kennel", "FetidSewers"])
+	assert(loaded_room.name in ["DarkDangeon", "Kennel", "FetidSewers", "Crypt", "PrisonForge", "PrisonCrossroads"])
 	assert(get_nodes_in_group("enemies").size() > 0, "The selected enemy pack must populate the next room")
 	assert(game.get_node("Player") == player, "The same player instance must persist between rooms")
 	assert(game.get_node("HUD/RoomCounter/Label").text == "КОМНАТА 2")
-	var expected_exits := 3 if loaded_room.name == "DarkDangeon" else 2
+	var expected_exits: int = {"DarkDangeon": 3, "PrisonCrossroads": 4}.get(String(loaded_room.name), 2)
 	var next_exits: Array = loaded_room.get_room_exits()
 	assert(next_exits.size() == expected_exits)
 	assert(String(loaded_room.get("enemy_pack_id")) == String(east_offer.get("enemy_pack_id")))

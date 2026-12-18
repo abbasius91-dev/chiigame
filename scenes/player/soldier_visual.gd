@@ -3,11 +3,49 @@ extends Node2D
 
 signal bow_released
 
+# Columns follow the animation strips. Row zero shows the unequipped slot.
+const FIRST_COLUMN := {&"idle": 0, &"walk": 6, &"sword": 14, &"bow": 20, &"death": 29}
+const HEAD_ROWS := [
+	"", "worn_helmet", "health_helmet", "guard_helmet", "shadow_hood",
+	"ice_helmet", "plague_mask", "hunter_hood",
+]
+const CHEST_ROWS := [
+	"", "worn_armor", "health_armor", "guard_armor", "shadow_cloak",
+	"ice_armor", "flame_ring_mail", "hunter_cloak", "titan_armor", "ranger_cloak",
+]
+
 @onready var sprite: AnimatedSprite2D = $Sprite
+@onready var head: Sprite2D = $Sprite/Head
+@onready var chest: Sprite2D = $Sprite/Chest
+var flash_material := ShaderMaterial.new()
 
 
 func _ready() -> void:
+	flash_material.shader = preload("res://scenes/player/damage_flash.gdshader")
+	# Godot emits animation_changed while frame can still belong to the previous strip.
+	sprite.animation_changed.connect(_sync_equipment_frame.bind(true))
+	sprite.frame_changed.connect(_sync_equipment_frame)
 	sprite.frame_changed.connect(_on_frame_changed)
+	_sync_equipment_frame()
+
+
+func set_damage_flash(color: Color) -> void:
+	if color.a == 0.0:
+		sprite.material = null
+	else:
+		flash_material.set_shader_parameter("flash_color", color)
+		sprite.material = flash_material
+
+
+func set_equipment(head_id: String, chest_id: String) -> void:
+	head.frame_coords.y = maxi(0, HEAD_ROWS.find(head_id))
+	chest.frame_coords.y = maxi(0, CHEST_ROWS.find(chest_id))
+
+
+func _sync_equipment_frame(starting := false) -> void:
+	var column: int = FIRST_COLUMN[sprite.animation] + (0 if starting else sprite.frame)
+	head.frame_coords.x = column
+	chest.frame_coords.x = column
 
 
 func play_attack(ranged: bool, direction: Vector2) -> void:

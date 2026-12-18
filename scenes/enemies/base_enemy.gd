@@ -3,11 +3,25 @@ extends CharacterBody2D
 
 signal died(enemy: Node2D)
 
+const LootBag := preload("res://scenes/enviroment/loot_bag/loot_bag.gd")
+const Crafting := preload("res://scenes/items/crafting.gd")
+const LOOT_BAG_SCENE := preload("res://scenes/enviroment/loot_bag/loot_bag.tscn")
+
 @export_category("Enemy Health")
 @export var max_health := 45.0
 @export var enemy_display_name := "Враг"
 @export_category("Enemy Loot")
 @export var spawn_chest := false
+@export_range(0, 100, 0.1, "suffix:%") var crafting_drop_chance := 1.0
+## Для каждого предмета создайте отдельную запись EnemyLootEntry.
+@export var loot_items: Array[EnemyLootEntry] = []
+## Особая добыча этого экземпляра в комнате или паке. Дополняет Loot Items.
+## Для гарантированного выпадения задайте Chance = 100 у нужной записи.
+@export var additional_loot_items: Array[EnemyLootEntry] = []
+## Золото выпадает независимо от предметов и сундука.
+@export_range(0.0, 100.0, 0.1, "suffix:%") var gold_drop_chance := 1.0
+@export_range(1, 1000, 1, "or_greater") var gold_min := 1
+@export_range(1, 1000, 1, "or_greater") var gold_max := 10
 @export_category("Enemy Visibility")
 @export var visibility_fade_start := 340.0
 @export var visibility_fade_end := 480.0
@@ -95,6 +109,34 @@ func take_damage(amount: float, direct_hit := true) -> void:
 			player.call("notify_enemy_defeated")
 		died.emit(self)
 		_finish_death()
+
+
+func create_loot_bag() -> LootBag:
+	var bag: LootBag
+	for entry: EnemyLootEntry in loot_items + additional_loot_items:
+		if entry == null:
+			continue
+		var item_id := entry.roll()
+		if item_id.is_empty():
+			continue
+		if ItemDatabase.is_quest_item(item_id) and player is Player and player.get_item_count(item_id) > 0:
+			continue
+		if bag == null:
+			bag = LOOT_BAG_SCENE.instantiate() as LootBag
+		bag.items.append({"id": item_id, "upgrade": 0})
+	if gold_drop_chance >= 100.0 or (gold_drop_chance > 0.0 and randf() * 100.0 < gold_drop_chance):
+		if bag == null:
+			bag = LOOT_BAG_SCENE.instantiate() as LootBag
+		var amount := randi_range(gold_min, gold_max)
+		bag.items.append({"id": ItemDatabase.GOLD_REWARD_ID, "amount": amount})
+	var kind := str(get("enemy_id")) if "enemy_id" in self else ""
+	for material in Crafting.roll_loot(kind, crafting_drop_chance / 100.0):
+		if bag == null:
+			bag = LOOT_BAG_SCENE.instantiate() as LootBag
+		bag.items.append({"id": material, "upgrade": 0})
+	if bag and bag.items.size() < LootBag.MIN_CAPACITY:
+		bag.items.resize(LootBag.MIN_CAPACITY)
+	return bag
 
 
 func _finish_death() -> void:
