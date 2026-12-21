@@ -1,0 +1,60 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/rooms/base_room.tscn" id="base"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/layouts/prison_square_14.tscn" id="layout"]
+[ext_resource type="PackedScene" path="res://scenes/props/torch.tscn" id="torch"]
+
+[ext_resource type="PackedScene" path="res://scenes/enviroment/shelter_portal/shelter_portal.tscn" id="portal"]
+[ext_resource type="PackedScene" path="res://scenes/enviroment/shelter_station/shelter_station.tscn" id="station"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/types/skeleton_guard/skeleton_guard.tscn" id="guard"]
+
+[node name="HiddenShelter" instance=ExtResource("base")]
+room_width = 14
+room_height = 14
+player_spawn_position = Vector2(0, 192)
+metadata/display_name = "Скрытое убежище"
+
+[node name="DungeonStone" parent="." instance=ExtResource("layout")]
+
+[node name="Torch1" parent="Torches" instance=ExtResource("torch")]
+position = Vector2(-160, -467)
+base_energy = 3.2
+
+[node name="Torch2" parent="Torches" instance=ExtResource("torch")]
+position = Vector2(160, -467)
+base_energy = 3.2
+
+[node name="Torch3" parent="Torches" instance=ExtResource("torch")]
+position = Vector2(-420, -210)
+base_energy = 2.0
+
+[node name="Torch4" parent="Torches" instance=ExtResource("torch")]
+position = Vector2(420, -210)
+base_energy = 2.0
+
+[node name="Torch5" parent="Torches" instance=ExtResource("torch")]
+position = Vector2(-420, 210)
+base_energy = 2.0
+
+[node name="Torch6" parent="Torches" instance=ExtResource("torch")]
+position = Vector2(420, 210)
+base_energy = 2.0
+
+[node name="WestGuard" parent="RoomEnemies" instance=ExtResource("guard")]
+position = Vector2(-160, -352)
+
+[node name="EastGuard" parent="RoomEnemies" instance=ExtResource("guard")]
+position = Vector2(160, -352)
+
+[node name="ShelterPortal" parent="." instance=ExtResource("portal")]
+
+[node name="Arsenal" parent="." instance=ExtResource("station")]
+position = Vector2(-272, 0)
+kind = "arsenal"
+
+[node name="Workbench" parent="." instance=ExtResource("station")]
+position = Vector2(272, 0)
+
+[node name="Merchant" parent="." instance=ExtResource("station")]
+position = Vector2(0, -252)
+kind = "merchant"

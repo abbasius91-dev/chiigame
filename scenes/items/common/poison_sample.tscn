@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/items/base_item.tscn" id="base"]
+
+[node name="poison_sample" instance=ExtResource("base")]
+item_id = "poison_sample"
+display_name = "Образец яда"
+short_name = "ОБРАЗЕЦ ЯДА"
+item_type = "crafting_material"
+description = "Для зелья сопротивления яду."

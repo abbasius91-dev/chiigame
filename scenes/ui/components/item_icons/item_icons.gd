@@ -3,7 +3,9 @@ extends RefCounted
 const ATLAS := preload("res://assets/ui/items.png")
 const KEY_ATLAS := preload("res://assets/ui/boss_keys.svg")
 const CRAFT_ATLAS := preload("res://assets/ui/crafting.svg")
-const CRAFT_CELLS := ["monster_blood","undead_ash","weapon_shard","beast_eye","recipe_healing_potion","recipe_sharpening_stone","recipe_light_elixir","open_scroll","crafting_kit"]
+const CRAFT_CELLS := ["monster_blood","undead_ash","weapon_shard","beast_eye","recipe_healing_potion","recipe_sharpening_stone","recipe_light_elixir","open_scroll","crafting_kit",
+	"poison_sample", "fire_essence", "unmelting_ice", "recipe_poison_resistance_potion", "recipe_fire_resistance_potion", "recipe_frost_resistance_potion"
+]
 const KEY_CELLS := {"jailer_key": 0, "blacksmith_key": 1, "necromancer_key": 2}
 const SIDE := 16
 const CELLS := {
@@ -94,7 +96,16 @@ const CELLS := {
 static func get_icon(item_id: String) -> AtlasTexture:
 	var icon := AtlasTexture.new()
 	var index := CRAFT_CELLS.find(item_id)
-	if index >= 0:
+	if item_id == "portal_stone":
+		icon.atlas = preload("res://assets/portal_stone.svg")
+		index = 0
+	elif item_id == "warden_axe":
+		icon.atlas = preload("res://assets/ui/warden_axe.svg")
+		index = 0
+	elif item_id == "warden_skull":
+		icon.atlas = preload("res://assets/ui/warden_skull.svg")
+		index = 0
+	elif index >= 0:
 		icon.atlas = CRAFT_ATLAS
 	elif KEY_CELLS.has(item_id):
 		icon.atlas = KEY_ATLAS

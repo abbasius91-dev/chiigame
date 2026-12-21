@@ -3,6 +3,13 @@ extends "res://scenes/ui/interaction/interaction_module.gd"
 const LootBag := preload("res://scenes/enviroment/loot_bag/loot_bag.gd")
 
 var bag: LootBag
+var storage := false
+
+
+func _ready() -> void:
+	if storage:
+		$Content/Title.text = "АРСЕНАЛ"
+		$Content/Hint.text = "Перетаскивайте предметы между арсеналом и рюкзаком.\nПосле смерти содержимое арсенала пропадёт."
 
 
 func refresh() -> void:
@@ -26,6 +33,7 @@ func _collect_pickup(index: int) -> void:
 	bag.items[index] = {}
 	if item.id == ItemDatabase.GOLD_REWARD_ID:
 		player.gold += int(item.amount)
+		GameAudio.play(self, GameAudio.PICKUP)
 	else:
 		player.learn_recipe(item.id)
 	player.inventory_changed.emit()
@@ -77,12 +85,15 @@ func transfer(data: Dictionary, kind: String, key: Variant) -> void:
 	if kind == "backpack" and _is_instant_pickup(moved.id):
 		_collect_pickup(data.source_key)
 		return
-	ItemDatabase.move_one(source, data.source_key, target, key)
+	if not ItemDatabase.move_one(source, data.source_key, target, key):
+		return
+	if kind == "backpack":
+		GameAudio.play(self, GameAudio.PICKUP)
 	if kind == "backpack" or data.source_kind == "backpack":
 		player.inventory_changed.emit()
 	changed.emit()
 
 
 func finish() -> void:
-	if bag.items.all(func(item: Dictionary) -> bool: return item.is_empty()):
+	if not storage and bag.items.all(func(item: Dictionary) -> bool: return item.is_empty()):
 		bag.queue_free()

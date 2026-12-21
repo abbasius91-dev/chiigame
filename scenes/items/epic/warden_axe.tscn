@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/items/base_item.tscn" id="base"]
+
+[node name="WardenAxe" instance=ExtResource("base")]
+item_id = "warden_axe"
+display_name = "Топор надзирателя"
+short_name = "ТОПОР\nНАДЗИРАТЕЛЯ"
+description = "+8 к урону автоатаки. Поджигает цель на 3 с, нанося 3 урона в секунду. На +5 каждое попадание оставляет огненный круг на 3 с. Враги внутри получают 5 урона каждые 0,5 с."
+rarity_id = "epic"
+equipment_slot = "auto_attack"
+can_auto_attack = true
+auto_attack_damage_bonus = 8.0
+upgrade_bonuses = {"auto_attack_damage": 8.0}

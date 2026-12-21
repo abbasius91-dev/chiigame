@@ -1,0 +1,132 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/base_enemy.tscn" id="base"]
+[ext_resource type="Script" path="res://scenes/enemies/types/warden/warden.gd" id="logic"]
+[ext_resource type="Script" path="res://scenes/enemies/types/warden/warden_visual.gd" id="art"]
+[ext_resource type="Script" path="res://scenes/enemies/types/warden/warden_hazards.gd" id="effects"]
+[ext_resource type="Script" path="res://scenes/enemies/enemy_loot_entry.gd" id="loot"]
+[ext_resource type="PackedScene" path="res://scenes/items/epic/warden_skull.tscn" id="skull"]
+
+[ext_resource type="PackedScene" path="res://scenes/items/epic/warden_axe.tscn" id="axe"]
+
+[sub_resource type="Resource" id="axe_drop"]
+script = ExtResource("loot")
+item = ExtResource("axe")
+chance = 100.0
+
+[sub_resource type="Resource" id="drop"]
+script = ExtResource("loot")
+item = ExtResource("skull")
+chance = 100.0
+
+[sub_resource type="CircleShape2D" id="body"]
+radius = 38.0
+
+[sub_resource type="CanvasItemMaterial" id="bright"]
+light_mode = 1
+
+[sub_resource type="Gradient" id="light"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="halo"]
+gradient = SubResource("light")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="StyleBoxFlat" id="rim"]
+bg_color = Color(0.1255, 0.0941, 0.1294, 1)
+border_width_left = 2
+border_width_right = 2
+border_width_top = 2
+border_width_bottom = 2
+border_color = Color(0.6784, 0.5216, 0.3137, 1)
+
+[sub_resource type="StyleBoxFlat" id="blood"]
+resource_local_to_scene = true
+bg_color = Color(0.6706, 0.1882, 0.1922, 1)
+content_margin_left = 3.0
+content_margin_right = 3.0
+content_margin_top = 3.0
+content_margin_bottom = 3.0
+
+[node name="Warden" instance=ExtResource("base")]
+script = ExtResource("logic")
+enemy_display_name = "Надзиратель тюрьмы"
+max_health = 1200.0
+additional_loot_items = Array[ExtResource("loot")]([SubResource("drop"), SubResource("axe_drop")])
+visibility_fade_start = 1800.0
+visibility_fade_end = 2000.0
+
+[node name="CollisionShape2D" parent="." index="0"]
+shape = SubResource("body")
+position = Vector2(0, 0)
+
+[node name="HealthBar" parent="." index="1"]
+visible = false
+
+[node name="NameLabel" parent="." index="2"]
+visible = false
+
+[node name="Hazards" type="Node2D" parent="."]
+z_index = -1
+material = SubResource("bright")
+script = ExtResource("effects")
+
+[node name="Glow" type="PointLight2D" parent="."]
+position = Vector2(0, -58)
+color = Color(1.0, 0.7412, 0.5255, 1)
+texture = SubResource("halo")
+texture_scale = 6.0
+energy = 0.7
+
+[node name="Visual" type="Node2D" parent="."]
+texture_filter = 1
+scale = Vector2(4, 4)
+script = ExtResource("art")
+
+[node name="BossHUD" type="CanvasLayer" parent="."]
+layer = 2
+
+[node name="Shade" type="ColorRect" parent="BossHUD"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.04, 0.01, 0.07, 0)
+
+[node name="Bar" type="ProgressBar" parent="BossHUD"]
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = -236.0
+offset_right = 236.0
+offset_top = -48.0
+offset_bottom = -30.0
+mouse_filter = 2
+theme_override_styles/background = SubResource("rim")
+theme_override_styles/fill = SubResource("blood")
+show_percentage = false
+
+[node name="Half" type="ColorRect" parent="BossHUD/Bar"]
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -2.0
+offset_right = 2.0
+offset_top = -3.0
+offset_bottom = 3.0
+mouse_filter = 2
+color = Color(1.0, 0.851, 0.4784, 1)
+
+[node name="Title" type="Label" parent="BossHUD/Bar"]
+anchor_right = 1.0
+offset_top = -32.0
+offset_bottom = -4.0
+mouse_filter = 2
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(1.0, 0.8863, 0.6392, 1)
+theme_override_colors/font_outline_color = Color(0.0784, 0.0549, 0.0941, 1)
+theme_override_constants/outline_size = 6

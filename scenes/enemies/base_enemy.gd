@@ -4,6 +4,7 @@ extends CharacterBody2D
 signal died(enemy: Node2D)
 
 const LootBag := preload("res://scenes/enviroment/loot_bag/loot_bag.gd")
+const Progress := preload("res://scenes/game/progress.gd")
 const Crafting := preload("res://scenes/items/crafting.gd")
 const LOOT_BAG_SCENE := preload("res://scenes/enviroment/loot_bag/loot_bag.tscn")
 
@@ -98,17 +99,28 @@ func take_damage(amount: float, direct_hit := true) -> void:
 		return
 	var health_before := current_health
 	current_health = maxf(0.0, current_health - amount * room_damage_taken_multiplier)
-	if direct_hit and current_health < health_before and player is Player:
-		player.reset_enemy_compass()
+	if current_health < health_before:
+		GameAudio.play(self, GameAudio.ENEMY_HURT)
+		if direct_hit:
+			GameAudio.play(self, GameAudio.IMPACT)
+			if player is Player:
+				player.reset_enemy_compass()
 	damage_feedback.play(health_before - current_health)
 	health_bar.value = current_health
 	if current_health <= 0.0:
-		is_dead = true
-		remove_from_group("enemies")
-		if is_instance_valid(player) and player.has_method("notify_enemy_defeated"):
-			player.call("notify_enemy_defeated")
-		died.emit(self)
-		_finish_death()
+		_die()
+
+
+func _die() -> void:
+	if is_dead:
+		return
+	is_dead = true
+	current_health = 0.0
+	remove_from_group("enemies")
+	if is_instance_valid(player) and player.has_method("notify_enemy_defeated"):
+		player.call("notify_enemy_defeated")
+	died.emit(self)
+	_finish_death()
 
 
 func create_loot_bag() -> LootBag:
@@ -117,6 +129,8 @@ func create_loot_bag() -> LootBag:
 		if entry == null:
 			continue
 		var item_id := entry.roll()
+		if Progress.portal_open and item_id in Progress.PORTAL_ITEMS:
+			continue
 		if item_id.is_empty():
 			continue
 		if ItemDatabase.is_quest_item(item_id) and player is Player and player.get_item_count(item_id) > 0:
@@ -130,7 +144,7 @@ func create_loot_bag() -> LootBag:
 		var amount := randi_range(gold_min, gold_max)
 		bag.items.append({"id": ItemDatabase.GOLD_REWARD_ID, "amount": amount})
 	var kind := str(get("enemy_id")) if "enemy_id" in self else ""
-	for material in Crafting.roll_loot(kind, crafting_drop_chance / 100.0):
+	for material in Crafting.roll_loot(kind, crafting_drop_chance / 100.0, attack_effects):
 		if bag == null:
 			bag = LOOT_BAG_SCENE.instantiate() as LootBag
 		bag.items.append({"id": material, "upgrade": 0})

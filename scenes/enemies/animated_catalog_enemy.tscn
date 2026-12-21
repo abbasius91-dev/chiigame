@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/catalog_enemy.tscn" id="1_base"]
+
+[node name="AnimatedCatalogEnemy" instance=ExtResource("1_base")]
+
+[node name="HealthBar" parent="." index="1"]
+offset_top = -72.0
+offset_bottom = -65.0
+
+[node name="NameLabel" parent="." index="2"]
+offset_top = -94.0
+offset_bottom = -74.0
+
+[node name="OrcSprite" type="AnimatedSprite2D" parent="."]
+position = Vector2(0, -17)
+scale = Vector2(3, 3)
+texture_filter = 1
+autoplay = "idle"

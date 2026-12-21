@@ -69,7 +69,7 @@ func _run() -> void:
 	var grid: GridContainer = screen.module.get_node("%Grid")
 	var backpack: GridContainer = screen.inventory.get_node("%BackpackGrid")
 	assert(grid.global_position.x < backpack.global_position.x)
-	assert(not screen.inventory.get_node("%SellTarget").is_visible_in_tree())
+	assert(not screen.inventory.has_node("%SellTarget"))
 	var item: Dictionary = bag.items[0].duplicate(true)
 	assert(not item.is_empty())
 	await process_frame

@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/items/base_item.tscn" id="base"]
+
+[node name="recipe_fire_resistance_potion" instance=ExtResource("base")]
+item_id = "recipe_fire_resistance_potion"
+display_name = "Рецепт зелья сопротивления огню"
+short_name = "РЕЦЕПТ ЗЕЛЬЯ СОПРОТИВЛЕНИЯ ОГНЮ"
+item_type = "recipe"
+description = "Кровь монстра и огненная эссенция."

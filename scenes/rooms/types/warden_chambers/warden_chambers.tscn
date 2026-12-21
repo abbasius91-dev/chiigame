@@ -1,0 +1,83 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/rooms/base_room.tscn" id="base"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/layouts/prison_square_14.tscn" id="layout"]
+[ext_resource type="PackedScene" path="res://scenes/enviroment/room_exit/room_exit.tscn" id="exit"]
+[ext_resource type="PackedScene" path="res://scenes/props/torch.tscn" id="torch"]
+
+[ext_resource type="Script" path="res://scenes/rooms/types/warden_chambers/warden_chambers.gd" id="room"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/types/warden/warden.tscn" id="warden"]
+[ext_resource type="PackedScene" path="res://scenes/enviroment/jailer_desk/jailer_desk.tscn" id="desk"]
+[ext_resource type="PackedScene" path="res://scenes/enviroment/weapon_rack/weapon_rack.tscn" id="rack"]
+[ext_resource type="PackedScene" path="res://scenes/enviroment/stone_pedestal/stone_pedestal.tscn" id="pedestal"]
+[ext_resource type="Script" path="res://scenes/rooms/types/warden_chambers/furnishings.gd" id="decor"]
+
+[node name="WardenChambers" instance=ExtResource("base")]
+script = ExtResource("room")
+room_width = 14
+room_height = 14
+player_spawn_position = Vector2(0, 300)
+metadata/display_name = "Покои надзирателя"
+
+[node name="Darkness" parent="." index="0"]
+color = Color(0.34, 0.32, 0.37, 1)
+
+[node name="DungeonStone" parent="." instance=ExtResource("layout")]
+
+[node name="Torch1" parent="Torches" instance=ExtResource("torch")]
+position = Vector2(-288, -467)
+base_energy = 2.6
+
+[node name="Torch2" parent="Torches" instance=ExtResource("torch")]
+position = Vector2(288, -467)
+base_energy = 2.6
+
+[node name="Torch3" parent="Torches" instance=ExtResource("torch")]
+position = Vector2(-420, -210)
+base_energy = 2.6
+
+[node name="Torch4" parent="Torches" instance=ExtResource("torch")]
+position = Vector2(420, -210)
+base_energy = 2.6
+
+[node name="Torch5" parent="Torches" instance=ExtResource("torch")]
+position = Vector2(-420, 210)
+base_energy = 2.6
+
+[node name="Torch6" parent="Torches" instance=ExtResource("torch")]
+position = Vector2(420, 210)
+base_energy = 2.6
+
+[node name="Torch7" parent="Torches" instance=ExtResource("torch")]
+position = Vector2(-224, 400)
+base_energy = 2.2
+
+[node name="Torch8" parent="Torches" instance=ExtResource("torch")]
+position = Vector2(224, 400)
+base_energy = 2.2
+
+[node name="SouthExit" parent="Exits" instance=ExtResource("exit")]
+position = Vector2(0, 448)
+destination_room_id = "warden_corridor"
+
+[node name="Warden" parent="RoomEnemies" instance=ExtResource("warden")]
+position = Vector2(0, -168)
+
+[node name="Decor" type="Node2D" parent="."]
+show_behind_parent = true
+scale = Vector2(4, 4)
+script = ExtResource("decor")
+
+[node name="Furniture" type="Node2D" parent="."]
+
+[node name="Desk" parent="Furniture" instance=ExtResource("desk")]
+position = Vector2(-224, -144)
+
+[node name="WeaponRack" parent="Furniture" instance=ExtResource("rack")]
+position = Vector2(224, -144)
+
+[node name="WestPedestal" parent="Furniture" instance=ExtResource("pedestal")]
+position = Vector2(-224, 160)
+
+[node name="EastPedestal" parent="Furniture" instance=ExtResource("pedestal")]
+position = Vector2(224, 160)

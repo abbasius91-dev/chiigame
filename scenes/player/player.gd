@@ -7,6 +7,7 @@ signal inventory_changed
 signal recipe_learned(result_id: String)
 signal active_effects_changed(active_effects: Dictionary)
 
+const WardenFire := preload("res://scenes/combat/effects/warden_fire.gd")
 const DAGGER_SCENE := preload("res://scenes/combat/dagger.tscn")
 const ARROW_SCENE := preload("res://scenes/combat/arrow.tscn")
 const ItemDb := preload("res://scenes/items/item_database.gd")
@@ -155,7 +156,6 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	_update_cooldowns(delta)
 	_update_damage_over_time(delta)
-	# A lethal tick can switch to the main menu inside died.emit().
 	if not is_inside_tree():
 		return
 	if is_dead:
@@ -309,6 +309,7 @@ func _start_active_attack() -> void:
 	active_attack_counter += 1
 	pending_arrow_targets.clear()
 	character_sprite.call(&"play_attack", false, facing)
+	GameAudio.play(self, GameAudio.SWORD)
 	$MeleeSword.start(facing, active_attack_radius, active_attack_damage)
 
 
@@ -350,7 +351,10 @@ func _damage_attack_target(enemy: Node, damage: float, attack_kind: String) -> v
 	else:
 		enemy.call("take_damage", damage)
 	if attack_kind == "auto" and enemy.has_method("apply_damage_over_time"):
-		if bool(active_set_effects.get("auto_fire", false)):
+		var weapon: Variant = equipment.auto_attack
+		if _item_instance_id(weapon) == "warden_axe":
+			WardenFire.ignite(enemy, _item_upgrade_level(weapon) == ItemDb.MAX_UPGRADE_LEVEL)
+		elif bool(active_set_effects.get("auto_fire", false)):
 			var fire_duration := float(active_set_effects.get("auto_fire_duration", 20.0))
 			var fire_tick_interval := float(active_set_effects.get("auto_fire_tick_interval", 1.0))
 			var fire_tick_count := maxf(1.0, fire_duration / fire_tick_interval)
@@ -399,6 +403,7 @@ func _release_arrows() -> void:
 
 func _launch_projectile(projectile_target: Node2D, spawn_offset := Vector2.ZERO) -> void:
 	var dagger := ARROW_SCENE.instantiate() as Node2D
+	GameAudio.play(self, GameAudio.BOW)
 	get_tree().current_scene.add_child(dagger)
 	dagger.global_position = global_position + spawn_offset
 	dagger.set("damage", active_attack_projectile_damage)
@@ -572,6 +577,7 @@ func _apply_damage(amount: float, damage_type := "") -> void:
 	var health_before := current_health
 	current_health = maxf(0.0, current_health - amount * (1.0 - incoming_damage_reduction))
 	if current_health < health_before:
+		GameAudio.play(self, GameAudio.HERO_HURT)
 		reset_enemy_compass()
 	damage_feedback.play(health_before - current_health, DAMAGE_COLORS.get(damage_type, Color.WHITE))
 	health_changed.emit(current_health, max_health)
@@ -579,7 +585,13 @@ func _apply_damage(amount: float, damage_type := "") -> void:
 	if current_health <= 0.0:
 		is_dead = true
 		chest_compass.hide()
+		net_overlay.hide()
+		$OrbitingSword.hide()
+		$MeleeSword.hide()
+		active_attack_visual_time = 0.0
+		auto_attack_visual_time = 0.0
 		_set_selected_target(null)
+		_update_visual_state()
 		died.emit()
 
 
@@ -686,6 +698,7 @@ func learn_recipe(item_id: String) -> void:
 	if result in learned_recipes:
 		return
 	learned_recipes.append(result)
+	GameAudio.play(self, GameAudio.PICKUP)
 	recipe_learned.emit(result)
 
 
@@ -708,6 +721,8 @@ func add_inventory_item(item_id: String, amount := 1) -> bool:
 		else:
 			backpack[index]["count"] = int(backpack[index].get("count", 1)) + 1
 		added_count += 1
+	if added_count > 0:
+		GameAudio.play(self, GameAudio.PICKUP)
 	inventory_changed.emit()
 	return added_count == amount
 

@@ -4,6 +4,7 @@
 [ext_resource type="StyleBoxTexture" path="res://scenes/ui/components/inventory/frame.tres" id="frame"]
 
 [node name="Crafting" type="PanelContainer"]
+texture_filter = 1
 custom_minimum_size = Vector2(700, 590)
 size_flags_horizontal = 3
 size_flags_stretch_ratio = 2.0

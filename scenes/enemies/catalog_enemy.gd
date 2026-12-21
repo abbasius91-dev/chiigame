@@ -21,6 +21,8 @@ func _configure_behavior() -> void:
 			add_attack_effect({"type": "fire", "damage_per_tick": 0.5, "duration": 3.0, "tick_interval": 1.0})
 			_add_torch_light()
 		"frost": add_attack_effect({"type": "frost", "slow_multiplier": 0.7, "duration": 2.0})
+		"poison":
+			add_attack_effect({"type": "poison", "damage_per_tick": 0.5, "duration": 3.0, "tick_interval": 1.0})
 		"ghost": collision_mask = collision_mask & ~4
 		"plague": set_element_tint(Color(0.62, 0.9, 0.35))
 		"shield": set_element_tint(Color(0.68, 0.72, 0.8))
@@ -34,11 +36,16 @@ func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
 	if is_dead or knockback_active:
 		return
-	if behavior in ["ranged", "necromancer", "jailer"]:
-		_process_special_ranged(delta)
+	if behavior in ["ranged", "executioner"]:
+		var before := global_position
+		if behavior == "ranged":
+			_process_special_ranged(delta)
+		else:
+			_process_executioner(delta)
+		_update_walk((global_position - before) / maxf(delta, 0.000001))
 		return
-	if behavior == "executioner":
-		_process_executioner(delta)
+	if behavior in ["necromancer", "jailer"]:
+		_process_special_ranged(delta)
 		return
 	if behavior == "hound":
 		hound_dash_left = maxf(0.0, hound_dash_left - delta)
@@ -74,6 +81,7 @@ func _process_executioner(delta: float) -> void:
 	elif attack_cooldown_left <= 0.0:
 		attack_cooldown_left = attack_cooldown
 		executioner_windup_left = 0.9
+		_play_attack()
 
 
 func _add_torch_light() -> void:
@@ -117,6 +125,8 @@ func _projectile_origin() -> Vector2:
 
 
 func _shoot_projectile(is_net: bool) -> void:
+	if behavior == "ranged":
+		_play_attack()
 	var projectile := PROJECTILE_SCENE.instantiate() as Node2D
 	var host: Node = get_tree().current_scene if get_tree().current_scene != null else get_tree().root
 	host.add_child(projectile)
@@ -147,6 +157,3 @@ func _on_special_death() -> void:
 		cloud.position = global_position
 		var host: Node = get_tree().current_scene if get_tree().current_scene != null else get_tree().root
 		host.call_deferred("add_child", cloud)
-	elif behavior == "exploder" and is_instance_valid(player):
-		if distance_to_player() <= 90.0:
-			player.call("take_damage", 12.0)

@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/items/base_item.tscn" id="base"]
+
+[node name="WardenSkull" instance=ExtResource("base")]
+item_id = "warden_skull"
+display_name = "Череп надзирателя тюрьмы"
+short_name = "ЧЕРЕП НАДЗИРАТЕЛЯ"
+description = "Активирует тюремный портал в следующий биом."
+item_type = "quest"
+rarity_id = "epic"

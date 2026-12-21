@@ -15,7 +15,7 @@ func _run_test() -> void:
 	await process_frame
 
 	var item_scenes: Dictionary = ItemDb.get_item_scenes()
-	assert(item_scenes.size() == 90, "Every item must have its own scene")
+	assert(item_scenes.size() == 99, "Every item must have its own scene")
 	var gold := ItemIcons.get_icon("gold_reward")
 	var icon_regions := [[gold.atlas, gold.region]]
 	for item_id: String in item_scenes:
@@ -146,8 +146,8 @@ func _run_test() -> void:
 	assert(player.call("use_consumable_from_backpack", _find_item(player.get("backpack"), "throwing_poison")))
 	assert(bool(player.get("dagger_poison_active")))
 
-	assert(EnemyDb.get_enemy_ids().size() == 23, "Every enemy must be in the catalog")
-	assert(EnemyDb.get_enemy_scenes().size() == 23, "Every enemy must have its own registered scene")
+	assert(EnemyDb.get_enemy_ids().size() == 24, "Every enemy must be in the catalog")
+	assert(EnemyDb.get_enemy_scenes().size() == 24, "Every enemy must have its own registered scene")
 	var stone_chances := {"necromancer": [2.0], "elder_necromancer": [20.0]}
 	for enemy_id: String in EnemyDb.get_enemy_ids():
 		var enemy := EnemyDb.create_enemy(enemy_id)

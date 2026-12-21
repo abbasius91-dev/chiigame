@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/items/base_item.tscn" id="base"]
+
+[node name="PortalStone" instance=ExtResource("base")]
+item_id = "portal_stone"
+display_name = "Портальный камень"
+short_name = "ПОРТАЛЬНЫЙ КАМЕНЬ"
+description = "Камень старшего некроманта для возврата в посещённые комнаты."
+item_type = "quest"
+rarity_id = "epic"

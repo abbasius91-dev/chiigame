@@ -39,19 +39,17 @@ var current_character_stats: Dictionary = {}
 
 var consumable_target: Button
 var interaction: InteractionModule
-var crafting := false
+var transfer_only := false
 
 @onready var equipment_grid: Control = %EquipmentGrid
 @onready var backpack_grid: GridContainer = %BackpackGrid
 @onready var item_description: Label = %ItemDescription
 @onready var gold_value: Label = %GoldValue
-@onready var sell_target: Button = %SellTarget
 
 
 func _ready() -> void:
 	$InventoryPanel/Market.visible = show_market
 	$InventoryPanel/ShopRule.visible = show_market
-	%SellTarget.tooltip_text = "Перетащите предмет сюда, чтобы продать"
 	%BuyTools.tooltip_text = "Купить инструменты для улучшения снаряжения"
 	%BuyTools.text = "Инструменты · %d" % ItemDb.UPGRADE_TOOLS_PRICE
 
@@ -86,12 +84,7 @@ func update_inventory(inventory_state: Dictionary) -> void:
 	var price: float = inventory_state.get("expansion_price", ItemDb.BACKPACK_EXPANSION_BASE_PRICE)
 	%ExpandBackpack.text = "Увеличить инвентарь (+%d) · %.0f зол." % [ItemDb.BACKPACK_EXPANSION_SLOTS, price]
 	gold_value.text = "Золото    %d" % int(inventory_state.get("gold", 0))
-	sell_target.set("item_instance", "")
-	sell_target.call("setup", self, "sell", "shop", "")
-	if not show_market:
-		item_description.text = "Щелчок по предмету — надеть, снять или применить."
-		return
-	item_description.text = "Щелчок по предмету — надеть, снять или применить.\nДля продажи перетащите его на кнопку."
+	item_description.text = "Щелчок по предмету — надеть, снять или применить."
 
 
 func _glyph(index: int) -> AtlasTexture:
@@ -185,7 +178,7 @@ func create_item_button(item_instance: Variant, empty_text: String, slot_kind: S
 
 
 func _use_slot(kind: String, key: Variant, item: Dictionary) -> void:
-	if crafting:
+	if transfer_only:
 		return
 	var bag: Array = current_inventory_state.get("backpack", [])
 	if kind == "equipment":
@@ -304,7 +297,7 @@ func can_accept_item_drop(data: Dictionary, target_kind: String, target_key: Var
 	var item_id := _item_instance_id(item_instance)
 	if source_kind == "external" or target_kind == "external":
 		return interaction != null and interaction.can_transfer(data, target_kind, target_key)
-	if crafting:
+	if transfer_only:
 		return false
 
 	var item := ItemDb.get_item(item_id)
@@ -349,7 +342,7 @@ func can_accept_item_drop(data: Dictionary, target_kind: String, target_key: Var
 			return float(current_character_stats.get("current_health", 0.0)) < float(current_character_stats.get("max_health", 0.0))
 		return true
 	if target_kind == "sell":
-		return show_market and source_kind in ["backpack", "equipment"] and item.type != "quest"
+		return interaction != null and interaction.sell_target != null and source_kind in ["backpack", "equipment"] and item.type != "quest"
 	return false
 
 
@@ -358,7 +351,7 @@ func handle_item_drop(data: Dictionary, target_kind: String, target_key: Variant
 		if interaction:
 			interaction.transfer(data, target_kind, target_key)
 		return
-	if crafting:
+	if transfer_only or (target_kind == "sell" and not can_accept_item_drop(data, target_kind, target_key)):
 		return
 	item_drop_requested.emit(
 		String(data.get("source_kind", "")),
@@ -376,7 +369,7 @@ func set_slot_drop_highlight(slot: Button, enabled: bool) -> void:
 		return
 	var item_instance: Variant = slot.get("item_instance")
 	var item_id := _item_instance_id(item_instance)
-	if slot == consumable_target or slot == sell_target:
+	if slot == consumable_target or (interaction and slot == interaction.sell_target):
 		slot.add_theme_stylebox_override("normal", %BuyTools.get_theme_stylebox("normal"))
 		slot.add_theme_stylebox_override("hover", %BuyTools.get_theme_stylebox("hover"))
 		return

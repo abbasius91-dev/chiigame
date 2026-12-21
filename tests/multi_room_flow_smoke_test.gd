@@ -19,9 +19,14 @@ func _run_test() -> void:
 	var jailer := game.get_node("RoomContainer/StartRoom/RoomEnemies/RoomEnemies#Jailer") as BaseEnemy
 	var cheats := game.get_node("Cheats") as Cheats
 	cheats._set_cheat_pause(true)
-	cheats.get_node("Overlay/Center/Panel/Layout/Execute").pressed.emit()
-	assert(jailer.is_dead, "Clear room must also kill the jailer outside the pack")
+	assert(paused and cheats.overlay.visible)
+	assert(not cheats.get_node("Overlay/Center/Panel/Layout/Execute").is_visible_in_tree())
+	assert(not cheats._clear_active_room() and not jailer.is_dead)
 	cheats._on_continue_pressed()
+	assert(not paused)
+	for enemy in get_nodes_in_group("enemies"):
+		enemy.take_damage(999999)
+	assert(jailer.is_dead)
 	await process_frame
 
 	assert(int(game.get("enemies_killed")) == enemy_count, "Every defeated enemy must be counted")
@@ -56,6 +61,7 @@ func _run_test() -> void:
 	var transition_scroll := game.get_node("RoomTransition/Overlay/Center") as ScrollContainer
 	await process_frame
 	var transition := game.get_node("RoomTransition")
+	assert(not transition.get_node("%Settings").visible and not transition.get_node("%CheatPanel").visible)
 	var doubled: bool = north_offer.destination_room_id in ["dark-dangeon", "prison_crossroads"]
 	assert(north_offer.enemy_pack_count == (2 if doubled else 1))
 	assert(north_exit.get_node("Description").text.contains("×2") == doubled)
@@ -107,15 +113,15 @@ func _run_test() -> void:
 		if instance.get("id", "") == "upgrade_tools":
 			tools_found = true
 			var data := {"source_kind": "backpack", "source_key": button.get("slot_key"), "item_instance": instance}
-			var target := transition.get_node("%InventoryPanelFrame/%SellTarget")
-			assert(target.call("_can_drop_data", Vector2.ZERO, data))
-			target.call("_drop_data", Vector2.ZERO, data)
-			assert(player.get("gold") == 20)
+			assert(not transition.has_node("%InventoryPanelFrame/%SellTarget"))
+			assert(not transition.inventory.can_accept_item_drop(data, "sell", "shop"))
+			transition.inventory.handle_item_drop(data, "sell", "shop")
+			assert(player.get("gold") == 0)
 			break
 	assert(tools_found)
 	var expand := transition.get_node("%InventoryPanelFrame/%ExpandBackpack") as Button
 	expand.pressed.emit()
-	assert(player.get("gold") == 20 and bag.get_child_count() == 20)
+	assert(player.get("gold") == 0 and bag.get_child_count() == 20)
 	var original_items: Array = player.get("backpack").duplicate(true)
 	player.set("gold", 1500)
 	for price in [100, 200, 400, 800]:
@@ -180,7 +186,7 @@ func _run_test() -> void:
 	assert(active_effects.get_child_count() == 1, "Used potion must appear in the upper-left HUD")
 	assert((active_effects.get_child(0) as Label).text == "♥")
 	var loaded_room := game.get_node("RoomContainer").get_child(0) as Node
-	assert(loaded_room.name in ["DarkDangeon", "Kennel", "FetidSewers", "Crypt", "PrisonForge", "PrisonCrossroads"])
+	assert(loaded_room.name in ["DarkDangeon", "Kennel", "FetidSewers", "Crypt", "PrisonForge", "PrisonCrossroads", "PrisonPortalRoom", "WardenCorridor"])
 	assert(get_nodes_in_group("enemies").size() > 0, "The selected enemy pack must populate the next room")
 	assert(game.get_node("Player") == player, "The same player instance must persist between rooms")
 	assert(game.get_node("HUD/RoomCounter/Label").text == "КОМНАТА 2")
@@ -196,6 +202,9 @@ func _run_test() -> void:
 	}[String(east_offer.get("rarity_id"))]
 	assert(String(game.get("current_room_loot_rarity_id")) == expected_loot_rarity)
 	for door: Node in next_exits:
+		if door == loaded_room.get_node_or_null("Exits/WardenDoor"):
+			assert(not door.is_open and door.destination_room_id.is_empty())
+			continue
 		var next_offer: Dictionary = door.get_offer()
 		assert(next_offer.destination_room_id == next_exits[0].destination_room_id)
 		assert(not String(next_offer.enemy_pack_id).is_empty())

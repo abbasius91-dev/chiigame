@@ -16,12 +16,10 @@ func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
 	if is_dead or jailer_sprite.animation == &"net_throw" and jailer_sprite.is_playing():
 		return
-	var motion := global_position - before
-	if absf(velocity.x) > 1.0:
-		jailer_visual.scale.x = -1.0 if velocity.x < 0.0 else 1.0
-	var action: StringName = &"walk" if motion.length_squared() > 0.0001 else &"idle"
-	if jailer_sprite.animation != action or not jailer_sprite.is_playing():
-		jailer_sprite.play(action)
+	var motion := (global_position - before) / maxf(delta, 0.000001)
+	if absf(motion.x) > 1.0:
+		jailer_visual.scale.x = signf(motion.x)
+	WalkCycle.play(jailer_sprite, motion.length(), 8.0)
 
 
 func _process_special_ranged(delta: float) -> void:

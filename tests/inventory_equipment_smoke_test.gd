@@ -230,7 +230,7 @@ func _run_test() -> void:
 	}
 	assert(inventory_panel.call("can_accept_item_drop", drag_data, "equipment", "active_attack"))
 	assert(not inventory_panel.call("can_accept_item_drop", drag_data, "equipment", "chest"))
-	assert(inventory_panel.call("can_accept_item_drop", drag_data, "sell", "shop"))
+	assert(not inventory_panel.call("can_accept_item_drop", drag_data, "sell", "shop"))
 
 	var common_item := {"id": "health_helmet", "upgrade": 0}
 	var rare_upgraded_item := {"id": "ebonite_knuckles", "upgrade": 3}

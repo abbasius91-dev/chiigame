@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/rooms/types/start_room/start_room.tscn" id="1_room"]
 [ext_resource type="Script" path="res://scenes/game/game.gd" id="2_game_script"]
@@ -10,6 +10,9 @@
 [ext_resource type="Script" path="res://scenes/ui/components/minimap/minimap.gd" id="8_map"]
 
 [ext_resource type="PackedScene" path="res://scenes/ui/interaction/interaction.tscn" id="9_interaction"]
+[ext_resource type="Script" path="res://scenes/game/game_audio.gd" id="10_audio"]
+[ext_resource type="AudioStream" path="res://assets/sounds/castle.wav" id="11_music"]
+[ext_resource type="AudioStream" path="res://assets/sounds/dungeon.wav" id="12_ambient"]
 
 [sub_resource type="StyleBoxFlat" id="ControlHintPanel"]
 bg_color = Color(0.035, 0.04, 0.05, 0.82)
@@ -43,6 +46,18 @@ corner_radius_bottom_left = 3
 
 [node name="Game" type="Node2D"]
 script = ExtResource("2_game_script")
+
+[node name="Audio" type="Node" parent="."]
+process_mode = 3
+script = ExtResource("10_audio")
+
+[node name="Music" type="AudioStreamPlayer" parent="Audio"]
+stream = ExtResource("11_music")
+volume_db = -16.0
+
+[node name="Ambience" type="AudioStreamPlayer" parent="Audio"]
+stream = ExtResource("12_ambient")
+volume_db = -21.0
 
 [node name="ScreenBackground" type="CanvasLayer" parent="."]
 layer = -10
@@ -169,3 +184,35 @@ theme_override_font_sizes/font_size = 13
 text = "100 / 100"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="DeathScreen" type="CanvasLayer" parent="."]
+process_mode = 2
+layer = 100
+visible = false
+
+[node name="Shade" type="ColorRect" parent="DeathScreen"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0)
+
+[node name="Center" type="CenterContainer" parent="DeathScreen"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Retry" type="Button" parent="DeathScreen/Center"]
+visible = false
+custom_minimum_size = Vector2(320, 64)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.9, 0.84, 1)
+theme_override_colors/font_hover_color = Color(1, 0.91, 0.7, 1)
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("ControlHintPanel")
+text = "Попробовать ещё раз"
+
+[connection signal="pressed" from="DeathScreen/Center/Retry" to="." method="_on_retry_pressed"]

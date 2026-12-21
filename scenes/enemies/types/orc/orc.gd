@@ -1,6 +1,8 @@
 class_name Orc
 extends "res://scenes/enemies/base_enemy.gd"
 
+const WalkCycle := preload("res://scenes/components/walk_cycle/walk_cycle.gd")
+
 @export var enemy_id := "orc"
 
 @export_category("Orc Movement")
@@ -20,17 +22,23 @@ var roam_time_left := 0.0
 var random := RandomNumberGenerator.new()
 
 
-func _process(_delta: float) -> void:
+func _update_walk(motion: Vector2) -> void:
 	var sprite := get_node_or_null("OrcSprite") as AnimatedSprite2D
 	if sprite == null or is_dead:
 		return
-	if absf(velocity.x) > 1.0:
-		sprite.scale.x = -absf(sprite.scale.x) if velocity.x < 0.0 else absf(sprite.scale.x)
 	if sprite.animation == &"attack" and sprite.is_playing():
 		return
-	var action: StringName = &"walk" if velocity.length_squared() > 1.0 else &"idle"
-	if sprite.animation != action or not sprite.is_playing():
-		sprite.play(action)
+	if absf(motion.x) > 1.0:
+		sprite.scale.x = signf(motion.x) * absf(sprite.scale.x)
+	match enemy_id:
+		"orc", "fat_orc":
+			WalkCycle.play(sprite, motion.length(), 12.0, true)
+		"hound":
+			WalkCycle.play(sprite, motion.length(), 16.0)
+		"prison_rat", "rat_swarm":
+			WalkCycle.play(sprite, motion.length(), 18.0)
+		_:
+			WalkCycle.play(sprite, motion.length(), 12.0)
 
 
 func _ready() -> void:
@@ -51,6 +59,7 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector2.ZERO
 		return
 
+	var before := global_position
 	var distance := distance_to_player()
 	if distance <= attack_radius:
 		velocity = Vector2.ZERO
@@ -61,6 +70,7 @@ func _physics_process(delta: float) -> void:
 		move_and_slide()
 	else:
 		_roam(delta)
+	_update_walk((global_position - before) / maxf(delta, 0.000001))
 
 
 func uses_default_movement() -> bool:
@@ -110,12 +120,16 @@ func _attack_player() -> void:
 	if attack_cooldown_left > 0.0:
 		return
 	attack_cooldown_left = attack_cooldown
+	_play_attack()
+	deal_damage_to_player(attack_damage)
+
+
+func _play_attack() -> void:
 	var sprite := get_node_or_null("OrcSprite") as AnimatedSprite2D
 	if sprite != null:
 		if is_instance_valid(player) and absf(player.global_position.x - global_position.x) > 1.0:
 			sprite.scale.x = -absf(sprite.scale.x) if player.global_position.x < global_position.x else absf(sprite.scale.x)
 		sprite.play(&"attack")
-	deal_damage_to_player(attack_damage)
 
 
 func _roam(delta: float) -> void:

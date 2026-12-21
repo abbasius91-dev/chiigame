@@ -35,10 +35,12 @@ func _process_special_ranged(delta: float) -> void:
 				velocity = Vector2.ZERO
 				sprite.play(&"attack")
 				return
+	var before := global_position
 	super._process_special_ranged(delta)
-	if absf(velocity.x) > 1.0:
-		sprite.flip_h = velocity.x < 0.0
-	sprite.play(&"walk" if velocity.length_squared() > 1.0 else &"idle")
+	var motion := (global_position - before) / maxf(delta, 0.000001)
+	if absf(motion.x) > 1.0:
+		sprite.flip_h = motion.x < 0.0
+	WalkCycle.play(sprite, motion.length(), 14.0)
 
 
 func _on_frame_changed() -> void:

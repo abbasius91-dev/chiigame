@@ -32,7 +32,8 @@ func _run() -> void:
 	hero.process_mode = Node.PROCESS_MODE_DISABLED
 	var menu: RoomTransition = game.room_transition
 	var portal := menu.get_node("%PortalStone") as Button
-	var rooms := menu.get_node("%PortalRooms")
+	var rooms := menu.get_node("%PortalRooms") as VBoxContainer
+	var portal_scroll := menu.get_node("%PortalScroll") as ScrollContainer
 	var enter := menu.get_node("%Continue") as Button
 	await _clear_room(game)
 	_open_door(game)
@@ -69,7 +70,7 @@ func _run() -> void:
 	assert(portal.visible and enter.visible)
 	var offer: Dictionary = game.active_room.get_room_exits()[0].get_offer()
 	portal.button_pressed = true
-	assert(rooms.visible and rooms.get_child_count() == 1 and not enter.visible)
+	assert(rooms.is_visible_in_tree() and rooms.get_child_count() == 1 and not enter.visible)
 	var crypt_door: RoomExit = game.active_room.get_room_exits()[0]
 	assert(rooms.get_child(0).text == "Темница проклятого")
 	rooms.get_child(0).pressed.emit()
@@ -129,7 +130,18 @@ func _run() -> void:
 	assert(paused and menu.overlay.visible)
 	assert(menu.get_node("%CollapseNotice").visible)
 	assert(menu.destination_room_id.is_empty() and not enter.visible)
-	assert(rooms.visible and rooms.get_child_count() == game.ROOM_IDS.size())
+	assert(rooms.is_visible_in_tree() and rooms.get_child_count() == game.ROOM_IDS.size())
+	await process_frame
+	await process_frame
+	var screen := menu.get_node("Overlay/Center") as ScrollContainer
+	if menu.overlay.size.x >= 1280 and menu.overlay.size.y >= 720:
+		assert(not screen.get_v_scroll_bar().visible and not screen.get_h_scroll_bar().visible)
+	if rooms.size.y > portal_scroll.size.y:
+		assert(portal_scroll.get_v_scroll_bar().visible)
+		portal_scroll.scroll_vertical = int(portal_scroll.get_v_scroll_bar().max_value)
+		await process_frame
+		assert(portal_scroll.get_global_rect().encloses(rooms.get_child(-1).get_global_rect()))
+		assert(screen.scroll_vertical == 0)
 	rooms.get_child(1).pressed.emit()
 	await process_frame
 	assert(game.active_room_id == "crypt" and bag.items == remaining)
@@ -141,7 +153,8 @@ func _run() -> void:
 			assert(door.portal_only and door.destination_room_id.is_empty())
 			door.player_in_range = true
 			door._unhandled_input(event)
-			assert(menu.get_node("%CollapseNotice").visible and rooms.visible and not enter.visible)
+			assert(menu.get_node("%CollapseNotice").visible and rooms.is_visible_in_tree() and not enter.visible)
+			assert(portal_scroll.scroll_vertical == 0)
 			menu._on_cancel_pressed()
 	_open_door(game)
 	assert(not menu.get_node("%CollapseNotice").visible)

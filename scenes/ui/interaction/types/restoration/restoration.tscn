@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/ui/interaction/interaction_module.tscn" id="base"]
+[ext_resource type="Script" path="res://scenes/ui/interaction/types/restoration/restoration.gd" id="script"]
+[ext_resource type="StyleBoxFlat" path="res://scenes/ui/components/inventory/button.tres" id="button"]
+[ext_resource type="StyleBoxFlat" path="res://scenes/ui/components/inventory/hover.tres" id="hover"]
+
+[node name="Restoration" instance=ExtResource("base")]
+size_flags_vertical = 4
+script = ExtResource("script")
+
+[node name="Content" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="Content"]
+layout_mode = 2
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(1, 0.8, 0.5, 1)
+theme_override_font_sizes/font_size = 24
+
+[node name="Art" type="CenterContainer" parent="Content"]
+layout_mode = 2
+custom_minimum_size = Vector2(420, 230)
+
+[node name="Origin" type="Control" parent="Content/Art"]
+layout_mode = 2
+
+[node name="Info" type="Label" parent="Content"]
+layout_mode = 2
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Restore" type="Button" parent="Content"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 52)
+theme_override_styles/normal = ExtResource("button")
+theme_override_styles/hover = ExtResource("hover")

@@ -13,7 +13,7 @@ static func get_pack_scenes() -> Dictionary:
 		return _pack_scenes
 	_pack_scenes[START_PACK_ID] = START_PACK_SCENE
 	_pack_info[START_PACK_ID] = {"name": "Орки", "difficulty": 1}
-	for file_name: String in DirAccess.get_files_at("res://scenes/enemy_packs/types"):
+	for file_name: String in ResourceLoader.list_directory("res://scenes/enemy_packs/types"):
 		if not file_name.ends_with(".tscn"):
 			continue
 		var scene := load("res://scenes/enemy_packs/types/%s" % file_name) as PackedScene

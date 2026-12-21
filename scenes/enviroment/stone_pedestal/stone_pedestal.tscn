@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/enviroment/stone_pedestal/stone_pedestal.gd" id="art"]
+
+[sub_resource type="RectangleShape2D" id="shape"]
+size = Vector2(88, 72)
+
+[node name="StonePedestal" type="Node2D"]
+texture_filter = 1
+
+[node name="Visual" type="Node2D" parent="."]
+scale = Vector2(4, 4)
+script = ExtResource("art")
+
+[node name="Body" type="StaticBody2D" parent="."]
+collision_layer = 2
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Body"]
+shape = SubResource("shape")

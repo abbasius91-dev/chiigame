@@ -13,8 +13,20 @@ func _run() -> void:
 		assert(drops[0].begins_with("recipe_"))
 		assert(("beast_eye" in drops) == (kind in Recipes.ANIMALS))
 		assert(("undead_ash" in drops) == kind.begins_with("skeleton_"))
-		assert(("monster_blood" in drops) == (kind in Recipes.ANIMALS or kind in Recipes.ORCS))
+		var chances := Recipes.material_chances(kind, 0.01, [])
+		var skeleton := kind.begins_with("skeleton_")
+		var living := not skeleton and kind not in ["ghost", "exploding_corpse", "stone_golem"]
+		assert(chances.get("monster_blood", 0.0) == (0.03 if living else 0.0))
+		assert(chances.get("unmelting_ice", 0.0) == (0.01 if skeleton else 0.0))
+		assert(chances.get("poison_sample", 0.0) == (0.5 if kind == "plague_bearer" else 0.0))
+		assert(drops.count("fire_essence") == (5 if kind == "blacksmith" else 0))
 		assert(("weapon_shard" in drops) == (kind in Recipes.ORCS or kind in Recipes.ARMED or kind.begins_with("skeleton_")))
+	assert(Recipes.roll_loot("blacksmith", 0.01, [{"type": "fire"}]).count("fire_essence") == 5)
+	var elemental := Recipes.material_chances("skeleton_guard", 0.01, [
+		{"type": "poison"}, {"type": "fire"}, {"type": "frost"},
+	])
+	assert(elemental.poison_sample == 0.5 and elemental.fire_essence == 0.5)
+	assert(elemental.unmelting_ice == 0.3)
 	var game = preload("res://scenes/game/game.tscn").instantiate()
 	root.add_child(game)
 	current_scene = game
@@ -22,8 +34,7 @@ func _run() -> void:
 	var hero: Player = game.player
 	hero.process_mode = Node.PROCESS_MODE_DISABLED
 	var menu: RoomTransition = game.room_transition
-	var tab := menu.get_node("%CraftTab") as Button
-	var craft = menu.get_node("%Crafting")
+	assert(not menu.has_node("%CraftTab"))
 	var discovery: Control = game.get_node("RewardSelection/Discovery")
 	var accept := discovery.get_node("Panel/Accept") as Button
 	var bag := BaseEnemy.LOOT_BAG_SCENE.instantiate()
@@ -60,36 +71,39 @@ func _run() -> void:
 	game.reward_selection.gold_card.pressed.emit()
 	hero.has_portal_stone = true
 	game._on_room_exit_entered(game.active_room.get_room_exits()[0].get_offer())
-	assert(tab.visible)
+	menu._on_cancel_pressed()
+	game._change_room(game.SHELTER, true)
+	var table = game.active_room.get_node("Workbench")
+	table.restore()
 	for result: String in Recipes.RECIPES:
 		for id in Recipes.RECIPES[result]:
 			assert(hero.add_inventory_item(id))
 		if result == "light_elixir":
 			assert(hero.add_inventory_item("beast_eye"))
 		var before := hero.backpack.duplicate(true)
-		tab.button_pressed = true
+		table.interact(game.interaction, hero)
+		var craft = game.interaction.module
 		await process_frame
-		assert(craft.visible and not menu.get_node("%DetailsFrame").visible)
-		assert(not menu.get_node("%NextRoomFrame").visible)
-		assert(menu.get_node("%InventoryPanelFrame").visible)
+		assert(paused and craft.visible and game.interaction.inventory.visible)
 		craft._choose()
 		assert(craft.choosing)
 		craft.select_recipe(result)
 		_fill(craft, hero, result)
-		tab.button_pressed = false
+		game.interaction.close()
 		assert(hero.backpack == before)
-		tab.button_pressed = true
+		table.interact(game.interaction, hero)
+		craft = game.interaction.module
 		craft.select_recipe(result)
 		_fill(craft, hero, result)
 		var count := hero.get_item_count(result)
 		if result == "light_elixir":
-			var free := hero.backpack.find({})
+			var before_fill := hero.backpack.duplicate(true)
 			while hero.backpack.has({}):
 				assert(hero.add_inventory_item("healing_potion"))
 			var full := hero.backpack.duplicate(true)
 			craft.craft()
 			assert(hero.backpack == full and craft.output == -1)
-			hero.backpack[free] = {}
+			hero.backpack.assign(before_fill)
 		craft.craft()
 		assert(craft.animation != null)
 		if result != "light_elixir":
@@ -97,13 +111,12 @@ func _run() -> void:
 			assert(craft.output >= 0 and craft.animation == null)
 			if result == "healing_potion":
 				var data := {"source_kind": "external", "source_key": "output", "item_instance": hero.backpack[craft.output]}
-				menu.inventory.handle_item_drop(data, "backpack", 19)
+				game.interaction.inventory.handle_item_drop(data, "backpack", 19)
 				assert(hero.backpack[19].id == result and craft.output == -1)
-		tab.button_pressed = false
+		game.interaction.close()
 		assert(hero.get_item_count(result) == count + 1)
 		for id in Recipes.RECIPES[result]:
 			assert(hero.get_item_count(id) == (1 if id == "beast_eye" else 0))
-	menu._on_cancel_pressed()
 	assert(not paused)
 	print("CRAFTING_OK")
 	quit()

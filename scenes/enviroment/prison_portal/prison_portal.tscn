@@ -1,0 +1,47 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/enviroment/prison_portal/prison_portal.gd" id="script"]
+[ext_resource type="PackedScene" path="res://scenes/enviroment/prison_portal/portal_visual.tscn" id="visual"]
+
+[sub_resource type="CanvasItemMaterial" id="bright"]
+light_mode = 1
+
+[sub_resource type="Gradient" id="gradient"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="glow"]
+gradient = SubResource("gradient")
+width = 128
+height = 128
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[node name="Portal" type="Node2D"]
+script = ExtResource("script")
+
+[node name="Light" type="PointLight2D" parent="." groups=["room_light"]]
+texture = SubResource("glow")
+texture_scale = 3.5
+color = Color(1, 0.64, 0.39, 1)
+energy = 1.1
+
+[node name="Visual" parent="." instance=ExtResource("visual")]
+material = SubResource("bright")
+scale = Vector2(3, 3)
+
+[node name="Prompt" type="Label" parent="."]
+visible = false
+z_index = 20
+material = SubResource("bright")
+offset_left = -240.0
+offset_right = 240.0
+offset_top = -143.0
+offset_bottom = -82.0
+horizontal_alignment = 1
+vertical_alignment = 1
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.88, 0.52, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 18
+text = "K — ТЮРЕМНЫЙ ПОРТАЛ"

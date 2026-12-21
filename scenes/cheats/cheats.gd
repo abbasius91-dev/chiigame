@@ -1,6 +1,10 @@
 class_name Cheats
 extends CanvasLayer
 
+signal exit_to_main_menu_requested
+
+const ENABLED := false
+
 enum CheatAction {
 	CLEAR_ROOM,
 }
@@ -13,7 +17,10 @@ var owns_pause := false
 
 
 func _ready() -> void:
-	cheat_select.add_item("Очистить комнату", CheatAction.CLEAR_ROOM)
+	for key in ["CheatLabel", "CheatSelect", "Execute", "Status"]:
+		$Overlay/Center/Panel/Layout.get_node(key).visible = ENABLED
+	if ENABLED:
+		cheat_select.add_item("Очистить комнату", CheatAction.CLEAR_ROOM)
 	overlay.hide()
 
 
@@ -49,7 +56,13 @@ func _on_continue_pressed() -> void:
 	_set_cheat_pause(false)
 
 
+func _on_exit_to_menu_pressed() -> void:
+	exit_to_main_menu_requested.emit()
+
+
 func _clear_active_room() -> bool:
+	if not ENABLED:
+		return false
 	var game := get_parent()
 	var active_room: Node = game.get("active_room")
 	if not is_instance_valid(active_room):

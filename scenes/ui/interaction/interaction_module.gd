@@ -3,8 +3,14 @@ extends PanelContainer
 signal changed
 signal message_requested(text: String)
 
+var sell_target: InventoryDragSlot
+var transfer_only := false
 var player: Player
 var make_slot: Callable
+
+
+func display_inventory() -> Dictionary:
+	return player.get_inventory_state()
 
 
 func refresh() -> void:

@@ -21,7 +21,7 @@ static func get_item_scenes() -> Dictionary:
 		return _item_scenes
 	for rarity_id: String in RARITY_IDS:
 		var directory := "res://scenes/items/%s" % rarity_id
-		for file_name: String in DirAccess.get_files_at(directory):
+		for file_name: String in ResourceLoader.list_directory(directory):
 			if not file_name.ends_with(".tscn"):
 				continue
 			var scene := load("%s/%s" % [directory, file_name]) as PackedScene
@@ -308,7 +308,7 @@ static func create_reward_pools() -> Dictionary:
 		pools[rarity_id] = [] as Array[String]
 	for item_id: String in get_item_scenes().keys():
 		var item := get_item(item_id)
-		if item.get("set_id") == "worn" or item.type in ["quest", "recipe"] or (item.type == "crafting_material" and item_id != "soul_stone"):
+		if item_id == "warden_axe" or item.get("set_id") == "worn" or item.type in ["quest", "recipe"] or (item.type == "crafting_material" and item_id != "soul_stone"):
 			continue
 		var rarity_id := String(item.get("rarity", "common"))
 		var pool: Array[String] = pools[rarity_id]

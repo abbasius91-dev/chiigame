@@ -76,8 +76,6 @@ horizontal_alignment = 1
 [node name="StartButton" type="Button" parent="CenterContainer/Menu" unique_id=1967726953]
 custom_minimum_size = Vector2(280, 64)
 layout_mode = 2
-focus_neighbor_top = NodePath(".")
-focus_neighbor_bottom = NodePath(".")
 theme_override_colors/font_color = Color(0.92, 0.9, 0.84, 1)
 theme_override_colors/font_hover_color = Color(1, 0.91, 0.7, 1)
 theme_override_font_sizes/font_size = 24
@@ -86,4 +84,42 @@ theme_override_styles/pressed = SubResource("StyleButtonHover")
 theme_override_styles/hover = SubResource("StyleButtonHover")
 text = "НАЧАТЬ ИГРУ"
 
+[node name="StatsButton" type="Button" parent="CenterContainer/Menu"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.9, 0.84, 1)
+theme_override_colors/font_hover_color = Color(1, 0.91, 0.7, 1)
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("StyleButtonNormal")
+theme_override_styles/pressed = SubResource("StyleButtonHover")
+theme_override_styles/hover = SubResource("StyleButtonHover")
+text = "СТАТИСТИКА"
+
+[node name="Stats" type="VBoxContainer" parent="CenterContainer"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="Title" type="Label" parent="CenterContainer/Stats"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.76, 0.55, 1)
+theme_override_font_sizes/font_size = 36
+text = "СТАТИСТИКА"
+horizontal_alignment = 1
+
+[node name="Rows" type="GridContainer" parent="CenterContainer/Stats"]
+layout_mode = 2
+theme_override_constants/h_separation = 72
+theme_override_constants/v_separation = 8
+columns = 2
+
+[node name="Back" type="Button" parent="CenterContainer/Stats"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("StyleButtonNormal")
+theme_override_styles/pressed = SubResource("StyleButtonHover")
+theme_override_styles/hover = SubResource("StyleButtonHover")
+text = "НАЗАД"
+
 [connection signal="pressed" from="CenterContainer/Menu/StartButton" to="." method="_on_start_button_pressed"]
+[connection signal="pressed" from="CenterContainer/Menu/StatsButton" to="." method="_show_stats"]
+[connection signal="pressed" from="CenterContainer/Stats/Back" to="." method="_hide_stats"]

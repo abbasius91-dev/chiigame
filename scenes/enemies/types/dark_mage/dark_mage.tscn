@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://scenes/enemies/catalog_enemy.tscn" id="1_base"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/animated_catalog_enemy.tscn" id="1_base"]
+[ext_resource type="SpriteFrames" path="res://assets/characters/enemies/dark_mage/frames.tres" id="2_frames"]
 
 [node name="DarkMage" instance=ExtResource("1_base")]
 enemy_id = "dark_mage"
@@ -11,3 +12,7 @@ move_speed = 44.0
 attack_radius = 230.0
 attack_cooldown = 3.0
 behavior = "ranged"
+
+[node name="OrcSprite" parent="." index="4"]
+sprite_frames = ExtResource("2_frames")
+animation = &"idle"

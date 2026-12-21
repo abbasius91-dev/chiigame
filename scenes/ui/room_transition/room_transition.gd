@@ -2,7 +2,6 @@ class_name RoomTransition
 extends CanvasLayer
 
 signal continue_requested(destination_room_id: String)
-signal exit_to_main_menu_requested
 signal transition_cancelled
 signal item_drop_requested(source_kind: String, source_key: Variant, target_kind: String, target_key: Variant)
 signal purchase_requested(item_id: String)
@@ -34,8 +33,10 @@ var cheat_modifier_ids: Array[String] = []
 
 
 func _ready() -> void:
-	_setup_cheat_controls()
-	%Settings.toggled.connect(_toggle_settings)
+	%Settings.visible = Cheats.ENABLED
+	if Cheats.ENABLED:
+		_setup_cheat_controls()
+		%Settings.toggled.connect(_toggle_settings)
 	%PortalStone.toggled.connect(_toggle_portal)
 	%PortalStone.icon = preload("res://assets/portal_stone.svg")
 	%PortalStone.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -43,44 +44,6 @@ func _ready() -> void:
 	inventory.item_drop_requested.connect(item_drop_requested.emit)
 	inventory.purchase_requested.connect(purchase_requested.emit)
 	overlay.hide()
-
-
-func setup_crafting(hero: Player) -> void:
-	%Crafting.player = hero
-	%Crafting.make_slot = inventory.create_item_button
-	%Crafting.changed.connect(_refresh_crafting)
-	%Crafting.message_requested.connect(inventory.show_inventory_message)
-	%CraftTab.toggled.connect(_toggle_crafting)
-
-
-func _refresh_crafting() -> void:
-	inventory.update_inventory(%Crafting.display_inventory())
-	var hint := "Перетащите материалы из рюкзака на круг.\nНажмите на заполненную ячейку, чтобы вернуть предмет."
-	if %Crafting.output >= 0:
-		hint = "При закрытии вкладки готовый предмет\nавтоматически попадёт в рюкзак."
-	elif %Crafting.recipe.is_empty() or %Crafting.choosing:
-		hint = "Выберите изученный рецепт в центре круга.\nНовые свитки можно найти у врагов."
-	inventory.show_inventory_message(hint)
-
-
-func _toggle_crafting(enabled: bool) -> void:
-	if get_viewport().gui_is_dragging():
-		get_viewport().gui_cancel_drag()
-	%NextRoomFrame.visible = not enabled
-	%DetailsFrame.visible = not enabled
-	%Crafting.visible = enabled
-	%CraftTab.text = "К КОМНАТЕ" if enabled else "КРАФТ"
-	%PortalStone.visible = not enabled and not destination_room_id.is_empty() and not current_door_offer.get("portal_rooms", {}).is_empty()
-	%Continue.visible = not enabled and not %PortalRooms.visible
-	inventory.crafting = enabled
-	inventory.interaction = %Crafting if enabled else null
-	inventory.get_node("InventoryPanel/Market").visible = not enabled
-	inventory.get_node("%ExpandBackpack").disabled = enabled
-	if enabled:
-		%Crafting.refresh()
-	else:
-		%Crafting.finish()
-		inventory.update_inventory(%Crafting.player.get_inventory_state())
 
 
 func _toggle_settings(enabled: bool) -> void:
@@ -91,14 +54,16 @@ func _toggle_settings(enabled: bool) -> void:
 
 func _toggle_portal(enabled: bool) -> void:
 	var normal := not enabled
-	var visited := current_door_offer.has("visited_destination")
+	var visited := current_door_offer.has("visited_destination") or current_door_offer.has("boss_destination")
 	%Settings.button_pressed = false
-	%Settings.visible = normal and not visited
+	%Settings.visible = Cheats.ENABLED and normal and not visited
 	%RoomInfo.visible = normal and not visited
 	%VisitedRoom.visible = normal and visited
 	%Continue.visible = normal
-	%PortalRooms.visible = enabled
+	%PortalScroll.visible = enabled
 	%NextRoomTitle.text = "СЛЕДУЮЩАЯ КОМНАТА" if normal else "ПОРТАЛЬНЫЙ КАМЕНЬ"
+	if current_door_offer.get("shelter_return", false):
+		%NextRoomTitle.text = "КУДА ВЕРНУТЬСЯ?"
 	%PortalStone.text = "К ВЫБОРУ ДВЕРИ" if enabled else "ПОРТАЛЬНЫЙ КАМЕНЬ"
 
 
@@ -106,9 +71,11 @@ func _setup_portal() -> void:
 	%CollapseNotice.visible = current_door_offer.get("collapsed", false)
 	var rooms: Dictionary = current_door_offer.get("portal_rooms", {})
 	_clear_container(%PortalRooms)
+	%PortalScroll.scroll_vertical = 0
 	for id: String in rooms:
 		var button := Button.new()
 		button.text = rooms[id]
+		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		button.custom_minimum_size.y = 48
 		for state in ["normal", "hover", "pressed"]:
 			button.add_theme_stylebox_override(state, %PortalStone.get_theme_stylebox(state))
@@ -161,14 +128,18 @@ func show_transition(
 		)
 	destination_room_id = String(door_offer.get("destination_room_id", ""))
 	_setup_portal()
-	%CraftTab.visible = %Crafting.player != null and %Crafting.player.has_crafting_kit
 	$Overlay/Center.scroll_vertical = 0
 	enemies_value.text = str(enemies_killed)
 	rooms_value.text = str(rooms_cleared)
-	if current_door_offer.has("visited_destination"):
+	var boss_room := current_door_offer.has("boss_destination")
+	%VisitedRoom.get_node("Cleared").text = "Босс · Надзиратель тюрьмы" if boss_room else "Комната зачищена"
+	if boss_room:
+		%VisitedName.text = current_door_offer.boss_destination
+	elif current_door_offer.has("visited_destination"):
 		%VisitedName.text = current_door_offer.visited_destination
 	elif not destination_room_id.is_empty():
-		_sync_cheat_controls()
+		if Cheats.ENABLED:
+			_sync_cheat_controls()
 		_update_door_choice(current_door_offer)
 	update_inventory(inventory_state)
 	update_character_stats(character_stats)
@@ -325,27 +296,18 @@ func _number(stats: Dictionary, key: String) -> String:
 
 
 func _on_continue_pressed() -> void:
-	if %Continue.visible:
+	if %Continue.visible and not %Continue.disabled:
 		_travel(destination_room_id)
 
 
 func _travel(room_id: String) -> void:
-	%CraftTab.button_pressed = false
 	overlay.hide()
 	get_tree().paused = false
 	continue_requested.emit(room_id)
 
 
 func _on_cancel_pressed() -> void:
-	%CraftTab.button_pressed = false
 	overlay.hide()
 	get_tree().paused = false
 	destination_room_id = ""
 	transition_cancelled.emit()
-
-
-func _on_exit_to_menu_pressed() -> void:
-	%CraftTab.button_pressed = false
-	overlay.hide()
-	get_tree().paused = false
-	exit_to_main_menu_requested.emit()

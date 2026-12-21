@@ -13,15 +13,18 @@ func open(next_module: InteractionModule, player: Player) -> void:
 	module.make_slot = inventory.create_item_button
 	module.changed.connect(refresh)
 	module.message_requested.connect(inventory.show_inventory_message)
+	inventory.transfer_only = module.transfer_only
 	inventory.interaction = module
 	%Left.add_child(module)
+	if module.sell_target:
+		module.sell_target.setup(inventory, "sell", "shop", "")
 	refresh()
 	show()
 	get_tree().paused = true
 
 
 func refresh() -> void:
-	inventory.update_inventory(module.player.get_inventory_state())
+	inventory.update_inventory(module.display_inventory())
 	inventory.update_character_stats(module.player.get_character_stats())
 	module.refresh()
 
@@ -37,6 +40,7 @@ func close() -> void:
 		get_viewport().gui_cancel_drag()
 	module.finish()
 	inventory.interaction = null
+	inventory.transfer_only = false
 	%Left.remove_child(module)
 	module.queue_free()
 	module = null

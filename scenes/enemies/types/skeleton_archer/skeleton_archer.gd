@@ -15,10 +15,11 @@ func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
 	if is_dead:
 		return
-	var direction := velocity
-	if is_instance_valid(player):
+	var motion := (global_position - before) / maxf(delta, 0.000001)
+	var direction := motion.normalized()
+	if motion.length_squared() <= 1.0 and is_instance_valid(player):
 		direction = global_position.direction_to(player.global_position)
-	skeleton_visual.set_motion(direction, global_position.distance_to(before) / maxf(delta, 0.000001))
+	skeleton_visual.set_motion(direction, motion.length())
 
 
 func _shoot_projectile(_is_net: bool) -> void:

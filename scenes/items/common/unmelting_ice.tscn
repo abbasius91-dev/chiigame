@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/items/base_item.tscn" id="base"]
+
+[node name="unmelting_ice" instance=ExtResource("base")]
+item_id = "unmelting_ice"
+display_name = "Нетающий лёд"
+short_name = "НЕТАЮЩИЙ ЛЁД"
+item_type = "crafting_material"
+description = "Для зелья сопротивления холоду."

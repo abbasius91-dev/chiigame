@@ -1,10 +1,21 @@
 extends Node2D
 
+const Progress := preload("res://scenes/game/progress.gd")
+
 const LootBag := preload("res://scenes/enviroment/loot_bag/loot_bag.gd")
 const LOOT_MODULE := preload("res://scenes/ui/interaction/types/loot/loot.tscn")
 const MAIN_MENU_SCENE := "res://scenes/main_menu/main_menu.tscn"
 const ROOM_ORIGIN := Vector2(640, 350)
+const WardenDoor := preload("res://scenes/enviroment/warden_door/warden_door.gd")
+const SHELTER := "hidden_shelter"
+const SHELTER_PORTAL_CHANCE := 0.25
+const BOSS_IDS := ["jailer", "blacksmith", "elder_necromancer", "warden"]
+const SHELTER_PORTAL := preload("res://scenes/enviroment/shelter_portal/shelter_portal.tscn")
 const ROOM_SCENES := {
+	SHELTER: preload("res://scenes/rooms/types/hidden_shelter/hidden_shelter.tscn"),
+	WardenDoor.DESTINATION: preload("res://scenes/rooms/types/warden_chambers/warden_chambers.tscn"),
+	"warden_corridor": preload("res://scenes/rooms/types/warden_corridor/warden_corridor.tscn"),
+	"prison_portal": preload("res://scenes/rooms/types/prison_portal/prison_portal.tscn"),
 	"dark-dangeon": preload("res://scenes/rooms/types/dark-dangeon/dark-dangeon.tscn"),
 	"kennel": preload("res://scenes/rooms/types/kennel/kennel.tscn"),
 	"fetid_sewers": preload("res://scenes/rooms/types/fetid_sewers/fetid_sewers.tscn"),
@@ -12,7 +23,7 @@ const ROOM_SCENES := {
 	"prison_forge": preload("res://scenes/rooms/types/prison_forge/prison_forge.tscn"),
 	"prison_crossroads": preload("res://scenes/rooms/types/prison_crossroads/prison_crossroads.tscn"),
 }
-const ROOM_IDS: Array[String] = ["dark-dangeon", "kennel", "fetid_sewers", "crypt", "prison_forge", "prison_crossroads"]
+const ROOM_IDS: Array[String] = ["dark-dangeon", "kennel", "fetid_sewers", "crypt", "prison_forge", "prison_crossroads", "prison_portal", "warden_corridor"]
 const ItemDb := preload("res://scenes/items/item_database.gd")
 const EnemyPackDb := preload("res://scenes/enemy_packs/enemy_pack_catalog.gd")
 const ModifierDb := preload("res://scenes/modifiers/modifier_catalog.gd")
@@ -32,11 +43,13 @@ const ENEMY_HEALTH_GROWTH_PER_ROOM := 0.10
 const ENEMY_DAMAGE_GROWTH_PER_ROOM := 0.05
 
 var nearest_bag: LootBag
+var portal: PrisonPortal
 var active_room: Node2D
 var active_room_id := "start_room"
 # Detached rooms keep their loot and opened chests, outside physics and scene groups.
 var visited_rooms: Dictionary[String, BaseRoom] = {}
 const ROOM_NAMES := {
+	SHELTER: "Скрытое убежище",
 	"start_room": "Темница проклятого",
 	"dark-dangeon": "Тёмное подземелье",
 	"kennel": "Псарня",
@@ -68,6 +81,12 @@ var current_room_loot_rarity_id := "common"
 
 
 func _ready() -> void:
+	Progress.restore()
+	Progress.runs += 1
+	Progress.save()
+	player.learned_recipes.assign(Progress.recipes)
+	player.has_portal_stone = Progress.portal_stone
+	player.has_crafting_kit = Progress.crafting_kit
 	random.randomize()
 	item_reward_pools = ItemDb.create_reward_pools()
 	active_room = room_container.get_child(0) as Node2D
@@ -78,14 +97,14 @@ func _ready() -> void:
 	player.active_effects_changed.connect(_on_player_active_effects_changed)
 	player.died.connect(_on_player_died)
 	player.recipe_learned.connect(_on_recipe_learned)
-	room_transition.setup_crafting(player)
 	reward_selection.connect("reward_selected", _on_reward_selected)
 	room_transition.connect("continue_requested", _on_transition_continue_requested)
 	room_transition.connect("transition_cancelled", _on_transition_cancelled)
 	room_transition.connect("item_drop_requested", _on_item_drop_requested)
 	room_transition.connect("purchase_requested", _on_purchase_requested)
-	room_transition.connect("cheat_offer_changed", _on_cheat_offer_changed)
-	room_transition.connect("exit_to_main_menu_requested", _on_exit_to_main_menu_requested)
+	if Cheats.ENABLED:
+		room_transition.connect("cheat_offer_changed", _on_cheat_offer_changed)
+	$Cheats.exit_to_main_menu_requested.connect(_on_exit_to_main_menu_requested)
 	interaction.inventory.item_drop_requested.connect(_on_item_drop_requested)
 	interaction.inventory.purchase_requested.connect(_on_purchase_requested)
 	_connect_active_room()
@@ -105,6 +124,9 @@ func _exit_tree() -> void:
 
 func _process(_delta: float) -> void:
 	_update_nearest_bag()
+	_shelter_target()
+	if portal:
+		portal.update_prompt(player, not is_instance_valid(nearest_bag))
 	_update_ability_cooldowns()
 
 
@@ -141,8 +163,25 @@ func _on_player_health_changed(current_health: float, maximum_health: float) -> 
 
 
 func _on_player_died() -> void:
+	Progress.deaths += 1
+	Progress.save()
+	get_tree().paused = true
+	$HUD.hide()
+	player.character_sprite.process_mode = Node.PROCESS_MODE_ALWAYS
+	player.damage_feedback.process_mode = Node.PROCESS_MODE_ALWAYS
+	await player.character_sprite.death_finished
+
+	$DeathScreen.show()
+	var fade := $DeathScreen.create_tween()
+	fade.tween_property($DeathScreen/Shade, "color:a", 0.9, 0.8).set_trans(Tween.TRANS_SINE)
+	await fade.finished
+	$DeathScreen/Center/Retry.show()
+	$DeathScreen/Center/Retry.grab_focus()
+
+
+func _on_retry_pressed() -> void:
 	get_tree().paused = false
-	get_tree().change_scene_to_file(MAIN_MENU_SCENE)
+	get_tree().reload_current_scene()
 
 
 func _on_exit_to_main_menu_requested() -> void:
@@ -159,6 +198,10 @@ func _on_transition_cancelled() -> void:
 
 func _on_enemy_defeated(bag: LootBag, enemy: Node2D) -> void:
 	enemies_killed += 1
+	Progress.kills += 1
+	if enemy.get("enemy_id") == "warden":
+		Progress.wardens += 1
+	Progress.save()
 	if bag:
 		for item in bag.items:
 			if not item.is_empty():
@@ -184,8 +227,36 @@ func _update_nearest_bag() -> void:
 		nearest_bag.get_node("Prompt").show()
 
 
+func _shelter_target() -> Node2D:
+	var target: Node2D
+	var ready_to_use: bool = not is_instance_valid(nearest_bag) and active_room.remaining_enemies == 0
+	for key in ["ShelterPortal", "Arsenal", "Workbench", "Merchant"]:
+		var point := active_room.get_node_or_null(key) as Node2D
+		if not point:
+			continue
+		var prompt := point.get_node("Prompt") as Label
+		prompt.visible = ready_to_use and not target and player.global_position.distance_to(point.global_position) <= 116
+		if prompt.visible:
+			target = point
+	return target
+
+
 func _unhandled_input(event: InputEvent) -> void:
-	if not event.is_action_pressed("interact") or get_tree().paused or not is_instance_valid(nearest_bag):
+	if not event.is_action_pressed("interact") or get_tree().paused:
+		return
+	if not is_instance_valid(nearest_bag):
+		var target := _shelter_target()
+		if target:
+			get_viewport().set_input_as_handled()
+			if target.name != &"ShelterPortal":
+				target.interact(interaction, player)
+			elif active_room_id == SHELTER:
+				_on_room_exit_entered({"shelter_return": true})
+			else:
+				_change_room(SHELTER, true)
+		elif portal and portal.in_reach(player):
+			get_viewport().set_input_as_handled()
+			portal.interact(interaction, player)
 		return
 	get_viewport().set_input_as_handled()
 	var module := LOOT_MODULE.instantiate()
@@ -194,30 +265,42 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _on_recipe_learned(result_id: String) -> void:
+	Progress.recipes.assign(player.learned_recipes)
+	Progress.save()
 	var was_paused := get_tree().paused
 	interaction.set_process_input(false)
 	var item := ItemDb.get_item(result_id)
 	await reward_selection.show_discovery("open_scroll", "НОВЫЙ РЕЦЕПТ", item.name.to_upper(),
-		ItemDb.get_item("recipe_" + result_id).description, "Рецепт изучен. Для изготовления предмета нужен\nнабор кузнеца и вкладка «Крафт» в меню перехода.")
+		ItemDb.get_item("recipe_" + result_id).description, "Рецепт изучен. Для изготовления предмета нужен\nнабор кузнеца и стол в Скрытом убежище.")
 	interaction.set_process_input(true)
 	get_tree().paused = was_paused
 
 
 func _grant_crafting_kit() -> void:
 	player.has_crafting_kit = true
+	Progress.crafting_kit = true
+	Progress.save()
 	await reward_selection.show_discovery("crafting_kit", "КУЗНЕЦ ПОБЕЖДЁН", "НАБОР ДЛЯ КРАФТА",
-		"Герой забрал инструменты кузнеца.", "В меню перехода откройте «Крафт». Выберите рецепт,\nперетащите материалы на круг и нажмите на огонь.\nНовые рецепты можно найти в мешках врагов.")
+		"Герой забрал инструменты кузнеца.", "За столом в Скрытом убежище выберите рецепт,\nперетащите материалы на круг и нажмите на огонь.\nНовые рецепты можно найти в мешках врагов.")
 	if active_room.remaining_enemies > 0:
 		get_tree().paused = false
 
 
 func _on_room_cleared() -> void:
+	if active_room_id == SHELTER:
+		player.clear_room_consumable_effects()
+		return
 	rooms_cleared += 1
+	Progress.rooms += 1
+	Progress.best_rooms = maxi(Progress.best_rooms, rooms_cleared)
+	Progress.save()
 	player.clear_room_consumable_effects()
 	if reward_selection.get_node("Discovery").visible:
 		await reward_selection.get_node("Discovery").hidden
 	if active_room_id == "crypt" and not player.has_portal_stone:
 		player.has_portal_stone = true
+		Progress.portal_stone = true
+		Progress.save()
 		await reward_selection.show_portal_stone()
 	_show_reward(current_room_loot_rarity_id, "КОМНАТА ОЧИЩЕНА")
 
@@ -272,6 +355,7 @@ func _on_player_active_effects_changed(active_effects: Dictionary) -> void:
 func _on_reward_selected(reward_id: String) -> void:
 	if reward_id == RewardSelection.GOLD_REWARD_ID:
 		player.gold += pending_gold_amount
+		GameAudio.play(self, GameAudio.PICKUP)
 	elif player.add_inventory_item(reward_id):
 		_remove_equipment_reward(reward_id)
 	pending_gold_amount = 0
@@ -319,15 +403,23 @@ func _room_name(id: String) -> String:
 
 
 func _on_room_exit_entered(door_offer: Dictionary) -> void:
-	pending_exit = door_offer.get("exit")
+	var door = door_offer.get("exit")
+	if door is WardenDoor and not door.is_open:
+		door.interact(interaction, player)
+		return
+	pending_exit = door
 	pending_door_offer = door_offer.duplicate(true)
 	pending_door_offer.erase("exit")
+	if door is WardenDoor and not visited_rooms.has(WardenDoor.DESTINATION):
+		pending_door_offer["boss_destination"] = "Покои надзирателя"
 	if pending_exit and not pending_exit.visited_destination.is_empty():
 		pending_door_offer["visited_destination"] = pending_exit.visited_destination
 	var destinations := {}
-	if player.has_portal_stone:
+	if player.has_portal_stone and Progress.shelter_found and active_room_id != SHELTER:
+		destinations[SHELTER] = ROOM_NAMES[SHELTER]
+	if player.has_portal_stone or active_room_id == SHELTER:
 		for id in visited_rooms:
-			if id != active_room_id:
+			if id not in [active_room_id, WardenDoor.DESTINATION, SHELTER]:
 				destinations[id] = _room_name(id)
 	pending_door_offer["portal_rooms"] = destinations
 	room_transition.call(
@@ -367,10 +459,14 @@ func _on_item_drop_requested(
 	elif source_kind == "backpack" and target_kind == "stats":
 		changed = player.use_consumable_from_backpack(int(source_key))
 	elif target_kind == "sell":
+		if not interaction.visible or not interaction.module.sell_target or source_kind not in ["backpack", "equipment"]:
+			return
 		var sale: Dictionary = player.sell_backpack_item(int(source_key)) if source_kind == "backpack" else player.sell_equipped_item(String(source_key))
 		changed = not sale.is_empty()
 		if changed:
 			_restore_equipment_reward(String(sale.get("item_id", "")))
+			_refresh_inventory("Продано · +%d золота" % sale.price)
+			return
 
 	_refresh_inventory("ДЕЙСТВИЕ ВЫПОЛНЕНО" if changed else "ДЕЙСТВИЕ НЕДОСТУПНО")
 
@@ -405,7 +501,10 @@ func _restore_equipment_reward(item_id: String) -> void:
 		if equipped is Dictionary and equipped.get("id") == item_id:
 			return
 	for room in visited_rooms.values():
-		for bag in room.get_children():
+		var containers: Array = room.get_children()
+		if room.has_node("Arsenal"):
+			containers.append(room.get_node("Arsenal").stash)
+		for bag in containers:
 			if not bag is LootBag:
 				continue
 			for stored in bag.items:
@@ -431,13 +530,28 @@ func _on_transition_continue_requested(destination_room_id: String) -> void:
 	pending_exit = null
 	var discovering := not visited_rooms.has(destination_room_id)
 	_change_room(destination_room_id)
-	if discovering and door and active_room_id == destination_room_id:
+	if discovering and destination_room_id != SHELTER and door and active_room_id == destination_room_id:
 		door.remember_destination(_room_name(destination_room_id))
 
 
-func _change_room(room_id: String) -> void:
+func _change_room(room_id: String, via_pedestal := false) -> void:
+	if via_pedestal and room_id != SHELTER:
+		return
+	if room_id == SHELTER and not (via_pedestal or (Progress.shelter_found and player.has_portal_stone)):
+		return
+	if active_room_id == SHELTER and (active_room.remaining_enemies > 0 or not visited_rooms.has(room_id)):
+		return
+	if room_id == WardenDoor.DESTINATION:
+		var gate := active_room.get_node_or_null("Exits/WardenDoor") as WardenDoor
+		if not gate or not gate.is_open or not gate.transition_requested:
+			return
 	var returning := visited_rooms.has(room_id)
-	if returning and (room_id == active_room_id or not player.has_portal_stone):
+	var chamber_passage: bool = room_id == WardenDoor.DESTINATION or (
+		active_room_id == WardenDoor.DESTINATION and room_id == "warden_corridor"
+		and active_room.remaining_enemies == 0
+	)
+	var portal_travel := player.has_portal_stone or active_room_id == SHELTER or via_pedestal
+	if returning and (room_id == active_room_id or not (portal_travel or chamber_passage)):
 		return
 	if not returning and not ROOM_SCENES.has(room_id):
 		return
@@ -453,13 +567,25 @@ func _change_room(room_id: String) -> void:
 		current_room_loot_rarity_id = active_room.loot_rarity_id
 	else:
 		_create_room(room_id)
+	portal = active_room.get_node_or_null("Portal") as PrisonPortal
+	if portal and not portal.active:
+		if Progress.portal_open:
+			portal.activate()
+		elif not returning:
+			portal.activated.connect(Progress.activate_portal)
+	if Progress.portal_open:
+		var door := active_room.get_node_or_null("Exits/WardenDoor") as WardenDoor
+		if door:
+			door.unlock()
 	_configure_active_room_routes()
 	if returning:
 		active_room.unlock_exits()
 	var spawn_position: Vector2 = active_room.get("player_spawn_position")
 	player.global_position = active_room.global_position + spawn_position
 	player.velocity = Vector2.ZERO
-	current_room_number = visited_rooms.keys().find(room_id) + 1
+	var numbered_rooms := visited_rooms.keys()
+	numbered_rooms.erase(SHELTER)
+	current_room_number = numbered_rooms.find(room_id) + 1
 	_update_room_counter()
 
 
@@ -467,20 +593,47 @@ func _create_room(room_id: String) -> void:
 	var room_scene := ROOM_SCENES[room_id] as PackedScene
 	active_room = room_scene.instantiate() as Node2D
 	visited_rooms[room_id] = active_room
-	current_room_loot_rarity_id = String(pending_door_offer.get(
-		"loot_rarity_id",
-		DOOR_TO_ITEM_RARITY.get(String(pending_door_offer.get("rarity_id", "gray")), "common")
-	))
+	if room_id == SHELTER:
+		if Progress.shelter_found:
+			for guard in active_room.get_node("RoomEnemies").get_children():
+				guard.free()
+		else:
+			Progress.shelter_found = true
+			Progress.save()
+		active_room.get_node("ShelterPortal/Prompt").text = "K — ВЕРНУТЬСЯ В КОМНАТУ"
+		current_room_loot_rarity_id = ""
+	else:
+		current_room_loot_rarity_id = String(pending_door_offer.get(
+			"loot_rarity_id",
+			DOOR_TO_ITEM_RARITY.get(String(pending_door_offer.get("rarity_id", "gray")), "common")
+		))
 	active_room.loot_rarity_id = current_room_loot_rarity_id
 	room_container.add_child(active_room)
 	active_room.position = ROOM_ORIGIN
 	_connect_active_room()
+	if room_id == SHELTER:
+		return
+	if room_id == WardenDoor.DESTINATION:
+		active_room.get_node("Exits/SouthExit").remember_destination(_room_name("warden_corridor"))
+		return
 	_install_enemy_pack(active_room, _get_pending_enemy_pack_id())
 	_apply_room_modifiers(active_room, _get_pending_modifier_ids())
+	_place_shelter_portal()
+
+
+func _place_shelter_portal() -> void:
+	for enemy in get_tree().get_nodes_in_group("enemies"):
+		if active_room.is_ancestor_of(enemy) and enemy.get("enemy_id") in BOSS_IDS:
+			return
+	if active_room_id != "prison_crossroads" and random.randf() >= SHELTER_PORTAL_CHANCE:
+		return
+	var pedestal := SHELTER_PORTAL.instantiate()
+	pedestal.position = active_room.player_spawn_position + Vector2(0, -128)
+	active_room.add_child(pedestal)
 
 
 func _update_room_counter() -> void:
-	room_counter_label.text = "КОМНАТА %d" % current_room_number
+	room_counter_label.text = "СКРЫТОЕ УБЕЖИЩЕ" if active_room_id == SHELTER else "КОМНАТА %d" % current_room_number
 
 
 func _get_room_pack_count(room_id: String) -> int:
@@ -496,7 +649,7 @@ func _configure_active_room_routes() -> void:
 	$HUD/Minimap.set_room(active_room, player)
 	var available := ROOM_IDS.filter(func(id: String) -> bool: return not visited_rooms.has(id))
 	var all_exits: Array = active_room.get_room_exits()
-	var exits := all_exits.filter(func(door: RoomExit) -> bool: return door.visited_destination.is_empty())
+	var exits := all_exits.filter(func(door: RoomExit) -> bool: return not door is WardenDoor and door.visited_destination.is_empty())
 	if exits.is_empty() or exits[0].destination_room_id in available:
 		return
 	if available.is_empty():

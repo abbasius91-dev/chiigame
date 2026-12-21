@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://scenes/enemies/catalog_enemy.tscn" id="1_base"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/animated_catalog_enemy.tscn" id="1_base"]
+[ext_resource type="SpriteFrames" path="res://assets/characters/enemies/infected_wolf/frames.tres" id="2_frames"]
 
 [node name="InfectedWolf" instance=ExtResource("1_base")]
 enemy_id = "infected_wolf"
@@ -9,3 +10,8 @@ max_health = 32.0
 attack_damage = 1.5
 move_speed = 100.0
 attack_radius = 42.0
+behavior = "poison"
+
+[node name="OrcSprite" parent="." index="4"]
+sprite_frames = ExtResource("2_frames")
+animation = &"idle"

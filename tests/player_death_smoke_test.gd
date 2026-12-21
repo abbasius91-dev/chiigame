@@ -28,8 +28,34 @@ func _run() -> void:
 		hero._physics_process(0.1)
 		assert(hero.is_dead and hero.selected_target == null)
 		assert(hero.movement_lock_time == 0.5, "A lethal tick must stop the rest of the physics update")
+		var sprite: AnimatedSprite2D = hero.get_node("CharacterSprite/Sprite")
+		var shade: ColorRect = game.get_node("DeathScreen/Shade")
+		var retry: Button = game.get_node("DeathScreen/Center/Retry")
+		assert(paused and sprite.animation == &"death" and sprite.is_playing())
+		assert(not shade.is_visible_in_tree() and not retry.is_visible_in_tree())
+		await sprite.animation_finished
+		assert(shade.is_visible_in_tree() and is_zero_approx(shade.color.a))
+		await create_timer(0.35).timeout
+		assert(shade.color.a > 0.0 and shade.color.a < 0.9 and not retry.visible)
+		await retry.visibility_changed
+		assert(is_equal_approx(shade.color.a, 0.9))
+		await process_frame
+		assert(retry.has_focus())
+		for pressed in [true, false]:
+			if equipped:
+				var key := InputEventKey.new()
+				key.keycode = KEY_ENTER
+				key.pressed = pressed
+				root.push_input(key)
+			else:
+				var click := InputEventMouseButton.new()
+				click.button_index = MOUSE_BUTTON_LEFT
+				click.position = retry.get_global_rect().get_center()
+				click.pressed = pressed
+				root.push_input(click, true)
 		await scene_changed
-		assert(current_scene.scene_file_path == "res://scenes/main_menu/main_menu.tscn")
+		assert(not paused and current_scene.active_room_id == "start_room")
+		assert(current_scene.player.current_health == current_scene.player.max_health)
 		current_scene.free()
 	print("PLAYER_DEATH_OK")
 	quit()

@@ -2,6 +2,8 @@ extends Node2D
 
 signal arrow_released
 
+const WalkCycle := preload("res://scenes/components/walk_cycle/walk_cycle.gd")
+
 @onready var sprite: AnimatedSprite2D = $Sprite
 
 
@@ -19,9 +21,7 @@ func set_motion(direction: Vector2, speed: float) -> void:
 	if sprite.animation == &"bow" and sprite.is_playing():
 		return
 	_face(direction)
-	var action: StringName = &"walk" if speed > 1.0 else &"idle"
-	if sprite.animation != action or not sprite.is_playing():
-		sprite.play(action)
+	WalkCycle.play(sprite, speed, 11.0, true)
 
 
 func _face(direction: Vector2) -> void:

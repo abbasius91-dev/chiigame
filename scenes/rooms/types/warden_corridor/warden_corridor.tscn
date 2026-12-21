@@ -1,0 +1,85 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/rooms/base_room.tscn" id="base"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/types/warden_corridor/warden_corridor_layout.tscn" id="layout"]
+[ext_resource type="PackedScene" path="res://scenes/enviroment/room_exit/room_exit.tscn" id="exit"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/components/enemy_spawn_point/enemy_spawn_point.tscn" id="spawn"]
+[ext_resource type="PackedScene" path="res://scenes/props/torch.tscn" id="torch"]
+[ext_resource type="PackedScene" path="res://scenes/enviroment/room_exit/doorways/south.tscn" id="entrance"]
+[ext_resource type="PackedScene" path="res://scenes/enviroment/warden_door/warden_door.tscn" id="door"]
+[ext_resource type="TileSet" path="res://assets/biomes/dungeon/tilesets/prison/prison_walls.tres" id="walls"]
+
+[node name="WardenCorridor" instance=ExtResource("base")]
+room_width = 8
+room_height = 14
+player_spawn_position = Vector2(0, 336)
+metadata/display_name = "Коридор к покоям надзирателя"
+
+[node name="DungeonStone" parent="." instance=ExtResource("layout")]
+
+[node name="Torch1" parent="Torches" instance=ExtResource("torch")]
+position = Vector2(-184, -467)
+base_energy = 2.0
+
+[node name="Torch2" parent="Torches" instance=ExtResource("torch")]
+position = Vector2(184, -467)
+base_energy = 2.0
+
+[node name="Torch3" parent="Torches" instance=ExtResource("torch")]
+position = Vector2(-228, -160)
+base_energy = 2.0
+
+[node name="Torch4" parent="Torches" instance=ExtResource("torch")]
+position = Vector2(228, -240)
+base_energy = 2.0
+
+[node name="Torch5" parent="Torches" instance=ExtResource("torch")]
+position = Vector2(-228, 220)
+base_energy = 2.0
+
+[node name="Torch6" parent="Torches" instance=ExtResource("torch")]
+position = Vector2(228, 156)
+base_energy = 2.0
+
+[node name="Spawn1" parent="SpawnPoints" instance=ExtResource("spawn")]
+position = Vector2(-104, -272)
+spawn_spacing = 72.0
+
+[node name="Spawn2" parent="SpawnPoints" instance=ExtResource("spawn")]
+position = Vector2(104, -272)
+spawn_spacing = 72.0
+
+[node name="Spawn3" parent="SpawnPoints" instance=ExtResource("spawn")]
+position = Vector2(-104, -112)
+spawn_spacing = 72.0
+
+[node name="Spawn4" parent="SpawnPoints" instance=ExtResource("spawn")]
+position = Vector2(104, -112)
+spawn_spacing = 72.0
+
+[node name="Spawn5" parent="SpawnPoints" instance=ExtResource("spawn")]
+position = Vector2(-104, 48)
+spawn_spacing = 72.0
+
+[node name="Spawn6" parent="SpawnPoints" instance=ExtResource("spawn")]
+position = Vector2(104, 48)
+spawn_spacing = 72.0
+
+[node name="EastExit" parent="Exits" instance=ExtResource("exit")]
+position = Vector2(256, 0)
+
+[node name="WardenDoor" parent="Exits" instance=ExtResource("door")]
+position = Vector2(0, -448)
+
+[node name="Entrance" parent="." instance=ExtResource("entrance")]
+position = Vector2(0, 448)
+z_index = 3
+
+[node name="DoorTiles" parent="Entrance" index="0"]
+scale = Vector2(4, 4)
+tile_set = ExtResource("walls")
+
+[node name="ChestSpawnPoint1" type="Marker2D" parent="ChestSpawnPoints"]
+position = Vector2(-184, 336)
+
+[editable path="Entrance"]

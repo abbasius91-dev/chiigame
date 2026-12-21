@@ -17,6 +17,10 @@ var flame_time := 0.0
 @onready var center: Control = $Board/Center
 
 
+func _init() -> void:
+	transfer_only = true
+
+
 func _ready() -> void:
 	set_process(false)
 
@@ -54,22 +58,7 @@ func _draw() -> void:
 		draw_line(origin + ray * 154, origin + ray * (182 if i % 4 == 0 else 168), Color("b68a52"), 3)
 	if not is_processing():
 		return
-	var tick := floorf(flame_time * 12.0)
-	for i in 7:
-		var base := origin + Vector2((i - 3) * 17, -56)
-		var height := 4 + roundi(1.5 * sin(tick * 0.7 + i * 2.6))
-		for row in height:
-			var offset := roundi(sin(i + tick * 0.5 - row * 0.9)) * 4
-			var tip := base + Vector2(offset, -row * 4)
-			var width := 2 + 2 * (height - row)
-			draw_rect(Rect2(tip - Vector2(width, 4), Vector2(width * 2, 4)), Color("e34e22"))
-			if row < height - 1:
-				draw_rect(Rect2(tip - Vector2(width - 3, 4), Vector2(width * 2 - 6, 4)), Color("ffac30"))
-			if row < 2:
-				draw_rect(Rect2(tip - Vector2(4, 4), Vector2(8, 4)), Color("fff191"))
-		var rise := int(tick + i * 3) % 8
-		draw_rect(Rect2(base + Vector2(3, -16 - rise * 3), Vector2(3, 3)), Color("ffb537", 1.0 - rise / 8.0))
-	draw_rect(Rect2(origin - Vector2(61, 61), Vector2(122, 122)), Color("ff9934"), false, 5)
+	preload("res://scenes/ui/effects/slot_fire.gd").draw(self, origin, flame_time)
 
 
 func _label(text: String, point: Vector2, font_size := 16, color := GOLD) -> Label:
@@ -101,7 +90,7 @@ func _button(text: String, point: Vector2, extent: Vector2, action: Callable) ->
 
 func _choose() -> void:
 	choosing = not choosing
-	refresh()
+	changed.emit()
 
 
 func select_recipe(id: String) -> void:
@@ -110,7 +99,7 @@ func select_recipe(id: String) -> void:
 	recipe = id
 	choosing = false
 	reserved.clear()
-	refresh()
+	changed.emit()
 
 
 func refresh() -> void:
@@ -120,17 +109,22 @@ func refresh() -> void:
 	slots.clear()
 	set_process(_complete() and not choosing)
 	queue_redraw()
-	changed.emit()
+	if output >= 0:
+		message_requested.emit("При закрытии готовый предмет останется в рюкзаке.")
+	elif recipe.is_empty() or choosing:
+		message_requested.emit("Выберите изученный рецепт в центре круга.")
+	else:
+		message_requested.emit("Перетащите материалы на круг. Щёлкните по ячейке, чтобы вернуть предмет.")
 	_label("КРАФТ" if recipe.is_empty() else ItemDatabase.get_item(recipe).name.to_upper(), Vector2(0, -248), 22)
 	if choosing:
-		_label("ИЗУЧЕННЫЕ РЕЦЕПТЫ", Vector2(0, -116), 18)
+		_label("ИЗУЧЕННЫЕ РЕЦЕПТЫ", Vector2(0, -175), 18)
 		if player.learned_recipes.is_empty():
 			_label("Найдите свиток в добыче врагов", Vector2.ZERO)
 		for i in player.learned_recipes.size():
 			var id := player.learned_recipes[i]
-			var row := _button(ItemDatabase.get_item(id).name, Vector2(0, (i - 1) * 56), Vector2(270, 48), select_recipe.bind(id))
+			var row := _button(ItemDatabase.get_item(id).name, Vector2(0, (i - 2.5) * 50), Vector2(330, 44), select_recipe.bind(id))
 			row.icon = Icons.get_icon(id)
-		_button("Назад", Vector2(0, 116), Vector2(128, 40), _choose)
+		_button("Назад", Vector2(0, 178), Vector2(128, 40), _choose)
 		return
 	if output >= 0:
 		var result: Button = make_slot.call(player.backpack[output], "", "external", "output")
@@ -177,7 +171,7 @@ func refresh() -> void:
 func _release(index: int) -> void:
 	if output < 0:
 		reserved.erase(index)
-		refresh()
+		changed.emit()
 
 
 func can_transfer(data: Dictionary, kind: String, key: Variant) -> bool:
@@ -208,7 +202,7 @@ func transfer(data: Dictionary, kind: String, key: Variant) -> void:
 		return
 	if kind == "external":
 		reserved[key] = data.source_key
-		refresh()
+		changed.emit()
 	elif data.source_key == "output":
 		_collect(key)
 	else:
@@ -247,14 +241,14 @@ func craft() -> void:
 
 func _reveal() -> void:
 	animation = null
-	refresh()
+	changed.emit()
 
 
 func _collect(index: int) -> void:
 	if index != output:
 		player.move_backpack_item(output, index)
 	output = -1
-	refresh()
+	changed.emit()
 
 
 func finish() -> void:

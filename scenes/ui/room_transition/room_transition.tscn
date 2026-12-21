@@ -10,7 +10,6 @@
 
 [ext_resource type="PackedScene" path="res://scenes/ui/components/inventory/inventory.tscn" id="inventory"]
 
-[ext_resource type="PackedScene" path="res://scenes/ui/interaction/types/crafting/crafting.tscn" id="craft"]
 
 [sub_resource type="StyleBoxFlat" id="Red"]
 bg_color = Color(0.439, 0.137, 0.141, 1)
@@ -330,11 +329,18 @@ text = "Потолок обвалился. Дверь больше никуда 
 horizontal_alignment = 1
 autowrap_mode = 2
 
-[node name="PortalRooms" type="VBoxContainer" parent="Overlay/Center/Content/Layout/MainColumns/NextRoomFrame/NextRoom"]
+[node name="PortalScroll" type="ScrollContainer" parent="Overlay/Center/Content/Layout/MainColumns/NextRoomFrame/NextRoom"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 size_flags_vertical = 3
+horizontal_scroll_mode = 0
+follow_focus = true
+
+[node name="PortalRooms" type="VBoxContainer" parent="Overlay/Center/Content/Layout/MainColumns/NextRoomFrame/NextRoom/PortalScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_constants/separation = 10
 
 [node name="Settings" type="Button" parent="Overlay/Center/Content/Layout/MainColumns/NextRoomFrame/NextRoom"]
@@ -477,11 +483,6 @@ theme_override_styles/pressed = ExtResource("Well")
 text = "Сюда можно перетащить зелье"
 script = ExtResource("2")
 
-[node name="Crafting" parent="Overlay/Center/Content/Layout/MainColumns" instance=ExtResource("craft")]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-
 [node name="InventoryPanelFrame" parent="Overlay/Center/Content/Layout/MainColumns" instance=ExtResource("inventory")]
 unique_name_in_owner = true
 layout_mode = 2
@@ -489,17 +490,6 @@ layout_mode = 2
 [node name="Buttons" type="HBoxContainer" parent="Overlay/Center/Content/Layout"]
 layout_mode = 2
 theme_override_constants/separation = 8
-
-[node name="ExitToMenu" type="Button" parent="Overlay/Center/Content/Layout/Buttons"]
-unique_name_in_owner = true
-layout_mode = 2
-custom_minimum_size = Vector2(220, 50)
-theme_override_font_sizes/font_size = 15
-theme_override_colors/font_color = Color(0.929, 0.780, 0.549, 1)
-theme_override_styles/normal = ExtResource("Button")
-theme_override_styles/hover = ExtResource("Hover")
-theme_override_styles/pressed = ExtResource("Well")
-text = "Главное меню"
 
 [node name="Cancel" type="Button" parent="Overlay/Center/Content/Layout/Buttons"]
 unique_name_in_owner = true
@@ -515,19 +505,6 @@ text = "Вернуться"
 [node name="Space" type="Control" parent="Overlay/Center/Content/Layout/Buttons"]
 layout_mode = 2
 size_flags_horizontal = 3
-
-[node name="CraftTab" type="Button" parent="Overlay/Center/Content/Layout/Buttons"]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-custom_minimum_size = Vector2(146, 50)
-toggle_mode = true
-theme_override_font_sizes/font_size = 16
-theme_override_colors/font_color = Color(1, 0.77, 0.4, 1)
-theme_override_styles/normal = ExtResource("Button")
-theme_override_styles/hover = ExtResource("Hover")
-theme_override_styles/pressed = ExtResource("Well")
-text = "КРАФТ"
 
 [node name="PortalStone" type="Button" parent="Overlay/Center/Content/Layout/Buttons"]
 unique_name_in_owner = true
@@ -553,6 +530,5 @@ theme_override_styles/hover = SubResource("RedHover")
 theme_override_styles/pressed = ExtResource("Well")
 text = "ВОЙТИ В КОМНАТУ"
 
-[connection signal="pressed" from="Overlay/Center/Content/Layout/Buttons/ExitToMenu" to="." method="_on_exit_to_menu_pressed"]
 [connection signal="pressed" from="Overlay/Center/Content/Layout/Buttons/Continue" to="." method="_on_continue_pressed"]
 [connection signal="pressed" from="Overlay/Center/Content/Layout/Buttons/Cancel" to="." method="_on_cancel_pressed"]
